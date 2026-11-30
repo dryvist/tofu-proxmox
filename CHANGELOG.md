@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.78.1](https://github.com/dryvist/tofu-proxmox/compare/v3.78.0...v3.78.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **firewall:** let agent-sandbox VMs forward their journal to the syslog pipeline ([#1568](https://github.com/dryvist/tofu-proxmox/issues/1568)) ([622a1b1](https://github.com/dryvist/tofu-proxmox/commit/622a1b122e94da7f4fe8a5733d593e9f50d637da))
+
 ## [3.78.0](https://github.com/dryvist/tofu-proxmox/compare/v3.77.0...v3.78.0) (2026-11-28)
 
 
