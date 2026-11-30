@@ -18,6 +18,8 @@
 #                         interactive agent sessions.
 #   - package_cache_egress: the apt, PyPI, npm and raw cache ports on the
 #                         cache guests, for the host's own package installs.
+#   - ai_sandbox_syslog : the Linux syslog pipeline port on internal networks,
+#                         for the host's own journal (rsyslog forwarder).
 
 locals {
   # Omitted (not emptied) without an ingress address: a sourceless rule would
@@ -41,6 +43,20 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_sandb
       source  = rule.value.source
       comment = rule.value.comment
     }
+  }
+}
+
+resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_sandbox_syslog" {
+  name    = "ai-sandbox-syslog"
+  comment = "agent-sandbox VM: host journal to the Linux syslog pipeline port only"
+
+  rule {
+    type    = "out"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = tostring(local.syslog_port_map.linux.high)
+    dest    = local.internal_src
+    comment = "Linux syslog (TCP ${local.syslog_port_map.linux.high}) to the internal pipeline"
   }
 }
 
@@ -96,6 +112,11 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_sandbox_vm" {
   rule {
     security_group = proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name
     comment        = "Package cache endpoints on internal networks"
+  }
+
+  rule {
+    security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog.name
+    comment        = "Host journal to the Linux syslog pipeline"
   }
 
   depends_on = [proxmox_virtual_environment_firewall_options.ai_sandbox_vm]
