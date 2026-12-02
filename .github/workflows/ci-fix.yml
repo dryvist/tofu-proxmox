@@ -26,7 +26,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.head_repository.full_name == github.repository
-    uses: JacobPEvans/.github-ai/.github/workflows/cc-ci-fix.yml@eb8fa7c44bd12228dc95d9f1a901cba615226af9 # v2.96.0
+    uses: JacobPEvans/.github-ai/.github/workflows/cc-ci-fix.yml@886d9f26f107eef96623feaf76acd861d239e1d4 # v2.97.0
     secrets:
       LLM_ROUTER_BASE_URL: ${{ secrets.LLM_ROUTER_BASE_URL }}
       LLM_ROUTER_API_KEY: ${{ secrets.LLM_ROUTER_API_KEY }}
