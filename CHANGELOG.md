@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.79.0](https://github.com/dryvist/tofu-proxmox/compare/v3.78.1...v3.79.0) (2026-12-03)
+
+
+### Features
+
+* **servarr-config:** add kids and 4K root folders ([#1572](https://github.com/dryvist/tofu-proxmox/issues/1572)) ([a9ab1b3](https://github.com/dryvist/tofu-proxmox/commit/a9ab1b35e45da98a3b91fef60378c97425c4f153))
+
 ## [3.78.1](https://github.com/dryvist/tofu-proxmox/compare/v3.78.0...v3.78.1) (2026-11-30)
 
 
