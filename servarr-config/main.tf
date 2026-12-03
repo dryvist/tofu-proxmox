@@ -30,6 +30,10 @@ resource "sonarr_root_folder" "tv" {
   path = var.tv_root_folder
 }
 
+resource "sonarr_root_folder" "tv_kids" {
+  path = var.tv_kids_root_folder
+}
+
 removed {
   from = sonarr_download_client_qbittorrent.qbittorrent
 
@@ -41,6 +45,14 @@ removed {
 # --- Radarr ------------------------------------------------------------------
 resource "radarr_root_folder" "movies" {
   path = var.movie_root_folder
+}
+
+resource "radarr_root_folder" "movies_kids" {
+  path = var.movie_kids_root_folder
+}
+
+resource "radarr_root_folder" "movies_4k" {
+  path = var.movie_4k_root_folder
 }
 
 removed {
