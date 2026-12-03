@@ -55,6 +55,12 @@ resource "radarr_root_folder" "movies_4k" {
   path = var.movie_4k_root_folder
 }
 
+# The 4K root folder exists in Radarr as id 2; adopt it rather than create it.
+import {
+  to = radarr_root_folder.movies_4k
+  id = "2"
+}
+
 removed {
   from = radarr_download_client_qbittorrent.qbittorrent
 
