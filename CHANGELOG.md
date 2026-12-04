@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.80.0](https://github.com/dryvist/tofu-proxmox/compare/v3.79.0...v3.80.0) (2026-12-04)
+
+
+### Features
+
+* **media:** front Lidarr and Audiobookshelf through ingress ([#1576](https://github.com/dryvist/tofu-proxmox/issues/1576)) ([84a8d11](https://github.com/dryvist/tofu-proxmox/commit/84a8d114ab394af3f229004a71b0c4ce2550e76a))
+
 ## [3.79.0](https://github.com/dryvist/tofu-proxmox/compare/v3.78.1...v3.79.0) (2026-12-03)
 
 

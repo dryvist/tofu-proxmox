@@ -11,7 +11,8 @@ locals {
     # web_ui_ports: see constants-web-ui.tf (same gate).
     # zcode_ports: see constants-zcode.tf (12 KB file-size gate).
     # openhands_ports: see constants-openhands.tf (same gate).
-    service_ports = merge(local.dashboard_ports, local.herdr_ports, local.cribl_metrics_ports, local.zcode_ports, local.openhands_ports, local.llm_fabric_ports, local.web_ui_ports, local.package_cache_ports, local.postgres_ports, local.next_ai_drawio_ports, {
+    # observability_ports: see constants-observability.tf (same gate).
+    service_ports = merge(local.dashboard_ports, local.herdr_ports, local.cribl_metrics_ports, local.zcode_ports, local.openhands_ports, local.llm_fabric_ports, local.web_ui_ports, local.observability_ports, local.package_cache_ports, local.postgres_ports, local.next_ai_drawio_ports, {
       haproxy_stats     = 8404
       splunk_web        = 8000
       splunk_hec        = 8088
@@ -40,14 +41,6 @@ locals {
       # MCP gateway (mcp-gateway tag): single HTTP/SSE endpoint every MCP
       # client (Claude Code, Codex, Cursor, OpenCode) connects to.
       mcp_gateway_web = 4444
-      # Grafana + VictoriaMetrics observability guest (grafana tag):
-      # grafana_web is the Traefik-fronted UI; victoriametrics receives
-      # Prometheus remote_write from the pipeline (internal-only).
-      grafana_web     = 3000
-      victoriametrics = 8428
-      # VictoriaMetrics auth proxy, read-only quota route fronted by Traefik.
-      vmauth          = 8427
-      docs_static_web = 80 # nginx document root on the static file host
       homarr_web      = 7575
       # Proxmox cluster web UI (:8006) — fronted by Traefik at the ingress
       # subdomain apex, load-balanced across every commissioned node's UI.
@@ -127,31 +120,6 @@ locals {
       otel_metrics_http = 4328
       otel_logs_grpc    = 4337
       otel_logs_http    = 4338
-      # Network-quality monitoring (Prometheus-native stack — see docs/SMOKEPING.md):
-      #   smokeping_web      — SmokePing RRD/CGI UI (optional, fronted by Traefik)
-      #   speedtest_exporter — throughput (Mbps) exporter, scraped by Prometheus
-      #   smokeping_prober   — SuperQ ICMP/UDP latency-distribution histograms (system of record)
-      #   blackbox_exporter  — DNS / HTTP(S) / TLS / TCP probes + reachability SLO
-      #   atlas_exporter     — RIPE Atlas outside-in results (external vantage)
-      #   irtt               — isochronous UDP RTT/jitter server (real RFC-3393 jitter / MOS)
-      smokeping_web       = 80
-      speedtest_exporter  = 9798
-      smokeping_prober    = 9374
-      blackbox_exporter   = 9115
-      atlas_exporter      = 9400
-      dcgm_exporter       = 9400
-      irtt                = 2112
-      media_json_exporter = 7979
-      # node_exporter on the Proxmox hosts (host metrics -> siem Cribl Edge scrape)
-      node_exporter = 9100
-      # zfs_exporter on the Proxmox hosts (per-dataset ZFS pool/dataset metrics,
-      # scraped by the same siem Cribl Edge prometheus input as node_exporter)
-      zfs_exporter = 9134
-      # Per-uplink network diagnosis (CT netmon-*, mgmt VLAN, Docker-in-LXC): the
-      # satellite gRPC exporter scraped by each prober's Telegraf, alongside DOCSIS
-      # modem SNMP and native active probes. Pushes to Cribl -> Splunk
-      # netmon_metrics index. See docs/NETWORK_DIAGNOSIS.md.
-      satellite_exporter = 9817
     })
     syslog_port_map = local.syslog_port_map
     # Legacy flat map: high/backend ports keyed by family, plus the standard
@@ -220,18 +188,20 @@ locals {
     # across files in the module). See docs/HONEYPOTS.md.
     honeypot_ports = local.honeypot_ports
     # Media stack web UIs. qBittorrent + Prowlarr run inside the download-vpn
-    # LXC bound to wg0; their UIs are reachable on the LAN. Sonarr/Radarr/Plex/
-    # Seerr/Sortarr are LAN-only guests (per-guest inbound rules in
+    # LXC bound to wg0; their UIs are reachable on the LAN. Sonarr/Radarr/Lidarr/Plex/
+    # Seerr/Sortarr/Audiobookshelf are LAN-only guests (per-guest inbound rules in
     # modules/firewall/media_rules.tf). Consumed by ansible-proxmox-apps media
     # roles so no port is hardcoded downstream.
     media_ports = {
-      qbittorrent_web = 8080
-      prowlarr_web    = 9696
-      sonarr_web      = 8989
-      radarr_web      = 7878
-      plex_web        = 32400
-      seerr_web       = 5055
-      sortarr_web     = 8787
+      qbittorrent_web    = 8080
+      prowlarr_web       = 9696
+      sonarr_web         = 8989
+      radarr_web         = 7878
+      plex_web           = 32400
+      seerr_web          = 5055
+      sortarr_web        = 8787
+      lidarr_web         = 8686
+      audiobookshelf_web = 13378
     }
     serving        = local.serving
     llm_cpu_scaler = local.llm_cpu_scaler # see constants-llm-cpu-scaler.tf
