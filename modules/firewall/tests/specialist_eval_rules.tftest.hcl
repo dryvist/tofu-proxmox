@@ -59,6 +59,7 @@ variables {
     media_ports = {
       qbittorrent_web = 8080, prowlarr_web = 9696, sonarr_web = 8989, radarr_web = 7878
       plex_web        = 32400, seerr_web = 5055, sortarr_web = 8787
+      lidarr_web      = 8686, audiobookshelf_web = 13378
     }
     honeypot_ports = {
       apprise_api = 8000, ftp = 21, telnet = 23, http = 80, https = 443, smb = 445
