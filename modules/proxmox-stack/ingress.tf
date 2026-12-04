@@ -11,18 +11,20 @@ locals {
   #       route (default true when omitted). false for machine/API endpoints
   #       (clients cannot do a browser login) and for apps whose non-browser
   #       clients authenticate natively (e.g. Plex apps).
-  ingress_services = merge(local.hermes_agent_routes, local.homarr_routes, local.git_mirror_routes, local.ai_stack_routes, {
+  ingress_services = merge(local.hermes_agent_routes, local.homarr_routes, local.git_mirror_routes, local.ai_stack_routes, local.ingress_observability_services, {
     # Authelia portal itself — never gated (it IS the login page).
-    authelia    = { backend = "authelia", port = local.pipeline_constants.service_ports.authelia_portal, sso = false }
-    plex        = { backend = "plex", port = local.pipeline_constants.media_ports.plex_web, sso = false } # Plex clients auth via plex.tv
-    seerr       = { backend = "seerr", port = local.pipeline_constants.media_ports.seerr_web }
-    sonarr      = { backend = "sonarr", port = local.pipeline_constants.media_ports.sonarr_web }
-    radarr      = { backend = "radarr", port = local.pipeline_constants.media_ports.radarr_web }
-    sortarr     = { backend = "sortarr", port = local.pipeline_constants.media_ports.sortarr_web }
-    qbittorrent = { backend = "download-vpn", port = local.pipeline_constants.media_ports.qbittorrent_web }
-    prowlarr    = { backend = "download-vpn", port = local.pipeline_constants.media_ports.prowlarr_web }
-    technitium  = { backend = "technitium-dns", port = local.pipeline_constants.service_ports.technitium_web }
-    phpipam     = { backend = "phpipam", port = local.pipeline_constants.service_ports.phpipam_web }
+    authelia       = { backend = "authelia", port = local.pipeline_constants.service_ports.authelia_portal, sso = false }
+    plex           = { backend = "plex", port = local.pipeline_constants.media_ports.plex_web, sso = false } # Plex clients auth via plex.tv
+    seerr          = { backend = "seerr", port = local.pipeline_constants.media_ports.seerr_web }
+    sonarr         = { backend = "sonarr", port = local.pipeline_constants.media_ports.sonarr_web }
+    radarr         = { backend = "radarr", port = local.pipeline_constants.media_ports.radarr_web }
+    sortarr        = { backend = "sortarr", port = local.pipeline_constants.media_ports.sortarr_web }
+    lidarr         = { backend = "lidarr", port = local.pipeline_constants.media_ports.lidarr_web }
+    audiobookshelf = { backend = "audiobookshelf", port = local.pipeline_constants.media_ports.audiobookshelf_web, sso = false } # mobile apps auth natively
+    qbittorrent    = { backend = "download-vpn", port = local.pipeline_constants.media_ports.qbittorrent_web }
+    prowlarr       = { backend = "download-vpn", port = local.pipeline_constants.media_ports.prowlarr_web }
+    technitium     = { backend = "technitium-dns", port = local.pipeline_constants.service_ports.technitium_web }
+    phpipam        = { backend = "phpipam", port = local.pipeline_constants.service_ports.phpipam_web }
     # Nautobot's browser UI is SSO-gated. Its native API and GraphQL inventory
     # clients retain their token-authenticated paths on the same hostname.
     nautobot           = { backend = "nautobot", port = local.pipeline_constants.service_ports.nautobot_web }
@@ -95,30 +97,6 @@ locals {
     # shared `status` guest. Browser-only, default Authelia gate.
     gatus         = { backend = "status", port = local.pipeline_constants.service_ports.gatus_web }
     "uptime-kuma" = { backend = "status", port = local.pipeline_constants.service_ports.uptime_kuma_web }
-    # Grafana metrics UI (observability guest). Browser-only, default gate.
-    grafana = { backend = "grafana", port = local.pipeline_constants.service_ports.grafana_web }
-    # Read-only quota route on the same guest, on its own hostname and limited to
-    # the instant-query path. vmauth checks a bearer token on every request and
-    # allows one fixed query, so an SSO redirect would only break the client.
-    vmauth = { path_prefix = "/api/v1/query", backend = "grafana", port = local.pipeline_constants.service_ports.vmauth, sso = false }
-    # The metrics store on the same guest. Agent metric exporters had no
-    # fronted name to send to and reached the guest record directly on its
-    # port, which is the one addressing form the estate does not use.
-    #
-    # Its OTLP ingest paths are exempted from the Authelia forwardAuth
-    # middleware on the Ansible side (a resource regex in
-    # ansible-proxmox-apps), exactly as phoenix is: exporters
-    # are machine clients and cannot complete a browser login, so without
-    # the exemption every push is redirected to the portal and dropped while
-    # the pipeline still reports healthy. This stays ONE sso-gated row and
-    # never a second sso = false row — the query and admin surfaces carry no
-    # authentication of their own, so the gate is all that covers them.
-    vm              = { backend = "grafana", port = local.pipeline_constants.service_ports.victoriametrics }
-    smokeping       = { backend = "smokeping", port = local.pipeline_constants.service_ports.smokeping_web }
-    "haproxy-stats" = { backend = "haproxy", port = local.pipeline_constants.service_ports.haproxy_stats }
-    # Static file host. Browser-only, so it takes the default gate (sso omitted
-    # -> true) rather than opting out the way the machine/API rows above do.
-    "docs-static" = { backend = "docs-static", port = local.pipeline_constants.service_ports.docs_static_web }
 
     # Additional user-facing app services (clean portless HTTPS routes)
     healthchecks = { backend = "healthchecks", port = local.pipeline_constants.service_ports.healthchecks_web }

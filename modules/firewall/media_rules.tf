@@ -16,11 +16,13 @@ locals {
   media_ports = var.pipeline_constants.media_ports
 
   media_web_rules = {
-    sonarr  = { dport = tostring(local.media_ports.sonarr_web), comment = "Sonarr web/API (TCP ${local.media_ports.sonarr_web}) from internal" }
-    radarr  = { dport = tostring(local.media_ports.radarr_web), comment = "Radarr web/API (TCP ${local.media_ports.radarr_web}) from internal" }
-    plex    = { dport = tostring(local.media_ports.plex_web), comment = "Plex web/streaming (TCP ${local.media_ports.plex_web}) from internal" }
-    seerr   = { dport = tostring(local.media_ports.seerr_web), comment = "Seerr request UI/API (TCP ${local.media_ports.seerr_web}) from internal" }
-    sortarr = { dport = tostring(local.media_ports.sortarr_web), comment = "Sortarr insights UI (TCP ${local.media_ports.sortarr_web}) from internal" }
+    sonarr         = { dport = tostring(local.media_ports.sonarr_web), comment = "Sonarr web/API (TCP ${local.media_ports.sonarr_web}) from internal" }
+    radarr         = { dport = tostring(local.media_ports.radarr_web), comment = "Radarr web/API (TCP ${local.media_ports.radarr_web}) from internal" }
+    plex           = { dport = tostring(local.media_ports.plex_web), comment = "Plex web/streaming (TCP ${local.media_ports.plex_web}) from internal" }
+    seerr          = { dport = tostring(local.media_ports.seerr_web), comment = "Seerr request UI/API (TCP ${local.media_ports.seerr_web}) from internal" }
+    sortarr        = { dport = tostring(local.media_ports.sortarr_web), comment = "Sortarr insights UI (TCP ${local.media_ports.sortarr_web}) from internal" }
+    lidarr         = { dport = tostring(local.media_ports.lidarr_web), comment = "Lidarr web/API (TCP ${local.media_ports.lidarr_web}) from internal" }
+    audiobookshelf = { dport = tostring(local.media_ports.audiobookshelf_web), comment = "Audiobookshelf web/API (TCP ${local.media_ports.audiobookshelf_web}) from internal" }
   }
 }
 

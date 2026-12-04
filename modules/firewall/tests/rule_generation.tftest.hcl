@@ -181,13 +181,15 @@ variables {
     }
     # Media stack web UIs (referenced by media_rules.tf per-guest inbound rules)
     media_ports = {
-      qbittorrent_web = 8080
-      prowlarr_web    = 9696
-      sonarr_web      = 8989
-      radarr_web      = 7878
-      plex_web        = 32400
-      seerr_web       = 5055
-      sortarr_web     = 8787
+      qbittorrent_web    = 8080
+      prowlarr_web       = 9696
+      sonarr_web         = 8989
+      radarr_web         = 7878
+      plex_web           = 32400
+      seerr_web          = 5055
+      sortarr_web        = 8787
+      lidarr_web         = 8686
+      audiobookshelf_web = 13378
     }
     honeypot_ports = {
       apprise_api = 8000
@@ -1053,8 +1055,8 @@ run "media_web_rules_track_constants" {
   command = plan
 
   assert {
-    condition     = toset(keys(local.media_web_rules)) == toset(["plex", "radarr", "seerr", "sonarr", "sortarr"])
-    error_message = "media_web_rules must cover exactly the five LAN-only media guests (never the VPN-locked downloader)"
+    condition     = toset(keys(local.media_web_rules)) == toset(["audiobookshelf", "lidarr", "plex", "radarr", "seerr", "sonarr", "sortarr"])
+    error_message = "media_web_rules must cover exactly the seven LAN-only media guests (never the VPN-locked downloader)"
   }
 
   assert {
@@ -1064,6 +1066,8 @@ run "media_web_rules_track_constants" {
       local.media_web_rules.plex.dport == tostring(var.pipeline_constants.media_ports.plex_web),
       local.media_web_rules.seerr.dport == tostring(var.pipeline_constants.media_ports.seerr_web),
       local.media_web_rules.sortarr.dport == tostring(var.pipeline_constants.media_ports.sortarr_web),
+      local.media_web_rules.lidarr.dport == tostring(var.pipeline_constants.media_ports.lidarr_web),
+      local.media_web_rules.audiobookshelf.dport == tostring(var.pipeline_constants.media_ports.audiobookshelf_web),
     ])
     error_message = "media per-guest web dports drifted from pipeline_constants.media_ports"
   }
