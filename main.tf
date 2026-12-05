@@ -12,11 +12,11 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "6.74.0"
+      version = "6.75.0"
     }
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.123.1"
+      version = "0.125.0"
     }
     vault = {
       source  = "hashicorp/vault"
