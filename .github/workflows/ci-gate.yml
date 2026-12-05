@@ -5,6 +5,7 @@
 # `gate`. The OpenTofu test suites (root, proxmox-stack and firewall modules)
 # and the gitleaks secret scan are repo-local jobs listed in `gate.needs`:
 # `gate` runs when none of them failed and reports `gate / Merge Gate`.
+# Job `merge-gate` also reports `Merge Gate` for the repo-local jobs.
 #
 # A repo-local `changes` job drives the local `terraform` job, because the
 # shared gate exposes no workflow_call outputs.
@@ -142,3 +143,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE_KEY }}
+
+  # A repository ruleset requires the check name `Merge Gate`. This job reports
+  # it for the repo-local jobs; `gate / Merge Gate` covers the whole gate.
+  merge-gate:
+    name: Merge Gate
+    needs: [changes, terraform, secret-scan]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check all results
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1
+        with:
+          allowed-skips: terraform
+          jobs: ${{ toJSON(needs) }}
