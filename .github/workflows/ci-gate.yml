@@ -1,22 +1,15 @@
-# CI Gate — local Merge Gate over the org reusable gate + repo-local jobs.
+# CI Gate: thin caller of the org reusable gate plus repo-local jobs.
 #
-# The standard doc checks (Markdown Lint, File Size) and their aggregation are
-# delegated to JacobPEvans/.github/.github/workflows/_ci-gate.yml, pinned by commit SHA. The OpenTofu
-# suite (fmt/init/validate/test for the root, proxmox-stack, and firewall
-# modules) and the gitleaks secret scan stay repo-local — the shared gate cannot
-# dispatch a consumer-local job — and this workflow's own "Merge Gate"
-# re-aggregates the shared gate's result plus those local jobs. Branch
-# protection requires exactly "Merge Gate".
+# Markdown lint, file size, fmt/validate/tflint (`tofu_ci`) and the OSV scan run
+# in JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1, called from job
+# `gate`. The OpenTofu test suites (root, proxmox-stack and firewall modules)
+# and the gitleaks secret scan are repo-local jobs listed in `gate.needs`:
+# `gate` runs when none of them failed and reports `gate / Merge Gate`.
 #
-# A repo-local `changes` job is still needed: the shared gate exposes no
-# workflow_call outputs, so the local `terraform` job needs its own path
-# trigger. Markdown/file-size change detection lives inside the shared gate.
+# A repo-local `changes` job drives the local `terraform` job, because the
+# shared gate exposes no workflow_call outputs.
 #
-# dependency_review and zizmor are left off to keep this migration purely
-# structural (this repo has never run them); enabling them is a fast-follow.
-#
-# Future end-state: `gate / Merge Gate` (pure thin-caller) after an org-admin
-# ruleset retarget — parked in JacobPEvans/.github#115.
+# dependency_review and zizmor are off in this repo.
 
 name: CI Gate
 
@@ -70,7 +63,11 @@ jobs:
   # and the OSV differential scan via the org reusable gate. The `terraform`
   # filter drives both `tofu_ci` and `file_size` there.
   # ==========================================================================
-  shared-gate:
+  gate:
+    needs: [changes, terraform, secret-scan]
+    # A skipped `terraform` job is fine; a failed or cancelled job leaves
+    # `gate / Merge Gate` unreported, which blocks the merge.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     permissions:
       contents: read
       pull-requests: read
@@ -145,18 +142,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE_KEY }}
-
-  # ==========================================================================
-  # MERGE GATE - The ONLY required check in branch protection
-  # ==========================================================================
-  gate:
-    name: Merge Gate
-    needs: [changes, shared-gate, terraform, secret-scan]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check all results
-        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1
-        with:
-          allowed-skips: terraform
-          jobs: ${{ toJSON(needs) }}
