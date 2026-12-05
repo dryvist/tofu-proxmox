@@ -13,8 +13,7 @@ locals {
   # deployment.json without the VM never emits dangling routes. The backend is
   # local.vm_address: the VM's FQDN, never an IP (DNS-first doctrine). Four
   # Terrakube hostnames are required upstream (UI/API/registry/dex each get
-  # their own vhost); the executor is deliberately not fronted. Its node
-  # powers off nightly — consumers must treat these routes as daytime-available.
+  # their own vhost); the executor is deliberately not fronted.
   iac_platform_routes = contains(keys(var.vms), "iac-platform") ? [
     for svc in [
       # UI hosts stay gated (sso omitted -> true); the API/registry/dex hosts
