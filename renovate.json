@@ -5,6 +5,7 @@
   ],
   "customManagers": [
     {
+      "description": "Track annotated Proxmox image and template versions in the storage variables.",
       "customType": "regex",
       "managerFilePatterns": ["/variables-storage\\.tf$/"],
       "matchStrings": [
@@ -14,6 +15,7 @@
       "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<build>\\d+)$"
     },
     {
+      "description": "Track annotated OCI image tags in the OCI variables.",
       "customType": "regex",
       "managerFilePatterns": ["/variables-oci\\.tf$/"],
       "matchStrings": [
@@ -33,6 +35,7 @@
   },
   "packageRules": [
     {
+      "description": "Hold new Proxmox ISO releases for three days.",
       "matchDatasources": ["custom.proxmox-iso"],
       "minimumReleaseAge": "3 days"
     }
