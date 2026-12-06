@@ -23,6 +23,7 @@ locals {
     audiobookshelf = { backend = "audiobookshelf", port = local.pipeline_constants.media_ports.audiobookshelf_web, sso = false } # mobile apps auth natively
     qbittorrent    = { backend = "download-vpn", port = local.pipeline_constants.media_ports.qbittorrent_web }
     prowlarr       = { backend = "download-vpn", port = local.pipeline_constants.media_ports.prowlarr_web }
+    cleanuparr     = { backend = "download-vpn", port = local.pipeline_constants.media_ports.cleanuparr_web }
     technitium     = { backend = "technitium-dns", port = local.pipeline_constants.service_ports.technitium_web }
     phpipam        = { backend = "phpipam", port = local.pipeline_constants.service_ports.phpipam_web }
     # Nautobot's browser UI is SSO-gated. Its native API and GraphQL inventory
