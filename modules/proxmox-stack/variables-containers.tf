@@ -79,6 +79,8 @@ variable "containers" {
       name     = optional(string, "eth0")
       bridge   = optional(string, "vmbr0")
       firewall = optional(bool, true)
+      # Extra ingress leg only; guarded in checks-ingress-vlan-legs.tf.
+      vlan = optional(string)
     })), [{ name = "eth0", bridge = "vmbr0", firewall = true }])
 
     # Initialization

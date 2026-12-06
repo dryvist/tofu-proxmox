@@ -110,6 +110,8 @@ locals {
         backends          = local.llm_router_backends
         port              = local.pipeline_constants.service_ports.llm_router_api
         strategy          = "hrw"
+        local_first       = true
+        backend_nodes     = local.llm_router_backend_nodes
         health_check      = true
         health_check_path = local.llm_router_probe_paths.readiness
         sso               = false # OpenAI-compatible API clients

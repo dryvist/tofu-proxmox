@@ -13,11 +13,18 @@ locals {
 
 # LLM router — port 4000 accepts only the ingress Traefik instances (the
 # routers' one caller through the estate-wide FQDN) and the Prometheus
-# scraper, never every internal network. Both addresses are derived from the
-# inventory (ingress_hosts, the monitoring-tagged container), never literals.
+# scraper, never every internal network. Addresses are derived from ingress
+# inventory legs and the monitoring-tagged container, never literals.
 locals {
   llm_router_trusted_src = join(",", compact(concat(
-    local.ingress_hosts,
+    distinct(concat(
+      local.ingress_hosts,
+      flatten([
+        for legs in values(local.ingress_legs) : [
+          for leg in values(legs) : leg.address
+        ]
+      ])
+    )),
     [local.prometheus_scraper_src]
   )))
 }

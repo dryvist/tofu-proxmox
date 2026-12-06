@@ -1,2 +1,4 @@
 # Test-fixture CIDRs in an already-merged commit; the file now uses documentation ranges.
 b0bb9f0debaf6a8de00ffb05b562dcd3e6ff5fbb:tests/openbao_placement_migrate.tftest.hcl:dryvist-rfc1918-nondoc:30
+# Synthetic test-fixture MAC in an already-pushed commit; the file now sets no MAC.
+07428fa7aaac9ae5acd881da7ed4c04005a33799:modules/proxmox-stack/tests/ingress_vlan_legs.tftest.hcl:dryvist-mac-address:33

@@ -7,14 +7,15 @@ on:
   #   - cron: "0 6 * * 1"
   # --- END DISABLED ---
 
-permissions:
-  contents: read
-  id-token: write
-  issues: write
-  pull-requests: read
+permissions: {}
 
 jobs:
   sweep:
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: read
     uses: JacobPEvans/.github-ai/.github/workflows/issue-sweeper.yml@v2
     secrets: inherit
     with:

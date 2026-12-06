@@ -7,15 +7,16 @@ on:
   #   - cron: "0 3 * * 2,5"
   # --- END DISABLED ---
 
-permissions:
-  actions: read
-  contents: read
-  id-token: write
-  issues: write
-  pull-requests: read
+permissions: {}
 
 jobs:
   recommend:
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: read
     uses: JacobPEvans/.github-ai/.github/workflows/best-practices.yml@v2
     secrets: inherit
     with:
