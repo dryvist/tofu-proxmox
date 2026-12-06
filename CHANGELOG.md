@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.82.0](https://github.com/dryvist/tofu-proxmox/compare/v3.81.0...v3.82.0) (2026-12-06)
+
+
+### Features
+
+* **proxmox-stack:** add per-VLAN ingress legs and publish per-VLAN VIPs ([#1591](https://github.com/dryvist/tofu-proxmox/issues/1591)) ([f2cb68d](https://github.com/dryvist/tofu-proxmox/commit/f2cb68da3561ec669ba8908df02021182e9f25db))
+
 ## [3.81.0](https://github.com/dryvist/tofu-proxmox/compare/v3.80.0...v3.81.0) (2026-12-06)
 
 
