@@ -96,11 +96,3 @@ jobs:
       repo_context: "Terraform Proxmox VM/container provisioning"
       extra_tools: "Bash(terraform:*)"
       issue_number: ${{ inputs.issue_number }}
-
-  queue-watchdog:
-    permissions:
-      actions: write
-      contents: read
-    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
-    with:
-      queue_timeout_minutes: 10

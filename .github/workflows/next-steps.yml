@@ -21,11 +21,3 @@ jobs:
     secrets: inherit
     with:
       runner_label: review
-
-  queue-watchdog:
-    permissions:
-      actions: write
-      contents: read
-    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
-    with:
-      queue_timeout_minutes: 10
