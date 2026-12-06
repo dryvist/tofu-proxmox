@@ -205,5 +205,5 @@ run "non_ingress_container_cannot_declare_an_extra_vlan" {
     }
   }
 
-  expect_failures = [var.containers]
+  expect_failures = [terraform_data.ingress_vlan_legs_guard]
 }
