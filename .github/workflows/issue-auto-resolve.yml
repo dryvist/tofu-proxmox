@@ -10,12 +10,7 @@ on:
   issues:
     types: [opened, labeled]
 
-permissions:
-  actions: write
-  contents: write
-  id-token: write
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   dispatch:
@@ -63,6 +58,12 @@ jobs:
             -f issue_number="$ISSUE_NUM"
 
   run-triage:
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+      issues: write
+      pull-requests: write
     if: github.event_name == 'workflow_dispatch'
     uses: JacobPEvans/.github-ai/.github/workflows/issue-triage.yml@v2
     secrets:
@@ -74,6 +75,12 @@ jobs:
       issue_number: ${{ inputs.issue_number }}
 
   resolve-issue:
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+      issues: write
+      pull-requests: write
     needs: [run-triage]
     if: >-
       always() &&
@@ -89,3 +96,11 @@ jobs:
       repo_context: "Terraform Proxmox VM/container provisioning"
       extra_tools: "Bash(terraform:*)"
       issue_number: ${{ inputs.issue_number }}
+
+  queue-watchdog:
+    permissions:
+      actions: write
+      contents: read
+    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
+    with:
+      queue_timeout_minutes: 10

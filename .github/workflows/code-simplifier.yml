@@ -7,14 +7,15 @@ on:
   #   - cron: "0 4 * * 0,3,6"
   # --- END DISABLED ---
 
-permissions:
-  actions: read
-  contents: write
-  id-token: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   simplify:
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      pull-requests: write
     uses: JacobPEvans/.github-ai/.github/workflows/cc-code-simplifier.yml@v2
     with:
       runner_label: review
@@ -22,3 +23,11 @@ jobs:
       LLM_ROUTER_BASE_URL: ${{ secrets.LLM_ROUTER_BASE_URL }}
       LLM_ROUTER_API_KEY: ${{ secrets.LLM_ROUTER_API_KEY }}
       GH_APP_CLAUDE_BOT_PRIVATE_KEY: ${{ secrets.GH_APP_CLAUDE_BOT_PRIVATE_KEY }}
+
+  queue-watchdog:
+    permissions:
+      actions: write
+      contents: read
+    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
+    with:
+      queue_timeout_minutes: 10

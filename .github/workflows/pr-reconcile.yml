@@ -61,3 +61,11 @@ jobs:
       local_model: medium
       repo_context: ${{ vars.CI_FIX_REPO_CONTEXT }}
       ci_structure: ${{ vars.CI_FIX_CI_STRUCTURE }}
+
+  queue-watchdog:
+    permissions:
+      actions: write
+      contents: read
+    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
+    with:
+      queue_timeout_minutes: 10

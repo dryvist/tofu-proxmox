@@ -7,16 +7,25 @@ on:
   #   - cron: "0 5 * * 1,4"
   # --- END DISABLED ---
 
-permissions:
-  actions: read
-  contents: write
-  id-token: write
-  issues: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   analyze:
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      issues: write
+      pull-requests: write
     uses: JacobPEvans/.github-ai/.github/workflows/cc-next-steps.yml@v2
     secrets: inherit
     with:
       runner_label: review
+
+  queue-watchdog:
+    permissions:
+      actions: write
+      contents: read
+    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
+    with:
+      queue_timeout_minutes: 10

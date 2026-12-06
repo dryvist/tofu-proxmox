@@ -14,11 +14,7 @@ on:
 
 # Workflow-level: union of all job permissions (required for job-level to be effective).
 # Each job below restricts further to only what it needs.
-permissions:
-  actions: write
-  contents: write
-  id-token: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   # --- DISABLED AUTOMATIC TRIGGERS (restore by uncommenting) ---
@@ -40,9 +36,22 @@ jobs:
   # --- END DISABLED ---
 
   review:
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+      pull-requests: write
     if: github.event_name == 'workflow_dispatch'
     uses: JacobPEvans/.github-ai/.github/workflows/cc-post-merge-tests.yml@v2
     secrets: inherit
     with:
       runner_label: review
       commit_sha: ${{ inputs.commit_sha || github.sha }}
+
+  queue-watchdog:
+    permissions:
+      actions: write
+      contents: read
+    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
+    with:
+      queue_timeout_minutes: 10
