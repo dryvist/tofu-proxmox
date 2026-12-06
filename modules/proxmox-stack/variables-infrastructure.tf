@@ -11,6 +11,9 @@ variable "external_ingress" {
   type = map(object({
     address = string
     port    = number
+    # Public exposure, as on every other row (ingress-public.tf).
+    public = optional(bool, true)
+    access = optional(bool, true)
   }))
   default = {}
 

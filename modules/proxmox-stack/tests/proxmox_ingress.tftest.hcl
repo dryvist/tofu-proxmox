@@ -210,7 +210,7 @@ run "external_ingress_is_optional_and_sso_gated" {
     error_message = "An external service must publish the declared HTTP backend behind SSO."
   }
   assert {
-    condition     = jsonencode([for route in output.ansible_inventory.ingress : { for key, value in route : key => value if key != "section" } if route.name != "example-service"]) == jsonencode(local.ingress_base)
+    condition     = jsonencode([for route in output.ansible_inventory.ingress : { for key, value in route : key => value if key != "section" && !contains(keys(local.ingress_public[0]), key) } if route.name != "example-service"]) == jsonencode(local.ingress_base)
     error_message = "An external route must not change existing routes."
   }
 }

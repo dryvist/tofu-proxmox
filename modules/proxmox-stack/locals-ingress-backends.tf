@@ -212,8 +212,9 @@ locals {
   # The header itself prefers the same friendly agent name the tile titles
   # use (hermes_route_agent_name) over the raw owner key, so a Hermes agent's
   # section reads the same as its tiles instead of the container slug.
+  # Public exposure flags and name: ingress-public.tf.
   ingress = [
-    for r in local.ingress_pre : merge(r, {
+    for i, r in local.ingress_pre : merge(r, local.ingress_public[i], {
       section = try(local.ingress_owner_route_count[r.owner], 0) > 1 ? try(local.hermes_route_agent_name[r.owner], r.owner) : null
     })
   ]

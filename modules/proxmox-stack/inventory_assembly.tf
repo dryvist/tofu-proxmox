@@ -125,6 +125,9 @@ locals {
     # The ansible-proxmox-apps traefik + technitium_dns roles derive their routers
     # and DNS aliases from this single source instead of hand-listing hosts.
     ingress = local.ingress
+    # Public domain and the loopback entrypoint the tunnel forwards to
+    # (ingress-public.tf). null when nothing is published.
+    public_ingress = var.public_ingress
     workstation_connections = var.proxmox_ingress == null || length(local.proxmox_ui_backends) == 0 ? {} : {
       proxman = {
         url              = "https://${var.proxmox_ingress.fqdn}"
