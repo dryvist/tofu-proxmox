@@ -25,8 +25,27 @@
         "additionalProperties": false,
         "properties": {
           "address": { "type": "string", "maxLength": 253, "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$" },
-          "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+          "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "public": { "type": "boolean", "description": "Publish on public_ingress.domain. Default true." },
+          "access": { "type": "boolean", "description": "Keep the Cloudflare Access sign-in in front of the public name. Default true." }
         }
+      }
+    },
+    "public_ingress": {
+      "type": "object",
+      "description": "Optional public ingress through a Cloudflare Tunnel. Every ingress route is published at <hostname>.<domain> behind Cloudflare Access unless its row sets public = false or access = false (modules/proxmox-stack/ingress-public.tf).",
+      "required": ["domain", "account_id", "zone_id", "team_name", "github_org"],
+      "additionalProperties": false,
+      "properties": {
+        "domain": { "type": "string", "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$" },
+        "origin_port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+        "account_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "zone_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "team_name": { "type": "string", "minLength": 1, "description": "Zero Trust team name (<team_name>.cloudflareaccess.com)." },
+        "github_org": { "type": "string", "minLength": 1, "description": "GitHub organization whose members pass the Access sign-in." },
+        "identity_provider_name": { "type": "string", "minLength": 1, "description": "Name of the Access GitHub identity provider. Default GitHub." },
+        "reserved_hostnames": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Labels on the public domain managed elsewhere (for example docs, ddns). A route with one of these hostnames fails the plan." },
+        "oauth_redirect_uris": { "type": "array", "items": { "type": "string", "pattern": "^https://" }, "description": "Redirect URIs allowed for MCP clients that register themselves with Access (OAuth dynamic client registration)." }
       }
     },
     "proxmox_ingress": {
