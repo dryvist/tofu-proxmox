@@ -126,6 +126,9 @@ module "containers" {
         ipv4_address = local.container_ipv4[k]
         ipv4_gateway = local.container_gateway[k]
       }
+      # Ordered address blocks correspond to network_interfaces; explicit
+      # secondary VLAN legs are static and the primary keeps today's behavior.
+      ip_configs = local.container_ip_configs[k]
       # The llm fabric must never write model weights locally (the llama_cpp
       # role asserts this — roles/llama_cpp/tasks/main.yml in
       # ansible-proxmox-ai). read_only for the shared models mount is derived
@@ -134,19 +137,9 @@ module "containers" {
       # wins. inventory_containers.tf reads the same local, so the two can
       # never derive read_only differently.
       mount_points = local.container_mount_points[k]
-      # Tag every NIC onto the LXC's service VLAN (802.1Q id from var.vlan_ids).
-      # DHCP-first guests also get a deterministic MAC (local.container_mac) so a
-      # rebuilt guest renews the SAME lease and keeps its address and its name —
-      # nothing reserves an address for it. Static guests keep a null MAC
-      # (provider auto-generates) so they are not replaced.
-      network_interfaces = [
-        for ni in v.network_interfaces : merge(ni, {
-          vlan_id     = lookup(var.vlan_ids, v.vlan, null)
-          mac_address = try(v.dhcp, false) ? local.container_mac[k] : null
-          # OCI app images (os_type unmanaged) have no DHCP client; the host leases for them.
-          host_managed = try(v.dhcp, false) && try(v.os_type, null) == "unmanaged" ? true : null
-        })
-      ]
+      # The primary NIC keeps the container VLAN and DHCP MAC; explicit extra
+      # VLAN legs use their own tag and never reuse the container MAC.
+      network_interfaces = local.container_network_interfaces[k]
       # DRY: Always inject SSH key for Ansible access
       # Uses container's password/keys if specified, otherwise empty password with SSH key only
       user_account = {

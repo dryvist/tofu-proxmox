@@ -68,7 +68,10 @@ variable "containers" {
       name     = optional(string, "eth0")
       bridge   = optional(string, "vmbr0")
       firewall = optional(bool, true)
-      vlan_id  = optional(number)
+      # The root module resolves this name through network_cidrs and vlan_ids;
+      # null keeps the container's primary VLAN.
+      vlan    = optional(string)
+      vlan_id = optional(number)
       # Deterministic MAC for DHCP-first guests (set by the root module from
       # local.container_mac). Null for static guests, so the provider keeps
       # auto-generating their MAC and existing containers are not disrupted.
@@ -83,6 +86,13 @@ variable "containers" {
       ipv4_address = optional(string)
       ipv4_gateway = optional(string)
     }), {})
+
+    # Ordered IPv4 configuration, one entry per network interface. Null keeps
+    # compatibility with callers that still provide the original single block.
+    ip_configs = optional(list(object({
+      ipv4_address = optional(string)
+      ipv4_gateway = optional(string)
+    })))
 
     user_account = optional(object({
       password = optional(string, "")

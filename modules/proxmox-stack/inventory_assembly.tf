@@ -138,8 +138,10 @@ locals {
     # points at, and the list of ingress-instance addresses (keepalived
     # unicast_peer members). Empty vip + <2 hosts => the keepalived role no-ops,
     # so a single-ingress or partial deployment stays valid.
-    ingress_vip   = local.ingress_vip
-    ingress_hosts = local.ingress_hosts
+    ingress_vip          = local.ingress_vip
+    ingress_hosts        = local.ingress_hosts
+    ingress_vips_by_vlan = local.ingress_vips_by_vlan
+    ingress_legs         = local.ingress_legs
     # Host-level NAS service config - consumed by ansible-proxmox to provision ZFS dataset + Samba
     # Cluster node inventory (non-secret identity) - ansible-proxmox targets hosts and
     # skips nodes where commissioned = false.

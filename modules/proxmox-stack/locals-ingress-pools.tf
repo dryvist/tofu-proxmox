@@ -54,6 +54,13 @@ locals {
   # generic tag pool above so a new router guest joins by carrying the
   # llm-router tag alone, the same as every other pooled service.
   llm_router_backends = local.tag_backend_pools["llm-router"]
+  # A local-first consumer can order candidates by the same tagged router
+  # members used in llm_router_backends, with each backend address mapped to
+  # its declared node_name.
+  llm_router_backend_nodes = {
+    for k, v in var.containers : local.container_address[k] => v.node_name
+    if contains(coalesce(try(v.tags, null), []), local.firewall_container_tags.llm_router)
+  }
 
   # Hindsight agent-memory pool: stateless replicas (all state in the ai-VLAN
   # Postgres cluster), no sticky. Clients — agentgateway's MCP target, Hermes
