@@ -28,6 +28,9 @@ locals {
     for k, v in var.containers : k
     if contains(coalesce(try(v.tags, null), []), local.firewall_container_tags.ingress)
   ])
+  ingress_container_indices = {
+    for index, key in local.ingress_container_keys : key => index
+  }
   # VLAN taken from the ingress containers themselves, so the VIP follows a VLAN
   # move automatically instead of pinning a hardcoded key. Falls back to "mgmt"
   # only when no ingress container is deployed (VIP then resolves to "").

@@ -79,6 +79,9 @@ variable "containers" {
       name     = optional(string, "eth0")
       bridge   = optional(string, "vmbr0")
       firewall = optional(bool, true)
+      # Optional additional VLAN leg. The first NIC uses the container vlan;
+      # non-null values are for ingress-only extra legs.
+      vlan = optional(string)
     })), [{ name = "eth0", bridge = "vmbr0", firewall = true }])
 
     # Initialization
@@ -172,6 +175,23 @@ variable "containers" {
       if contains(coalesce(try(v.tags, null), []), "llm-router")
     ])
     error_message = "Containers tagged 'llm-router' require at least 4096 MB of dedicated memory."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.containers : (
+        try(v.network_interfaces[0].vlan, null) == null &&
+        alltrue([
+          for index, ni in v.network_interfaces : (
+            contains(coalesce(try(v.tags, null), []), "ingress") &&
+            contains(keys(var.network_cidrs), ni.vlan) &&
+            contains(keys(var.vlan_ids), ni.vlan)
+          )
+          if index > 0 && ni.vlan != null
+        ])
+      )
+    ])
+    error_message = "The first network interface must omit vlan; additional VLAN interfaces require the ingress tag and a vlan key present in network_cidrs and vlan_ids."
   }
 
   # A static guest must actually declare its address. dhcp = false with no

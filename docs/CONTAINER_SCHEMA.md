@@ -25,6 +25,44 @@ Set dhcp = false ONLY for network and critical guests (resolvers, ingress,
 secrets) — they pin ip_config.ipv4_address so that relocating one of them
 never requires touching the guests that point at it.
 
+## `network_interfaces[].vlan` — ingress VLAN legs
+
+Each container's first network interface keeps the container-level `vlan`;
+leave `network_interfaces[0].vlan` unset. A later interface may set `vlan` to
+a key present in both `network_cidrs` and `vlan_ids`. This is an extra VLAN leg
+and is valid only for a container tagged `ingress`. An unset value on any NIC
+inherits the container-level VLAN.
+
+Extra VLAN legs are static. For ingress containers sorted by their map key, the
+first leg on each extra VLAN receives host 7, the next receives host 8, and the
+address mask comes from that VLAN's CIDR. These legs have no gateway and use a
+provider-generated MAC. The first NIC retains the container's existing DHCP or
+static IP, gateway and MAC behavior. With at least two ingress containers, the
+inventory publishes `ingress_vips_by_vlan` and `ingress_legs` only for VLANs
+that every ingress container has a NIC on; each VIP uses host 9. The existing
+`ingress_vip` and `ingress_hosts` fields keep their current meaning.
+
+```hcl
+containers = {
+  "traefik-10" = {
+    vlan = "mgmt"
+    tags = ["terraform", "container", "ingress"]
+    network_interfaces = [
+      { name = "eth0" },
+      { name = "eth1", vlan = "apps" },
+    ]
+  }
+  "traefik-30" = {
+    vlan = "mgmt"
+    tags = ["terraform", "container", "ingress"]
+    network_interfaces = [
+      { name = "eth0" },
+      { name = "eth1", vlan = "apps" },
+    ]
+  }
+}
+```
+
 ## Expected resources (SHOULD)
 
 Declare the expected sustained average and the maximum observed or expected

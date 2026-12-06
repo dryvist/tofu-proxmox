@@ -59,11 +59,16 @@ resource "proxmox_virtual_environment_container" "containers" {
     # literal "dhcp" for DNS-first guests; in the DHCP case the caller passes a
     # null gateway (the lease provides one), so gateway is simply omitted.
     dynamic "ip_config" {
-      for_each = each.value.ip_config.ipv4_address != null ? [1] : []
+      for_each = each.value.ip_configs != null ? [
+        for config in each.value.ip_configs : config
+        if config.ipv4_address != null
+        ] : (
+        each.value.ip_config.ipv4_address != null ? [each.value.ip_config] : []
+      )
       content {
         ipv4 {
-          address = each.value.ip_config.ipv4_address
-          gateway = each.value.ip_config.ipv4_gateway
+          address = ip_config.value.ipv4_address
+          gateway = ip_config.value.ipv4_gateway
         }
       }
     }
