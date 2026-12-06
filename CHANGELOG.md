@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.81.0](https://github.com/dryvist/tofu-proxmox/compare/v3.80.0...v3.81.0) (2026-12-06)
+
+
+### Features
+
+* **ingress:** route the Cleanuparr web UI ([#1583](https://github.com/dryvist/tofu-proxmox/issues/1583)) ([142e6a4](https://github.com/dryvist/tofu-proxmox/commit/142e6a4ae422d22a6f1207ed479a49fe1c07fd3a))
+
 ## [3.80.0](https://github.com/dryvist/tofu-proxmox/compare/v3.79.0...v3.80.0) (2026-12-04)
 
 

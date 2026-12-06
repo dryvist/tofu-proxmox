@@ -188,7 +188,7 @@ locals {
     # across files in the module). See docs/HONEYPOTS.md.
     honeypot_ports = local.honeypot_ports
     # Media stack web UIs. qBittorrent + Prowlarr run inside the download-vpn
-    # LXC bound to wg0; their UIs are reachable on the LAN. Sonarr/Radarr/Lidarr/Plex/
+    # LXC bound to wg0, beside Cleanuparr; their UIs are reachable on the LAN. Sonarr/Radarr/Lidarr/Plex/
     # Seerr/Sortarr/Audiobookshelf are LAN-only guests (per-guest inbound rules in
     # modules/firewall/media_rules.tf). Consumed by ansible-proxmox-apps media
     # roles so no port is hardcoded downstream.
@@ -202,6 +202,7 @@ locals {
       sortarr_web        = 8787
       lidarr_web         = 8686
       audiobookshelf_web = 13378
+      cleanuparr_web     = 11011
     }
     serving        = local.serving
     llm_cpu_scaler = local.llm_cpu_scaler # see constants-llm-cpu-scaler.tf
