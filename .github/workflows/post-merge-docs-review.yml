@@ -12,8 +12,7 @@ on:
   #   branches: [main]
   # --- END DISABLED ---
 
-# Workflow-level: union of all job permissions (required for job-level to be effective).
-# Each job below restricts further to only what it needs.
+# Each job below grants only the permissions it needs.
 permissions: {}
 
 jobs:
