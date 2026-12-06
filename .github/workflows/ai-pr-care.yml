@@ -46,3 +46,11 @@ jobs:
       LLM_ROUTER_API_KEY: ${{ secrets.LLM_ROUTER_API_KEY }}
       NTFY_BASE_URL: ${{ secrets.NTFY_BASE_URL }}
       GH_APP_CLAUDE_BOT_PRIVATE_KEY: ${{ secrets.GH_APP_CLAUDE_BOT_PRIVATE_KEY }}
+
+  queue-watchdog:
+    permissions:
+      actions: write
+      contents: read
+    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
+    with:
+      queue_timeout_minutes: 10
