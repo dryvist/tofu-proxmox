@@ -1,9 +1,13 @@
 # Public ingress through one Cloudflare Tunnel, derived from the ingress table.
 #
 #   DNS     one proxied CNAME per public hostname -> the tunnel
-#   Access  one wildcard app over the whole domain (GitHub org sign-in, OAuth
-#           dynamic client registration for MCP clients), plus a bypass app
-#           for each row that set access = false
+#   Access  one app per row, named by the row's host and path, so nothing
+#           outside the table (reserved names included) is covered. A row's
+#           access flag picks one of two shared policies: GitHub org sign-in
+#           (with OAuth dynamic client registration for MCP clients), or
+#           bypass for rows whose app has its own login. Access matches the
+#           most specific app, so a path row overrides its host-wide row in
+#           either direction.
 #   Tunnel  remotely managed config: one rule per row, all to the loopback
 #           Traefik entrypoint on the ingress hosts, which routes by Host
 #
@@ -11,20 +15,22 @@
 # modules/proxmox-stack/ingress-public.tf.
 
 locals {
-  hostnames = toset([for r in var.routes : r.public_fqdn])
+  # A row's key is what it covers: host plus optional path prefix. The tunnel
+  # rule and the Access app for a row share it.
+  rows      = [for r in var.routes : merge(r, { key = "${r.public_fqdn}${r.path_prefix == null ? "" : r.path_prefix}" })]
+  hostnames = toset([for r in local.rows : r.public_fqdn])
 
   # Rules are matched in order: a host's path rules come before its
   # host-wide rule. Paths are prefixes, as in Traefik's PathPrefix.
   tunnel_rules = concat(
-    [for r in var.routes : r if r.path_prefix != null],
-    [for r in var.routes : r if r.path_prefix == null],
+    [for r in local.rows : r if r.path_prefix != null],
+    [for r in local.rows : r if r.path_prefix == null],
   )
 
-  # Access matches the most specific app, so these win over the wildcard.
-  bypass = {
-    for r in var.routes : "${r.public_fqdn}${coalesce(r.path_prefix, "")}" => r.name
-    if !r.access
-  }
+  # One Access app per row. Grouped first so two rows on one key fail the
+  # tunnel's precondition instead of a duplicate-key error.
+  rows_by_key = { for r in local.rows : r.key => r... }
+  apps        = { for k, rs in local.rows_by_key : k => rs[0] }
 
   reserved = [for label in var.settings.reserved_hostnames : "${label}.${var.settings.domain}"]
 
@@ -48,6 +54,10 @@ resource "cloudflare_zero_trust_tunnel_cloudflared" "this" {
       condition     = alltrue([for h in local.hostnames : endswith(h, ".${var.settings.domain}")])
       error_message = "Every public name must sit under ${var.settings.domain}."
     }
+    precondition {
+      condition     = alltrue([for rs in values(local.rows_by_key) : length(rs) == 1])
+      error_message = "Two rows publish the same host and path; give one of them another hostname or path: ${join(", ", [for k, rs in local.rows_by_key : k if length(rs) > 1])}."
+    }
   }
 }
 
@@ -67,7 +77,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "this" {
           access = {
             required  = true
             team_name = var.settings.team_name
-            aud_tag   = [cloudflare_zero_trust_access_application.public.aud]
+            aud_tag   = [cloudflare_zero_trust_access_application.row[r.key].aud]
           }
         } : null
       }],
@@ -92,35 +102,16 @@ data "cloudflare_zero_trust_access_identity_providers" "this" {
   account_id = var.settings.account_id
 }
 
-resource "cloudflare_zero_trust_access_application" "public" {
-  account_id                = var.settings.account_id
-  name                      = "Homelab (*.${var.settings.domain})"
-  type                      = "self_hosted"
-  domain                    = "*.${var.settings.domain}"
-  session_duration          = "24h"
-  app_launcher_visible      = false
-  auto_redirect_to_identity = true
-  allowed_idps              = local.idp_ids
-
-  policies = [{
-    name       = "${var.settings.github_org}-org-members"
-    decision   = "allow"
-    precedence = 1
-    include = [{
-      github_organization = {
-        identity_provider_id = one(local.idp_ids)
-        name                 = var.settings.github_org
-      }
-    }]
-  }]
-
-  oauth_configuration = {
-    enabled = true
-    dynamic_client_registration = {
-      enabled      = true
-      allowed_uris = var.settings.oauth_redirect_uris
+resource "cloudflare_zero_trust_access_policy" "org" {
+  account_id = var.settings.account_id
+  name       = "${var.settings.github_org}-org-members"
+  decision   = "allow"
+  include = [{
+    github_organization = {
+      identity_provider_id = one(local.idp_ids)
+      name                 = var.settings.github_org
     }
-  }
+  }]
 
   lifecycle {
     precondition {
@@ -130,21 +121,38 @@ resource "cloudflare_zero_trust_access_application" "public" {
   }
 }
 
-resource "cloudflare_zero_trust_access_application" "bypass" {
-  for_each = local.bypass
+resource "cloudflare_zero_trust_access_policy" "app_login" {
+  account_id = var.settings.account_id
+  name       = "homelab-app-login-only"
+  decision   = "bypass"
+  include    = [{ everyone = {} }]
+}
+
+resource "cloudflare_zero_trust_access_application" "row" {
+  for_each = local.apps
 
   account_id           = var.settings.account_id
-  name                 = "Homelab ${each.value} (app login only)"
+  name                 = "Homelab ${each.value.name}${each.value.access ? "" : " (app login only)"}"
   type                 = "self_hosted"
   domain               = each.key
   app_launcher_visible = false
 
   policies = [{
-    name       = "everyone"
-    decision   = "bypass"
+    id         = each.value.access ? cloudflare_zero_trust_access_policy.org.id : cloudflare_zero_trust_access_policy.app_login.id
     precedence = 1
-    include    = [{ everyone = {} }]
   }]
+
+  session_duration          = each.value.access ? "24h" : null
+  auto_redirect_to_identity = each.value.access ? true : null
+  allowed_idps              = each.value.access ? local.idp_ids : null
+
+  oauth_configuration = each.value.access ? {
+    enabled = true
+    dynamic_client_registration = {
+      enabled      = true
+      allowed_uris = var.settings.oauth_redirect_uris
+    }
+  } : null
 }
 
 # The connector token is the only secret the ingress hosts need. It is

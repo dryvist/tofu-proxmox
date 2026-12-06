@@ -17,7 +17,7 @@
   "properties": {
     "external_ingress": {
       "type": "object",
-      "description": "Optional SSO-gated HTTP routes to external hosts, keyed by ingress hostname label.",
+      "description": "Optional HTTP routes to external hosts, keyed by ingress hostname label, behind SSO unless sso is false.",
       "propertyNames": { "maxLength": 63, "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$" },
       "additionalProperties": {
         "type": "object",
@@ -26,6 +26,7 @@
         "properties": {
           "address": { "type": "string", "maxLength": 253, "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$" },
           "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+          "sso": { "type": "boolean", "description": "Put the route behind Authelia SSO. Default true. A row with access = false must set sso = false, so its own login is the only one." },
           "public": { "type": "boolean", "description": "Publish on public_ingress.domain. Default true." },
           "access": { "type": "boolean", "description": "Keep the Cloudflare Access sign-in in front of the public name. Default true." }
         }

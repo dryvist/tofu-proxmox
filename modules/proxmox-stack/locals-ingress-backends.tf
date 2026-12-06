@@ -192,7 +192,7 @@ locals {
       ip       = route.address
       port     = route.port
       scheme   = "http"
-      sso      = true
+      sso      = route.sso
       ui       = true
       owner    = null
       group    = "other"

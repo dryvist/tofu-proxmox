@@ -410,3 +410,24 @@ run "access_off_needs_the_apps_own_login" {
 
   expect_failures = [output.public_routes]
 }
+
+run "access_off_with_the_apps_own_login_publishes" {
+  command = plan
+  variables {
+    public_ingress = { domain = "pub.example" }
+    containers = {
+      authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+    }
+    external_ingress = {
+      photos = { address = "photos.example.com", port = 2342, sso = false, access = false }
+    }
+  }
+
+  assert {
+    condition = (
+      one([for r in output.public_routes : r if r.name == "photos"]) == { name = "photos", public_fqdn = "photos.pub.example", path_prefix = null, access = false } &&
+      !one([for r in output.ansible_inventory.ingress : r if r.name == "photos"]).sso
+    )
+    error_message = "An external row that turns off both Authelia and Access is published on its own login."
+  }
+}

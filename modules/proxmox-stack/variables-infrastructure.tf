@@ -7,11 +7,13 @@ variable "domain" {
 }
 
 variable "external_ingress" {
-  description = "Optional SSO-gated HTTP routes to non-Proxmox backends, keyed by ingress hostname. Existing explicit FQDN and alias first labels and the generated homarr route namespace are reserved."
+  description = "Optional HTTP routes to non-Proxmox backends, keyed by ingress hostname, behind SSO unless sso = false. Existing explicit FQDN and alias first labels and the generated homarr route namespace are reserved."
   type = map(object({
     address = string
     port    = number
-    # Public exposure, as on every other row (ingress-public.tf).
+    # Same keys as every other row: Authelia, then public exposure
+    # (ingress-public.tf). access = false needs sso = false.
+    sso    = optional(bool, true)
     public = optional(bool, true)
     access = optional(bool, true)
   }))
