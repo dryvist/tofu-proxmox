@@ -12,8 +12,7 @@ on:
   #   branches: [main]
   # --- END DISABLED ---
 
-# Workflow-level: union of all job permissions (required for job-level to be effective).
-# Each job below restricts further to only what it needs.
+# Each job below grants only the permissions it needs.
 permissions: {}
 
 jobs:
@@ -47,11 +46,3 @@ jobs:
     with:
       runner_label: review
       commit_sha: ${{ inputs.commit_sha || github.sha }}
-
-  queue-watchdog:
-    permissions:
-      actions: write
-      contents: read
-    uses: JacobPEvans/.github/.github/workflows/_queue-watchdog.yml@v1
-    with:
-      queue_timeout_minutes: 10
