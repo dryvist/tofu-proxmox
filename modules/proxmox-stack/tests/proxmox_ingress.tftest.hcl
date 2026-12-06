@@ -226,6 +226,20 @@ run "external_ingress_requires_authelia" {
   expect_failures = [var.external_ingress]
 }
 
+run "external_ingress_without_sso_needs_no_authelia" {
+  command = plan
+  variables {
+    containers = {}
+    external_ingress = {
+      example-service = { address = "host.example.com", port = 8787, sso = false }
+    }
+  }
+  assert {
+    condition     = !one([for route in output.ansible_inventory.ingress : route if route.name == "example-service"]).sso
+    error_message = "An external row with its own login plans without an Authelia route."
+  }
+}
+
 run "external_ingress_cannot_replace_existing_route" {
   command = plan
   variables {

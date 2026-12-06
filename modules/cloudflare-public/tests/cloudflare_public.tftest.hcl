@@ -128,6 +128,29 @@ run "path_row_keeps_access_under_an_opted_out_host" {
   }
 }
 
+# Access picks the most specific app, so the tunnel must match the longest
+# prefix first or it would check a shorter path's audience against the
+# longer path's token.
+run "longer_path_rules_match_first" {
+  command = apply
+
+  variables {
+    routes = [
+      { name = "api", public_fqdn = "app.example.com", path_prefix = "/api", access = true },
+      { name = "api-hook", public_fqdn = "app.example.com", path_prefix = "/api/hook", access = false },
+      { name = "app", public_fqdn = "app.example.com", access = true },
+    ]
+  }
+
+  assert {
+    condition = (
+      jsonencode([for rule in cloudflare_zero_trust_tunnel_cloudflared_config.this.config.ingress : rule.path]) ==
+      jsonencode(["^/api/hook", "^/api", null, null])
+    )
+    error_message = "path rules are ordered longest prefix first, then the host-wide rule, then the 404"
+  }
+}
+
 run "two_rows_on_one_host_and_path_fail" {
   command = plan
 

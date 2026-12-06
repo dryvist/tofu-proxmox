@@ -20,10 +20,16 @@ locals {
   rows      = [for r in var.routes : merge(r, { key = "${r.public_fqdn}${r.path_prefix == null ? "" : r.path_prefix}" })]
   hostnames = toset([for r in local.rows : r.public_fqdn])
 
-  # Rules are matched in order: a host's path rules come before its
-  # host-wide rule. Paths are prefixes, as in Traefik's PathPrefix.
+  # Rules are matched in order, and Access picks the most specific app, so
+  # the tunnel must too: longest path prefix first, host-wide rules last.
+  # Otherwise /a would catch /a/b and check /a's audience against a token
+  # Access issued for /a/b. Paths are prefixes, as in Traefik's PathPrefix.
+  path_order = sort([
+    for r in local.rows : format("%04d|%s", 9999 - length(r.path_prefix), r.key)
+    if r.path_prefix != null
+  ])
   tunnel_rules = concat(
-    [for r in local.rows : r if r.path_prefix != null],
+    [for o in local.path_order : local.apps[split("|", o)[1]]],
     [for r in local.rows : r if r.path_prefix == null],
   )
 

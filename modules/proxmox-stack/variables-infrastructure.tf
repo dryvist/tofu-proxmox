@@ -20,8 +20,8 @@ variable "external_ingress" {
   default = {}
 
   validation {
-    condition     = length(var.external_ingress) == 0 ? true : contains([for route in local.ingress_base : route.name], "authelia")
-    error_message = "External ingress requires an assembled Authelia ingress route."
+    condition     = length([for route in values(var.external_ingress) : route if route.sso]) == 0 ? true : contains([for route in local.ingress_base : route.name], "authelia")
+    error_message = "External ingress with sso (the default) requires an assembled Authelia ingress route."
   }
 
   validation {
