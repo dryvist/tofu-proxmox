@@ -19,6 +19,10 @@ mock_provider "cloudflare" {
   }
 }
 
+mock_provider "cloudflare" {
+  alias = "dns"
+}
+
 mock_provider "vault" {}
 
 variables {
@@ -31,7 +35,7 @@ variables {
     github_org         = "example-org"
     reserved_hostnames = ["docs"]
   }
-  connector_secret = { mount = "ext-critical", name = "cloudflare/tunnel-connector/rw" }
+  connector_secret = { mount = "ext-critical-ingress", name = "cloudflare/tunnel-connector/rw" }
   routes = [
     { name = "vikunja", public_fqdn = "vikunja.example.com", access = true },
     { name = "mcp", public_fqdn = "mcp.example.com", access = true },

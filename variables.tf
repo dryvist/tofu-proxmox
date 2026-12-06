@@ -16,20 +16,26 @@ variable "openbao_proxmox_path" {
   default     = "infrastructure/proxmox"
 }
 
-variable "openbao_cloudflare_mount" {
-  description = "OpenBao KV v2 mount holding the public ingress Cloudflare credentials (public-ingress.tf)"
+variable "openbao_cloudflare_ingress_mount" {
+  description = "Isolated OpenBao KV v2 mount for network-entry credentials: the Cloudflare Tunnel and Access token, and the tunnel connector token this plan writes (public-ingress.tf)"
   type        = string
-  default     = "ext-critical"
+  default     = "ext-critical-ingress"
+}
+
+variable "openbao_cloudflare_dns_mount" {
+  description = "OpenBao KV v2 mount for DNS-only credentials: the Cloudflare token that edits records in the public zone (public-ingress.tf)"
+  type        = string
+  default     = "ext-dns"
 }
 
 variable "openbao_cloudflare_api_path" {
-  description = "KV path of the Cloudflare API token (field CLOUDFLARE_API_TOKEN) the public ingress plan reads"
+  description = "KV path, in each Cloudflare mount, of that mount's Cloudflare API token (field CLOUDFLARE_API_TOKEN)"
   type        = string
   default     = "cloudflare/public-ingress/rw"
 }
 
 variable "openbao_cloudflare_connector_path" {
-  description = "KV path the tunnel connector token (field TUNNEL_TOKEN) is written to, for the ingress hosts' cloudflared"
+  description = "KV path, in the ingress mount, the tunnel connector token (field TUNNEL_TOKEN) is written to, for the ingress hosts' cloudflared"
   type        = string
   default     = "cloudflare/tunnel-connector/rw"
 }

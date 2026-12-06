@@ -93,6 +93,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "this" {
 }
 
 resource "cloudflare_dns_record" "public" {
+  provider = cloudflare.dns
   for_each = local.hostnames
 
   zone_id = var.settings.zone_id
