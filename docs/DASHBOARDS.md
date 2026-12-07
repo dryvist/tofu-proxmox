@@ -48,9 +48,9 @@ machine endpoint) and `title` (the tile's display label). Boards use `ui` to
 split human surfaces from machine ones, and never show the two commingled.
 
 `ui` defaults to whether the route is SSO-gated, because a machine client can
-do neither a browser login nor anything a person opens either way. The named
-exceptions (a UI that skips the gate because it authenticates natively, like
-Vikunja or Plex) live in `locals-ingress-audience.tf`.
+do neither a browser login nor anything a person opens either way. A route row
+sets `ui = true` when it is human-facing but uses its own authentication,
+including services such as Vikunja and Plex.
 
 `title` defaults to the route's name. A route sets its own title when the
 name is a raw slug that would look identical to a sibling route's — every
@@ -75,9 +75,9 @@ Homarr can run as more than one guest. Every guest tagged `homarr` gets the
 `homarr-svc` firewall rules and its own route named by its container key
 (`locals-homarr.tf`), so adding an instance to the desired state needs no edit
 in this repo. Each instance pins its own Homarr release on the Ansible side.
-A route is SSO-gated unless `ingress_human_unauthed_routes` lists it: the
-`homarr-v2` household dashboard is, so anyone on the home network can view its
-public boards without a login.
+The `homarr-v2` household dashboard skips Authelia so anyone on the home
+network can view its public boards without a login. Editing still needs
+Homarr's own credentials.
 
 ## Health surfaces (where to look)
 

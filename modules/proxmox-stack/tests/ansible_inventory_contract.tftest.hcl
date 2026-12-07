@@ -620,9 +620,8 @@ run "ansible_inventory_ingress_route_table" {
         tags      = ["terraform", "container", "ai-orchestration", "hatchet", "docker"]
       }
       # s3 renders the machine S3 API row: sso = false in ingress_services and
-      # NOT in ingress_human_unauthed_routes, so it must keep deriving
-      # ui = false — the legacy behavior the llm ui exception must not leak
-      # into. Same shape as the audience run's s3 fixture.
+      # no explicit ui flag, so it must keep deriving ui = false. Same shape as
+      # the audience run's s3 fixture.
       "s3" = {
         vm_id     = 311311
         node_name = "proxmox-1"
@@ -680,8 +679,8 @@ run "ansible_inventory_ingress_route_table" {
     domain = "example.com"
   }
 
-  # Every homarr-tagged guest gets its own route on homarr_web, SSO-gated
-  # unless ingress_human_unauthed_routes lists it.
+  # Every homarr-tagged guest gets its own human-facing route on homarr_web;
+  # homarr-v2 keeps its own app login behavior on the route row.
   assert {
     condition = length([
       for r in output.ansible_inventory.ingress :
@@ -694,7 +693,7 @@ run "ansible_inventory_ingress_route_table" {
       for r in output.ansible_inventory.ingress :
       r if r.name == "homarr-v2" && r.port == 7575 && !r.sso && r.ui
     ]) == 1
-    error_message = "a homarr guest listed in ingress_human_unauthed_routes must get an ungated, human-facing route"
+    error_message = "the homarr-v2 household route must be ungated and human-facing"
   }
 
   # plex: backend "plex" (192.168.70.210) on media_ports.plex_web (32400).
@@ -895,11 +894,9 @@ run "ansible_inventory_ingress_route_table" {
     error_message = "the llm row must carry no path_prefix, ui=false and sso=false — the machine-only API surface"
   }
 
-  # Legacy rows unaffected by the llm ui exception: s3 is sso=false and NOT in
-  # ingress_human_unauthed_routes, so it must still derive ui=false. Without
-  # this, the llm exception leaking into the ui derivation (e.g. ui=true for
-  # every sso=false row) would pass the assert above while misfiling every
-  # machine API row into the human column on the boards.
+  # Legacy rows unaffected by the llm ui row: s3 is sso=false and leaves ui
+  # unset, so it must still derive ui=false. Without this, marking every
+  # sso=false row as a human UI would misfile machine APIs into the human column.
   assert {
     condition = length([
       for r in output.ansible_inventory.ingress :
@@ -2324,9 +2321,9 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
     error_message = "hermes route titles must not silently fall back to the raw route-name slug"
   }
 
-  # ui tracks sso, EXCEPT for the human UIs that skip the gate. vikunja is
-  # sso=false and ui=true: if the exception list is dropped it lands in the
-  # machine column.
+  # ui defaults to sso, except where a route row marks a human-facing surface
+  # explicitly. vikunja is sso=false and ui=true, so it stays in the human
+  # column.
   assert {
     condition = (
       one([for r in output.ansible_inventory.ingress : r if r.name == "vikunja"]).ui == true &&
@@ -2337,7 +2334,7 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
 
   assert {
     condition     = one([for r in output.ansible_inventory.ingress : r if r.name == "s3"]).ui == false
-    error_message = "a machine route (sso=false) must publish ui=false without being listed anywhere"
+    error_message = "a machine route (sso=false) must derive ui=false without an explicit row flag"
   }
 
   # desc comes from the guest's summary in deployment.json, not a table here.

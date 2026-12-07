@@ -210,7 +210,7 @@ run "external_ingress_is_optional_and_sso_gated" {
     error_message = "An external service must publish the declared HTTP backend behind SSO."
   }
   assert {
-    condition     = jsonencode([for route in output.ansible_inventory.ingress : { for key, value in route : key => value if key != "section" && !contains(keys(local.ingress_public[0]), key) } if route.name != "example-service"]) == jsonencode(local.ingress_base)
+    condition     = jsonencode([for route in output.ansible_inventory.ingress : { for key, value in route : key => value if key != "section" && key != "public" && !contains(keys(local.ingress_public[0]), key) } if route.name != "example-service"]) == jsonencode(local.ingress_base)
     error_message = "An external route must not change existing routes."
   }
 }
@@ -416,17 +416,31 @@ run "admin_ingress_rows_keep_the_previous_private_set" {
   variables {
     domain         = "example.com"
     public_ingress = { domain = "pub.example" }
+    # Keep nine fixture voters split three per node so this route test also
+    # satisfies the independent one-node-loss spread guard.
     containers = {
       authelia  = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
       idrac-kvm = { vm_id = 997, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["idrac-kvm"] }
       s3        = { vm_id = 996, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["s3"] }
       pbs       = { vm_id = 995, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["pbs"] }
       openbao-1 = { vm_id = 994, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-2 = { vm_id = 2001, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-3 = { vm_id = 2002, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-4 = { vm_id = 2003, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-5 = { vm_id = 2004, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-6 = { vm_id = 2005, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-7 = { vm_id = 2006, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-8 = { vm_id = 2007, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-9 = { vm_id = 2008, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
     }
     vms = {
       "iac-platform" = { vm_id = 993, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
     }
-    nodes = { test = { role = "node-1" } }
+    nodes = {
+      test   = { role = "node-1" }
+      test-2 = { role = "node-2" }
+      test-3 = { role = "node-3" }
+    }
   }
 
   assert {
@@ -445,6 +459,13 @@ run "admin_ingress_rows_keep_the_previous_private_set" {
       "terrakube-registry",
     ])
     error_message = "Per-row public flags must preserve the previous private ingress set."
+  }
+
+  assert {
+    condition = toset([
+      for route in local.ingress : route.name if route.ui && !route.sso
+    ]) == toset(["authelia", "openbao", "pbs", "proxmox"])
+    error_message = "Per-row ui flags must preserve the previous unauthenticated human-route set in this fixture."
   }
 }
 
