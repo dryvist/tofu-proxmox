@@ -41,6 +41,7 @@ locals {
         health_check_interval = local.openbao_health_check_interval
         health_check_timeout  = local.openbao_health_check_timeout
         sso                   = false # token/AppRole/JWT API clients (CLI, Terrakube, roles)
+        public                = false
         # A nested standby-eligible pool a `failover` service can route to
         # only when the primary pool above has no healthy server — never
         # published as its own route (would leak into ingress/dashboard

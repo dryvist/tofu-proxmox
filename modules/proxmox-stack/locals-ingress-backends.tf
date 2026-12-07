@@ -54,6 +54,7 @@ locals {
         }, merge(
         try(svc.desc, null) != null ? { desc = svc.desc } : {},
         try(svc.title, null) != null ? { title = svc.title } : {},
+        try(svc.public, null) != null ? { public = svc.public } : {},
       ))
       if contains(keys(var.containers), svc.backend)
     ],
@@ -118,6 +119,7 @@ locals {
         sticky       = true
         health_check = true
         sso          = false # tofu provider / API clients share this route
+        public       = false
         }, { for key, value in {
           fqdn = try(var.proxmox_ingress.fqdn, "")
           } : key => value if var.proxmox_ingress != null }, { for key, value in {
@@ -137,6 +139,7 @@ locals {
         insecure_tls = true
         sso          = false
         ui           = true
+        public       = false
       }
     ] : [],
     # ZCode Web runs on the agent-sandbox VM that does not carry the "openhands"
@@ -193,6 +196,7 @@ locals {
       port     = route.port
       scheme   = "http"
       sso      = route.sso
+      public   = route.public
       ui       = true
       owner    = null
       group    = "other"

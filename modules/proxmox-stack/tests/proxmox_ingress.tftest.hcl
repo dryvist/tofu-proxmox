@@ -396,7 +396,7 @@ run "every_route_public_by_default" {
 
   assert {
     condition     = length([for r in output.public_routes : r if contains(["nas", "authelia", "proxmox"], r.name)]) == 0
-    error_message = "public = false and the admin-plane list keep a row off the public domain."
+    error_message = "Rows marked public = false stay off the public domain."
   }
 
   assert {
@@ -407,6 +407,44 @@ run "every_route_public_by_default" {
   assert {
     condition     = !issensitive(output.public_routes)
     error_message = "The Cloudflare module iterates these rows, so they must not be sensitive."
+  }
+}
+
+run "admin_ingress_rows_keep_the_previous_private_set" {
+  command = plan
+
+  variables {
+    domain         = "example.com"
+    public_ingress = { domain = "pub.example" }
+    containers = {
+      authelia  = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+      idrac-kvm = { vm_id = 997, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["idrac-kvm"] }
+      s3        = { vm_id = 996, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["s3"] }
+      pbs       = { vm_id = 995, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["pbs"] }
+      openbao-1 = { vm_id = 994, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+    }
+    vms = {
+      "iac-platform" = { vm_id = 993, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+    }
+    nodes = { test = { role = "node-1" } }
+  }
+
+  assert {
+    condition = toset([for route in local.ingress : route.name if !route.public]) == toset([
+      "authelia",
+      "idrac-kvm",
+      "object-storage",
+      "openbao",
+      "pbs",
+      "proxmox",
+      "s3",
+      "semaphore",
+      "terrakube",
+      "terrakube-api",
+      "terrakube-dex",
+      "terrakube-registry",
+    ])
+    error_message = "Per-row public flags must preserve the previous private ingress set."
   }
 }
 

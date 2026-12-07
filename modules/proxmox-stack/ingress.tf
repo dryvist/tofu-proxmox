@@ -13,7 +13,7 @@ locals {
   #       clients authenticate natively (e.g. Plex apps).
   ingress_services = merge(local.hermes_agent_routes, local.homarr_routes, local.git_mirror_routes, local.ai_stack_routes, local.ingress_observability_services, {
     # Authelia portal itself — never gated (it IS the login page).
-    authelia       = { backend = "authelia", port = local.pipeline_constants.service_ports.authelia_portal, sso = false }
+    authelia       = { backend = "authelia", port = local.pipeline_constants.service_ports.authelia_portal, sso = false, public = false }
     plex           = { backend = "plex", port = local.pipeline_constants.media_ports.plex_web, sso = false } # Plex clients auth via plex.tv
     seerr          = { backend = "seerr", port = local.pipeline_constants.media_ports.seerr_web }
     sonarr         = { backend = "sonarr", port = local.pipeline_constants.media_ports.sonarr_web }
@@ -34,9 +34,9 @@ locals {
     vikunja            = { backend = "vikunja", port = local.pipeline_constants.service_ports.vikunja_web, sso = false } # MCP API tokens hit /api/v1 on this host
     homebox            = { backend = "homebox", port = local.pipeline_constants.service_ports.homebox_web }
     "mcp-gateway"      = { backend = "mcp-gateway", port = local.pipeline_constants.service_ports.mcp_gateway_web, sso = false } # every MCP client authenticates natively, not via browser
-    "object-storage"   = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_console }
+    "object-storage"   = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_console, public = false }
     # RustFS S3 API fronted by a valid-TLS hostname. Path-style S3 format.
-    s3 = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_s3, sso = false } # machine S3 clients
+    s3 = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_s3, sso = false, public = false } # machine S3 clients
     # openbao is fronted as a load-balanced pool (openbao_backends below).
     mailpit           = { backend = "mailpit", port = local.pipeline_constants.notification_ports.mailpit_web }
     ntfy              = { backend = "ntfy", port = local.pipeline_constants.notification_ports.ntfy_http, sso = false }             # publish clients POST here
@@ -104,7 +104,7 @@ locals {
     immich       = { backend = "immich", port = local.pipeline_constants.service_ports.immich_web }
     zot          = { backend = "registry", port = local.pipeline_constants.service_ports.zot_web }
     autobrr      = { backend = "download-vpn", port = local.pipeline_constants.service_ports.autobrr_web }
-    "idrac-kvm"  = { backend = "idrac-kvm", port = local.pipeline_constants.service_ports.idrac_kvm_web }
+    "idrac-kvm"  = { backend = "idrac-kvm", port = local.pipeline_constants.service_ports.idrac_kvm_web, public = false }
     # youtrack and leantime: own OIDC login and token-authenticated APIs, so no Authelia gate (sso = false).
     youtrack = { backend = "youtrack", port = local.pipeline_constants.service_ports.youtrack_web, sso = false }
     leantime = { backend = "leantime", port = local.pipeline_constants.service_ports.leantime_web, sso = false }
