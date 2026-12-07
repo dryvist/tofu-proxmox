@@ -7,16 +7,21 @@ variable "domain" {
 }
 
 variable "external_ingress" {
-  description = "Optional SSO-gated HTTP routes to non-Proxmox backends, keyed by ingress hostname. Existing explicit FQDN and alias first labels and the generated homarr route namespace are reserved."
+  description = "Optional HTTP routes to non-Proxmox backends, keyed by ingress hostname, behind SSO unless sso = false. Existing explicit FQDN and alias first labels and the generated homarr route namespace are reserved."
   type = map(object({
     address = string
     port    = number
+    # Same keys as every other row: Authelia, then public exposure
+    # (ingress-public.tf). access = false needs sso = false.
+    sso    = optional(bool, true)
+    public = optional(bool, true)
+    access = optional(bool, true)
   }))
   default = {}
 
   validation {
-    condition     = length(var.external_ingress) == 0 ? true : contains([for route in local.ingress_base : route.name], "authelia")
-    error_message = "External ingress requires an assembled Authelia ingress route."
+    condition     = length([for route in values(var.external_ingress) : route if route.sso]) == 0 ? true : contains([for route in local.ingress_base : route.name], "authelia")
+    error_message = "External ingress with sso (the default) requires an assembled Authelia ingress route."
   }
 
   validation {

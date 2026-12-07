@@ -210,7 +210,7 @@ run "external_ingress_is_optional_and_sso_gated" {
     error_message = "An external service must publish the declared HTTP backend behind SSO."
   }
   assert {
-    condition     = jsonencode([for route in output.ansible_inventory.ingress : { for key, value in route : key => value if key != "section" } if route.name != "example-service"]) == jsonencode(local.ingress_base)
+    condition     = jsonencode([for route in output.ansible_inventory.ingress : { for key, value in route : key => value if key != "section" && !contains(keys(local.ingress_public[0]), key) } if route.name != "example-service"]) == jsonencode(local.ingress_base)
     error_message = "An external route must not change existing routes."
   }
 }
@@ -224,6 +224,20 @@ run "external_ingress_requires_authelia" {
     }
   }
   expect_failures = [var.external_ingress]
+}
+
+run "external_ingress_without_sso_needs_no_authelia" {
+  command = plan
+  variables {
+    containers = {}
+    external_ingress = {
+      example-service = { address = "host.example.com", port = 8787, sso = false }
+    }
+  }
+  assert {
+    condition     = !one([for route in output.ansible_inventory.ingress : route if route.name == "example-service"]).sso
+    error_message = "An external row with its own login plans without an Authelia route."
+  }
 }
 
 run "external_ingress_cannot_replace_existing_route" {
@@ -339,5 +353,95 @@ run "zcode_route_has_an_explicit_dashboard_group" {
   assert {
     condition     = local.ingress_route_groups.zcode == "ai"
     error_message = "zcode must have an explicit dashboard group in ingress_route_groups"
+  }
+}
+
+# ingress-public.tf: every route is published on the public domain behind
+# Access unless its row opts out, admin planes and source-limited rows stay
+# private, and the two unsafe combinations fail the plan.
+
+run "unset_publishes_nothing" {
+  command = plan
+
+  assert {
+    condition     = output.public_routes == [] && alltrue([for r in output.ansible_inventory.ingress : r.public_fqdn == null])
+    error_message = "Without public_ingress no route gets a public name."
+  }
+}
+
+run "every_route_public_by_default" {
+  command = plan
+  variables {
+    public_ingress = { domain = "pub.example" }
+    containers = {
+      authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+      homebox  = { vm_id = 999, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["homebox"] }
+    }
+    nodes = { test = { role = "node-1" } }
+    external_ingress = {
+      nas    = { address = "nas.example.com", port = 5000, public = false }
+      photos = { address = "photos.example.com", port = 2342 }
+    }
+  }
+
+  assert {
+    condition     = one([for r in output.public_routes : r if r.name == "homebox"]) == { name = "homebox", public_fqdn = "homebox.pub.example", path_prefix = null, access = true }
+    error_message = "A table row is public on its internal hostname, behind Access, with no per-service setting."
+  }
+
+  assert {
+    condition     = one([for r in output.ansible_inventory.ingress : r if r.name == "photos"]).public_fqdn == "photos.pub.example"
+    error_message = "An external row is public by default too."
+  }
+
+  assert {
+    condition     = length([for r in output.public_routes : r if contains(["nas", "authelia", "proxmox"], r.name)]) == 0
+    error_message = "public = false and the admin-plane list keep a row off the public domain."
+  }
+
+  assert {
+    condition     = output.ansible_inventory.public_ingress == { domain = "pub.example", origin_port = 8480 }
+    error_message = "The inventory publishes the domain and the loopback port the tunnel forwards to."
+  }
+
+  assert {
+    condition     = !issensitive(output.public_routes)
+    error_message = "The Cloudflare module iterates these rows, so they must not be sensitive."
+  }
+}
+
+run "access_off_needs_the_apps_own_login" {
+  command = plan
+  variables {
+    public_ingress = { domain = "pub.example" }
+    containers = {
+      authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+    }
+    external_ingress = {
+      photos = { address = "photos.example.com", port = 2342, access = false }
+    }
+  }
+
+  expect_failures = [output.public_routes]
+}
+
+run "access_off_with_the_apps_own_login_publishes" {
+  command = plan
+  variables {
+    public_ingress = { domain = "pub.example" }
+    containers = {
+      authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+    }
+    external_ingress = {
+      photos = { address = "photos.example.com", port = 2342, sso = false, access = false }
+    }
+  }
+
+  assert {
+    condition = (
+      one([for r in output.public_routes : r if r.name == "photos"]) == { name = "photos", public_fqdn = "photos.pub.example", path_prefix = null, access = false } &&
+      !one([for r in output.ansible_inventory.ingress : r if r.name == "photos"]).sso
+    )
+    error_message = "An external row that turns off both Authelia and Access is published on its own login."
   }
 }
