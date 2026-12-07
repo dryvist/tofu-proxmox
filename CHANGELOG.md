@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.83.0](https://github.com/dryvist/tofu-proxmox/compare/v3.82.0...v3.83.0) (2026-12-07)
+
+
+### Features
+
+* **ingress:** publish every route through one Cloudflare tunnel by default ([#1589](https://github.com/dryvist/tofu-proxmox/issues/1589)) ([d431d3d](https://github.com/dryvist/tofu-proxmox/commit/d431d3dfa39cc8ed349b13546413112f166bc07f))
+
 ## [3.82.0](https://github.com/dryvist/tofu-proxmox/compare/v3.81.0...v3.82.0) (2026-12-06)
 
 
