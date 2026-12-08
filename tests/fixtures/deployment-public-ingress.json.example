@@ -1,19 +1,33 @@
 {
   "containers": {
-    "c1": {"vm_id": 100, "hostname": "c1", "vlan": "lan_main", "node_name": "n1"}
+    "c1": {"vm_id": 100, "hostname": "c1", "vlan": "lan_main", "node_name": "n1"},
+    "technitium-30": {"vm_id": 130, "hostname": "technitium-30", "vlan": "dns", "node_name": "n1"},
+    "traefik-30": {"vm_id": 131, "hostname": "traefik-30", "vlan": "apps", "node_name": "n1"}
+  },
+  "workstations": {
+    "mac-primary": {"host": "mac-primary.example.com", "roles": ["mac-primary-serving"]},
+    "mac-secondary": {"host": "mac-secondary.example.com", "roles": ["mac-secondary-serving"]}
   },
   "nodes": {"n1": {"role": "node-1", "cluster_roles": ["storage"]}},
   "pools": {"p1": {}},
   "proxmox_node": "n1",
   "proxmox_user": "root",
-  "domain": "public-ingress.example",
-  "network_cidrs": {"lan_main": "10.0.0.0/24"},
+  "domain": "file-source.example",
+  "network_cidrs": {
+    "lan_main": "192.0.2.0/24",
+    "ai": "198.51.100.0/24",
+    "apps": "203.0.113.0/24",
+    "compute": "192.0.2.0/24",
+    "dns": "198.51.100.0/24",
+    "mgmt": "203.0.113.0/24",
+    "siem": "192.0.2.0/24"
+  },
   "vm_ssh_public_key": "ssh-ed25519 AAAAtest fixture",
   "public_ingress": {
     "domain": "pub.example",
     "account_id": "0123456789abcdef0123456789abcdef",
-    "zone_id": "0123456789abcdef0123456789abcfe0",
-    "team_name": "homelab-test",
-    "github_org": "homelab-test"
+    "zone_id": "fedcba9876543210fedcba9876543210",
+    "team_name": "example",
+    "github_org": "example-org"
   }
 }
