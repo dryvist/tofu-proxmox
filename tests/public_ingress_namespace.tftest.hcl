@@ -4,6 +4,10 @@ mock_provider "vault" {
   alias = "ingress"
 }
 
+mock_provider "aws" {}
+
+mock_provider "proxmox" {}
+
 run "ingress_namespace_is_required_when_public_ingress_is_enabled" {
   command = plan
 
