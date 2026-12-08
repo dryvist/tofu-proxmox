@@ -16,8 +16,8 @@ ephemeral "vault_kv_secret_v2" "cloudflare_ingress" {
     ? {}
     : { ingress = local.cloudflare_token_mounts.ingress }
   )
-  mount    = each.value
-  name     = var.openbao_cloudflare_api_path
+  mount = each.value
+  name  = var.openbao_cloudflare_api_path
 }
 
 ephemeral "vault_kv_secret_v2" "cloudflare_dns" {
@@ -26,8 +26,8 @@ ephemeral "vault_kv_secret_v2" "cloudflare_dns" {
     ? {}
     : { dns = local.cloudflare_token_mounts.dns }
   )
-  mount    = each.value
-  name     = var.openbao_cloudflare_api_path
+  mount = each.value
+  name  = var.openbao_cloudflare_api_path
 }
 
 locals {
@@ -43,7 +43,7 @@ locals {
       ? "0000000000000000000000000000000000000000"
       : ephemeral.vault_kv_secret_v2.cloudflare_ingress["ingress"].data.CLOUDFLARE_API_TOKEN
     )
-    dns     = (
+    dns = (
       local.public_ingress == null
       ? "0000000000000000000000000000000000000000"
       : ephemeral.vault_kv_secret_v2.cloudflare_dns["dns"].data.CLOUDFLARE_API_TOKEN
