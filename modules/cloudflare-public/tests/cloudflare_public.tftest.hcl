@@ -23,7 +23,18 @@ mock_provider "cloudflare" {
   alias = "dns"
 }
 
-mock_provider "vault" {}
+mock_provider "vault" {
+  mock_resource "vault_kv_secret_v2" {
+    defaults = { path = "root-provider" }
+  }
+}
+
+mock_provider "vault" {
+  alias = "ingress"
+  mock_resource "vault_kv_secret_v2" {
+    defaults = { path = "ingress-provider" }
+  }
+}
 
 variables {
   settings = {
@@ -35,7 +46,7 @@ variables {
     github_org         = "example-org"
     reserved_hostnames = ["docs"]
   }
-  connector_secret = { mount = "ext-critical-ingress", name = "cloudflare/tunnel-connector/rw" }
+  connector_secret = { mount = "ingress-kv-mount", name = "cloudflare/tunnel-connector/rw" }
   routes = [
     { name = "vikunja", public_fqdn = "vikunja.example.com", access = true },
     { name = "mcp", public_fqdn = "mcp.example.com", access = true },
@@ -45,6 +56,11 @@ variables {
 
 run "rows_drive_dns_tunnel_and_access" {
   command = apply
+
+  assert {
+    condition     = vault_kv_secret_v2.connector.path == "ingress-provider"
+    error_message = "the connector secret must use the ingress Vault provider alias"
+  }
 
   assert {
     condition     = toset(keys(cloudflare_dns_record.public)) == toset(["vikunja.example.com", "mcp.example.com"])

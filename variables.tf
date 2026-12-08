@@ -22,6 +22,17 @@ variable "openbao_cloudflare_ingress_mount" {
   default     = "ext-critical-ingress"
 }
 
+variable "openbao_ingress_namespace" {
+  description = "OpenBao namespace for ingress credentials, supplied by private platform config."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = local.public_ingress == null || length(trimspace(var.openbao_ingress_namespace)) > 0
+    error_message = "The ingress namespace must come from private config when public ingress is enabled."
+  }
+}
+
 variable "openbao_cloudflare_dns_mount" {
   description = "OpenBao KV v2 mount for DNS-only credentials: the Cloudflare token that edits records in the public zone (public-ingress.tf)"
   type        = string

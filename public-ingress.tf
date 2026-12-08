@@ -7,12 +7,25 @@ locals {
   public_ingress = try(local.deployment.public_ingress, null)
 }
 
-# Two Cloudflare API tokens, one per OpenBao mount. The ingress token
-# (Cloudflare Tunnel edit, Access apps and policies edit, Access identity
-# providers read) lives in the isolated network-entry mount; the DNS token
-# (DNS edit on the public zone) lives in ext-dns.
-ephemeral "vault_kv_secret_v2" "cloudflare" {
-  for_each = local.public_ingress == null ? {} : local.cloudflare_token_mounts
+# The ingress token (Cloudflare Tunnel and Access permissions) is read in the
+# dedicated ingress namespace. The DNS token remains in the root namespace.
+ephemeral "vault_kv_secret_v2" "cloudflare_ingress" {
+  provider = vault.ingress
+  for_each = (
+    local.public_ingress == null
+    ? {}
+    : { ingress = local.cloudflare_token_mounts.ingress }
+  )
+  mount    = each.value
+  name     = var.openbao_cloudflare_api_path
+}
+
+ephemeral "vault_kv_secret_v2" "cloudflare_dns" {
+  for_each = (
+    local.public_ingress == null
+    ? {}
+    : { dns = local.cloudflare_token_mounts.dns }
+  )
   mount    = each.value
   name     = var.openbao_cloudflare_api_path
 }
@@ -25,10 +38,15 @@ locals {
   # Providers are configured even when no resource uses them, so each gets a
   # well-formed placeholder when public ingress is off; it makes no API call.
   cloudflare_tokens = {
-    for role in keys(local.cloudflare_token_mounts) : role => (
+    ingress = (
       local.public_ingress == null
       ? "0000000000000000000000000000000000000000"
-      : ephemeral.vault_kv_secret_v2.cloudflare[role].data.CLOUDFLARE_API_TOKEN
+      : ephemeral.vault_kv_secret_v2.cloudflare_ingress["ingress"].data.CLOUDFLARE_API_TOKEN
+    )
+    dns     = (
+      local.public_ingress == null
+      ? "0000000000000000000000000000000000000000"
+      : ephemeral.vault_kv_secret_v2.cloudflare_dns["dns"].data.CLOUDFLARE_API_TOKEN
     )
   }
 }
@@ -48,6 +66,7 @@ module "public_ingress" {
   providers = {
     cloudflare     = cloudflare
     cloudflare.dns = cloudflare.dns
+    vault.ingress  = vault.ingress
   }
 
   routes   = module.homelab.public_routes
