@@ -482,7 +482,7 @@ run "admin_ingress_rows_keep_the_previous_private_set" {
   assert {
     condition = toset([
       for route in local.ingress : route.name if route.ui && !route.sso
-    ]) == toset([
+      ]) == toset([
       "authelia",
       "openbao",
       "ntfy",
