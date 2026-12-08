@@ -10,8 +10,9 @@ terraform {
       configuration_aliases = [cloudflare.dns]
     }
     vault = {
-      source  = "hashicorp/vault"
-      version = "~> 5.10"
+      source                = "hashicorp/vault"
+      version               = "~> 5.10"
+      configuration_aliases = [vault.ingress]
     }
   }
 }

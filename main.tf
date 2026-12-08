@@ -36,6 +36,12 @@ provider "vault" {
   skip_child_token = true
 }
 
+provider "vault" {
+  alias            = "ingress"
+  namespace        = var.openbao_ingress_namespace
+  skip_child_token = true
+}
+
 ephemeral "vault_kv_secret_v2" "object_storage" {
   mount = var.openbao_kv_mount
   name  = var.openbao_object_storage_path
