@@ -895,14 +895,23 @@ run "ansible_inventory_ingress_route_table" {
   }
 
   # Legacy rows unaffected by the llm ui row: s3 is sso=false and leaves ui
-  # unset, so it must still derive ui=false. Without this, marking every
-  # sso=false row as a human UI would misfile machine APIs into the human column.
+  # unset, so it must still derive ui=false. Without this, ui=true could leak
+  # to every sso=false row: the Vikunja assertion above would still pass while
+  # machine APIs are misfiled into the human column on the boards.
   assert {
     condition = length([
       for r in output.ansible_inventory.ingress :
       r if r.name == "s3" && r.sso == false && r.ui == false
     ]) == 1
     error_message = "s3 must stay sso=false AND ui=false — the llm human-UI exception must not leak into machine rows, or every ungated API row lands in the human column"
+  }
+
+  assert {
+    condition = toset([
+      for r in output.ansible_inventory.ingress : r.name
+      if r.ui && !r.sso
+    ]) == toset(["vikunja"])
+    error_message = "only the explicitly human-facing Vikunja row is ui=true and ungated in this fixture"
   }
 }
 

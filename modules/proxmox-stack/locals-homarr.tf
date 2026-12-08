@@ -32,7 +32,7 @@ locals {
       # Every generated route is a browser UI. The read-only household
       # dashboard has public boards inside Homarr; editing still needs its own
       # Homarr credentials.
-      ui      = true
+      ui = true
     }
   }
 }
