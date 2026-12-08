@@ -905,14 +905,6 @@ run "ansible_inventory_ingress_route_table" {
     ]) == 1
     error_message = "s3 must stay sso=false AND ui=false — the llm human-UI exception must not leak into machine rows, or every ungated API row lands in the human column"
   }
-
-  assert {
-    condition = toset([
-      for r in output.ansible_inventory.ingress : r.name
-      if r.ui && !r.sso
-    ]) == toset(["vikunja"])
-    error_message = "only the explicitly human-facing Vikunja row is ui=true and ungated in this fixture"
-  }
 }
 
 # --- ingress: nautobot fronted, postgres never fronted (issue #138) ---
@@ -2344,6 +2336,14 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
   assert {
     condition     = one([for r in output.ansible_inventory.ingress : r if r.name == "s3"]).ui == false
     error_message = "a machine route (sso=false) must derive ui=false without an explicit row flag"
+  }
+
+  assert {
+    condition = toset([
+      for r in output.ansible_inventory.ingress : r.name
+      if r.ui && !r.sso
+    ]) == toset(["vikunja"])
+    error_message = "only the explicitly human-facing Vikunja row is ui=true and ungated in this fixture"
   }
 
   # desc comes from the guest's summary in deployment.json, not a table here.
