@@ -429,10 +429,18 @@ run "admin_ingress_rows_keep_the_previous_private_set" {
     # Keep nine fixture voters split three per node so this route test also
     # satisfies the independent one-node-loss spread guard.
     containers = {
-      authelia  = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
-      idrac-kvm = { vm_id = 997, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["idrac-kvm"] }
-      s3        = { vm_id = 996, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["s3"] }
-      pbs       = { vm_id = 995, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["pbs"] }
+      authelia       = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+      idrac-kvm      = { vm_id = 997, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["idrac-kvm"] }
+      s3             = { vm_id = 996, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["s3"] }
+      pbs            = { vm_id = 995, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["pbs"] }
+      plex           = { vm_id = 2010, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      ntfy           = { vm_id = 2011, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      qdrant         = { vm_id = 2012, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      homeassistant  = { vm_id = 2013, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      vikunja        = { vm_id = 2014, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      youtrack       = { vm_id = 2015, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      leantime       = { vm_id = 2016, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      homarr-v2      = { vm_id = 2017, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = [local.firewall_container_tags.homarr] }
       openbao-1 = { vm_id = 994, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
       openbao-2 = { vm_id = 2001, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
       openbao-3 = { vm_id = 2002, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
@@ -474,8 +482,21 @@ run "admin_ingress_rows_keep_the_previous_private_set" {
   assert {
     condition = toset([
       for route in local.ingress : route.name if route.ui && !route.sso
-    ]) == toset(["authelia", "openbao", "pbs", "proxmox"])
-    error_message = "Per-row ui flags must preserve the previous unauthenticated human-route set in this fixture."
+    ]) == toset([
+      "authelia",
+      "openbao",
+      "ntfy",
+      "qdrant",
+      "plex",
+      "vikunja",
+      "youtrack",
+      "leantime",
+      "homeassistant",
+      "proxmox",
+      "pbs",
+      "homarr-v2",
+    ])
+    error_message = "Per-row ui flags must preserve the complete human-unauthenticated ingress set."
   }
 }
 
