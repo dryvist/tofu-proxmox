@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.84.0](https://github.com/dryvist/tofu-proxmox/compare/v3.83.0...v3.84.0) (2026-12-09)
+
+
+### Features
+
+* **ingress:** keep ingress credentials in their own OpenBao namespace ([#1599](https://github.com/dryvist/tofu-proxmox/issues/1599)) ([6b6ae7c](https://github.com/dryvist/tofu-proxmox/commit/6b6ae7c5f0e608e3404ed0bfb1406f4a8332db39))
+
 ## [3.83.0](https://github.com/dryvist/tofu-proxmox/compare/v3.82.0...v3.83.0) (2026-12-07)
 
 
