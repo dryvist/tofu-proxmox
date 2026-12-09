@@ -54,6 +54,8 @@ locals {
         }, merge(
         try(svc.desc, null) != null ? { desc = svc.desc } : {},
         try(svc.title, null) != null ? { title = svc.title } : {},
+        try(svc.ui, null) != null ? { ui = svc.ui } : {},
+        try(svc.public, null) != null ? { public = svc.public } : {},
       ))
       if contains(keys(var.containers), svc.backend)
     ],
@@ -118,6 +120,8 @@ locals {
         sticky       = true
         health_check = true
         sso          = false # tofu provider / API clients share this route
+        ui           = true
+        public       = false
         }, { for key, value in {
           fqdn = try(var.proxmox_ingress.fqdn, "")
           } : key => value if var.proxmox_ingress != null }, { for key, value in {
@@ -135,8 +139,9 @@ locals {
         port         = local.pipeline_constants.service_ports.pbs_web
         scheme       = "https"
         insecure_tls = true
-        sso          = false
+        sso          = false # browser UI and API clients share this route
         ui           = true
+        public       = false
       }
     ] : [],
     # ZCode Web runs on the agent-sandbox VM that does not carry the "openhands"
@@ -168,9 +173,9 @@ locals {
       hostname = route.name
       group    = try(local.ingress_route_groups[route.name], "other")
       owner    = null
-      # ui follows sso: machine clients cannot do a browser login either way.
-      # Exceptions in locals-ingress-audience.tf. desc comes from the guest.
-      ui = contains(local.ingress_human_unauthed_routes, route.name) ? true : try(route.sso, true)
+      # A row's explicit ui flag wins; otherwise ui follows sso. desc comes
+      # from the guest.
+      ui = try(route.ui, try(route.sso, true))
       # coalesce, not a try chain: an unset optional attribute is null, which
       # try returns rather than falling through. coalesce rejects "" as an
       # argument, so the outer try supplies the empty default.
@@ -193,6 +198,7 @@ locals {
       port     = route.port
       scheme   = "http"
       sso      = route.sso
+      public   = route.public
       ui       = true
       owner    = null
       group    = "other"

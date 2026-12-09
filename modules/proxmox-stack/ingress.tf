@@ -11,10 +11,11 @@ locals {
   #       route (default true when omitted). false for machine/API endpoints
   #       (clients cannot do a browser login) and for apps whose non-browser
   #       clients authenticate natively (e.g. Plex apps).
+  # ui = whether a route belongs on human-facing boards (defaults to sso).
   ingress_services = merge(local.hermes_agent_routes, local.homarr_routes, local.git_mirror_routes, local.ai_stack_routes, local.ingress_observability_services, {
     # Authelia portal itself — never gated (it IS the login page).
-    authelia       = { backend = "authelia", port = local.pipeline_constants.service_ports.authelia_portal, sso = false }
-    plex           = { backend = "plex", port = local.pipeline_constants.media_ports.plex_web, sso = false } # Plex clients auth via plex.tv
+    authelia       = { backend = "authelia", port = local.pipeline_constants.service_ports.authelia_portal, sso = false, ui = true, public = false }
+    plex           = { backend = "plex", port = local.pipeline_constants.media_ports.plex_web, sso = false, ui = true } # Plex clients auth via plex.tv
     seerr          = { backend = "seerr", port = local.pipeline_constants.media_ports.seerr_web }
     sonarr         = { backend = "sonarr", port = local.pipeline_constants.media_ports.sonarr_web }
     radarr         = { backend = "radarr", port = local.pipeline_constants.media_ports.radarr_web }
@@ -31,22 +32,22 @@ locals {
     nautobot           = { backend = "nautobot", port = local.pipeline_constants.service_ports.nautobot_web }
     "nautobot-api"     = { hostname = "nautobot", path_prefix = "/api/", priority = 100, backend = "nautobot", port = local.pipeline_constants.service_ports.nautobot_web, sso = false }
     "nautobot-graphql" = { hostname = "nautobot", path_prefix = "/graphql/", priority = 100, backend = "nautobot", port = local.pipeline_constants.service_ports.nautobot_web, sso = false }
-    vikunja            = { backend = "vikunja", port = local.pipeline_constants.service_ports.vikunja_web, sso = false } # MCP API tokens hit /api/v1 on this host
+    vikunja            = { backend = "vikunja", port = local.pipeline_constants.service_ports.vikunja_web, sso = false, ui = true } # MCP API tokens hit /api/v1 on this host
     homebox            = { backend = "homebox", port = local.pipeline_constants.service_ports.homebox_web }
     "mcp-gateway"      = { backend = "mcp-gateway", port = local.pipeline_constants.service_ports.mcp_gateway_web, sso = false } # every MCP client authenticates natively, not via browser
-    "object-storage"   = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_console }
+    "object-storage"   = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_console, public = false }
     # RustFS S3 API fronted by a valid-TLS hostname. Path-style S3 format.
-    s3 = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_s3, sso = false } # machine S3 clients
+    s3 = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_s3, sso = false, public = false } # machine S3 clients
     # openbao is fronted as a load-balanced pool (openbao_backends below).
     mailpit           = { backend = "mailpit", port = local.pipeline_constants.notification_ports.mailpit_web }
-    ntfy              = { backend = "ntfy", port = local.pipeline_constants.notification_ports.ntfy_http, sso = false }             # publish clients POST here
-    "honeypot-notify" = { backend = "honeypot-notify", port = local.pipeline_constants.honeypot_ports.apprise_api, sso = false }    # machine notify API
-    homeassistant     = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false } # companion apps auth natively
+    ntfy              = { backend = "ntfy", port = local.pipeline_constants.notification_ports.ntfy_http, sso = false, ui = true }             # publish clients POST here
+    "honeypot-notify" = { backend = "honeypot-notify", port = local.pipeline_constants.honeypot_ports.apprise_api, sso = false }               # machine notify API
+    homeassistant     = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = true } # companion apps auth natively
     openproject       = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
     prometheus        = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
     # llm is fronted as a load-balanced router pool (llm_router_backends below).
     chat   = { backend = "open-webui", port = local.pipeline_constants.service_ports.open_webui_web, title = "Open WebUI (all agents)" }
-    qdrant = { backend = "qdrant", port = local.pipeline_constants.vector_db_ports.qdrant_http, sso = false } # vector API for agents/MCP
+    qdrant = { backend = "qdrant", port = local.pipeline_constants.vector_db_ports.qdrant_http, sso = false, ui = true } # vector API for agents/MCP
     # llama-server web UI on the fast-tier serving guest (same port the router dials).
     llama = { backend = "llm-ada-lovelace-6X-16GB-embed", port = local.pipeline_constants.service_ports.llm_fast_api }
     # GPU serving guests: own HTTPS names for machine API clients (no SSO gate).
@@ -104,9 +105,9 @@ locals {
     immich       = { backend = "immich", port = local.pipeline_constants.service_ports.immich_web }
     zot          = { backend = "registry", port = local.pipeline_constants.service_ports.zot_web }
     autobrr      = { backend = "download-vpn", port = local.pipeline_constants.service_ports.autobrr_web }
-    "idrac-kvm"  = { backend = "idrac-kvm", port = local.pipeline_constants.service_ports.idrac_kvm_web }
+    "idrac-kvm"  = { backend = "idrac-kvm", port = local.pipeline_constants.service_ports.idrac_kvm_web, public = false }
     # youtrack and leantime: own OIDC login and token-authenticated APIs, so no Authelia gate (sso = false).
-    youtrack = { backend = "youtrack", port = local.pipeline_constants.service_ports.youtrack_web, sso = false }
-    leantime = { backend = "leantime", port = local.pipeline_constants.service_ports.leantime_web, sso = false }
+    youtrack = { backend = "youtrack", port = local.pipeline_constants.service_ports.youtrack_web, sso = false, ui = true }
+    leantime = { backend = "leantime", port = local.pipeline_constants.service_ports.leantime_web, sso = false, ui = true }
   })
 }

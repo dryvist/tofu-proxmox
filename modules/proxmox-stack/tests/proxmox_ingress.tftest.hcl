@@ -210,7 +210,17 @@ run "external_ingress_is_optional_and_sso_gated" {
     error_message = "An external service must publish the declared HTTP backend behind SSO."
   }
   assert {
-    condition     = jsonencode([for route in output.ansible_inventory.ingress : { for key, value in route : key => value if key != "section" && !contains(keys(local.ingress_public[0]), key) } if route.name != "example-service"]) == jsonencode(local.ingress_base)
+    condition = jsonencode([
+      for route in output.ansible_inventory.ingress : {
+        for key, value in route : key => value
+        if key != "section" && !contains(keys(local.ingress_public[0]), key)
+      } if route.name != "example-service"
+      ]) == jsonencode([
+      for route in local.ingress_pre : {
+        for key, value in route : key => value
+        if !contains(keys(local.ingress_public[0]), key)
+      } if route.name != "example-service"
+    ])
     error_message = "An external route must not change existing routes."
   }
 }
@@ -396,7 +406,7 @@ run "every_route_public_by_default" {
 
   assert {
     condition     = length([for r in output.public_routes : r if contains(["nas", "authelia", "proxmox"], r.name)]) == 0
-    error_message = "public = false and the admin-plane list keep a row off the public domain."
+    error_message = "Rows marked public = false stay off the public domain."
   }
 
   assert {
@@ -407,6 +417,86 @@ run "every_route_public_by_default" {
   assert {
     condition     = !issensitive(output.public_routes)
     error_message = "The Cloudflare module iterates these rows, so they must not be sensitive."
+  }
+}
+
+run "admin_ingress_rows_keep_the_previous_private_set" {
+  command = plan
+
+  variables {
+    domain         = "example.com"
+    public_ingress = { domain = "pub.example" }
+    # Keep nine fixture voters split three per node so this route test also
+    # satisfies the independent one-node-loss spread guard.
+    containers = {
+      authelia      = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+      idrac-kvm     = { vm_id = 997, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["idrac-kvm"] }
+      s3            = { vm_id = 996, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["s3"] }
+      pbs           = { vm_id = 995, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["pbs"] }
+      plex          = { vm_id = 2010, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      ntfy          = { vm_id = 2011, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      qdrant        = { vm_id = 2012, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      homeassistant = { vm_id = 2013, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      vikunja       = { vm_id = 2014, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      youtrack      = { vm_id = 2015, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      leantime      = { vm_id = 2016, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      homarr-v2     = { vm_id = 2017, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["terraform", "container", "homarr", "dashboard"] }
+      openbao-1     = { vm_id = 994, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-2     = { vm_id = 2001, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-3     = { vm_id = 2002, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-4     = { vm_id = 2003, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-5     = { vm_id = 2004, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-6     = { vm_id = 2005, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-7     = { vm_id = 2006, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-8     = { vm_id = 2007, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-9     = { vm_id = 2008, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+    }
+    vms = {
+      "iac-platform" = { vm_id = 993, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+    }
+    nodes = {
+      test   = { role = "node-1" }
+      test-2 = { role = "node-2" }
+      test-3 = { role = "node-3" }
+    }
+  }
+
+  assert {
+    condition = toset([for route in local.ingress : route.name if !route.public]) == toset([
+      "authelia",
+      "idrac-kvm",
+      "object-storage",
+      "openbao",
+      "pbs",
+      "proxmox",
+      "s3",
+      "semaphore",
+      "terrakube",
+      "terrakube-api",
+      "terrakube-dex",
+      "terrakube-registry",
+    ])
+    error_message = "Per-row public flags must preserve the previous private ingress set."
+  }
+
+  assert {
+    condition = toset([
+      for route in local.ingress : route.name if route.ui && !route.sso
+      ]) == toset([
+      "authelia",
+      "openbao",
+      "ntfy",
+      "qdrant",
+      "plex",
+      "vikunja",
+      "youtrack",
+      "leantime",
+      "homeassistant",
+      "proxmox",
+      "pbs",
+      "homarr-v2",
+    ])
+    error_message = "Per-row ui flags must preserve the complete human-unauthenticated ingress set."
   }
 }
 
