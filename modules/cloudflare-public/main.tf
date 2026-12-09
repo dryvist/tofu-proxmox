@@ -171,6 +171,7 @@ data "cloudflare_zero_trust_tunnel_cloudflared_token" "this" {
 }
 
 resource "vault_kv_secret_v2" "connector" {
+  provider             = vault.ingress
   mount                = var.connector_secret.mount
   name                 = var.connector_secret.name
   disable_read         = true
