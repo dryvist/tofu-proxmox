@@ -1,7 +1,7 @@
-# Board presentation for ingress routes. Only the exceptions live here.
+# Board presentation for ingress routes.
 #
-#   ui      = sso by default — machine clients can do neither a browser login
-#             nor anything a person opens. Exceptions listed below.
+#   ui      = sso by default — a source row sets it explicitly when the two
+#             differ.
 #   section = derived: a guest serving 2+ routes is a section (backends.tf).
 #   desc    = the guest's `summary` in deployment.json; the map below covers
 #             pool/apex routes that have no guest.
@@ -10,29 +10,6 @@
 # what cannot. Replaces a 55-entry description table, an 18-entry deny-list
 # and a 12-entry section map.
 locals {
-  # Human UIs that skip the gate because their clients authenticate natively —
-  # the only routes where ui and sso disagree.
-  ingress_human_unauthed_routes = toset([
-    "authelia",
-    "openbao",
-    "ntfy",
-    "qdrant",
-    "plex",
-    "vikunja",
-    "youtrack",
-    "leantime",
-    "homeassistant",
-    "proxmox",
-    "pbs",
-    # The second Homarr guest is a read-only household dashboard: its boards
-    # are public inside Homarr, so anyone on the home network sees them
-    # without a login. Editing still needs Homarr's own credentials.
-    "homarr-v2",
-    # "llm" removed: it now has its own SSO'd browser rows (llm-ui,
-    # llm-ui-legacy) — the bare API row is machine-only and should stop
-    # reading as human-browsable on the dashboards.
-  ])
-
   # Routes with no owning guest to inherit a summary from: load-balanced pools,
   # the apex, and the VM-backed routes (a VM is not in var.containers).
   ingress_pool_descriptions = {

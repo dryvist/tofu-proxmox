@@ -6,12 +6,12 @@
 # two keys, set on the row like any other key (the ingress.tf table, a route
 # local, or external_ingress):
 #
-#   public = false  never published (no DNS record, no public router)
+#   public = false  never published (no DNS record, no public router); admin
+#                   routes set this on their source row
 #   access = false  published, but with no Cloudflare sign-in in front; the
 #                   app's own login is the gate, so the row must not rely on
 #                   the Authelia forwardAuth gate (sso = false)
 #
-# Only the exceptions live in this file, as in locals-ingress-audience.tf.
 # The Cloudflare side (tunnel, DNS, Access) reads output.public_routes in
 # modules/cloudflare-public; the ansible traefik role reads public_fqdn and
 # access from ansible_inventory.ingress and public_ingress.origin_port.
@@ -35,32 +35,13 @@ variable "public_ingress" {
 }
 
 locals {
-  # Admin planes: hypervisors, backups, secrets, sign-in and the IaC run
-  # platforms stay on the LAN and the tailnet unless a row says public = true.
-  ingress_private_routes = toset([
-    "authelia",
-    "idrac-kvm",
-    "object-storage",
-    "openbao",
-    "pbs",
-    "proxmox",
-    "s3",
-    "semaphore",
-    "terrakube",
-    "terrakube-api",
-    "terrakube-dex",
-    "terrakube-registry",
-  ])
-
   # Index-aligned with local.ingress_pre (merged in locals-ingress-backends.tf).
-  # A row's own key wins, then the table row it came from, then the default.
-  # A row limited to source networks (source_ranges, source_class) or bound to
-  # a fixed FQDN (apex, fqdn) is never public by default: the tunnel would
-  # bypass the source check and the public name would not be its name.
+  # A row's public flag wins; otherwise source-limited and fixed-FQDN rows
+  # stay private because the tunnel would bypass the source check or publish a
+  # name different from the row's FQDN.
   ingress_public_flags = [
     for r in local.ingress_pre : {
-      public = try(r.public, local.ingress_services[r.name].public, var.external_ingress[r.name].public, (
-        !contains(local.ingress_private_routes, r.name) &&
+      public = try(r.public, (
         try(r.source_ranges, null) == null &&
         try(r.source_class, null) == null &&
         try(r.fqdn, null) == null &&
