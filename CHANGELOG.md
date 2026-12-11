@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.85.0](https://github.com/dryvist/tofu-proxmox/compare/v3.84.0...v3.85.0) (2026-12-11)
+
+
+### Features
+
+* **inventory:** publish each container os_type ([#1603](https://github.com/dryvist/tofu-proxmox/issues/1603)) ([571bca6](https://github.com/dryvist/tofu-proxmox/commit/571bca6582d440605203aa9637a62f6dac91d1de))
+
+
+### Bug Fixes
+
+* **firewall:** allow DHCP for every DHCP-first guest set ([#1602](https://github.com/dryvist/tofu-proxmox/issues/1602)) ([a77c708](https://github.com/dryvist/tofu-proxmox/commit/a77c7081a525dcb5d4fc9bde8ea45d520fc9d07f))
+
 ## [3.84.0](https://github.com/dryvist/tofu-proxmox/compare/v3.83.0...v3.84.0) (2026-12-09)
 
 
