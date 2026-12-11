@@ -15,6 +15,10 @@ resource "proxmox_virtual_environment_firewall_options" "pipeline_container" {
   log_level_in  = local.firewall_defaults.log_level_in
   log_level_out = local.firewall_defaults.log_level_out
 
+  # DHCP-first guests sit behind DROP policies: the dhcp allow lets their
+  # DISCOVER/OFFER exchange through, or a fresh lease request never completes.
+  dhcp = true
+
   depends_on = [proxmox_virtual_environment_cluster_firewall.main]
 }
 
