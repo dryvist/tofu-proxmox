@@ -55,6 +55,7 @@ locals {
         : local.guest_hostname_containers[k]
       )
       tags                                  = v.tags
+      os_type                               = var.containers[k].os_type
       pool_id                               = v.pool_id
       llm_gpu_engine_identity               = local.containers_with_engine_runtime[k].llm_gpu_engine_identity
       llm_gpu_engine_legacy_runtime_managed = contains(keys(local.llm_gpu_engine_legacy_members), k)

@@ -80,13 +80,32 @@ run "ansible_inventory_schema_version" {
   command = plan
 
   assert {
-    condition     = output.ansible_inventory.schema_version == "2.9.0"
-    error_message = "ansible_inventory must carry schema_version \"2.9.0\" for the logical agent owner contract"
+    condition     = output.ansible_inventory.schema_version == "2.10.0"
+    error_message = "ansible_inventory must carry schema_version \"2.10.0\" for the logical agent owner contract"
   }
 
   assert {
     condition     = output.ansible_inventory.constants.service_state.hindsight_enabled == true
     error_message = "Hindsight desired state must be published as a boolean true"
+  }
+}
+
+run "ansible_inventory_publishes_container_os_type" {
+  command = plan
+
+  variables {
+    containers = {
+      "nixos-example"   = { vm_id = 240, node_name = "node-example", vlan = "apps", os_type = "nixos" }
+      "default-example" = { vm_id = 241, node_name = "node-example", vlan = "apps" }
+    }
+  }
+
+  assert {
+    condition = (
+      output.ansible_inventory.containers["nixos-example"].os_type == "nixos" &&
+      output.ansible_inventory.containers["default-example"].os_type == "debian"
+    )
+    error_message = "Each published container must carry its os_type, defaulting to debian, so consumers can tell NixOS guests apart."
   }
 }
 
