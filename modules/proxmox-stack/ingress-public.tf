@@ -12,9 +12,10 @@
 #                   app's own login is the gate, so the row must not rely on
 #                   the Authelia forwardAuth gate (sso = false)
 #
-# The Cloudflare side (tunnel, DNS, Access) reads output.public_routes in
-# modules/cloudflare-public; the ansible traefik role reads public_fqdn and
-# access from ansible_inventory.ingress and public_ingress.origin_port.
+# The root caller maps output.public_routes into the published Cloudflare
+# tunnel-access module and keeps DNS and token delivery with its scoped
+# providers; the Ansible Traefik role reads public_fqdn and access from
+# ansible_inventory.ingress and public_ingress.origin_port.
 
 variable "public_ingress" {
   description = "Optional public ingress. domain is the public DNS zone each route's hostname is published under; origin_port is the loopback Traefik entrypoint the tunnel connector forwards to. Unset publishes nothing."
@@ -60,7 +61,7 @@ locals {
 }
 
 output "public_routes" {
-  description = "Ingress rows published on the public domain: name, public_fqdn, path_prefix and access. Read by modules/cloudflare-public."
+  description = "Ingress rows published on the public domain: name, public_fqdn, path_prefix and access. Mapped by the root into the published Cloudflare tunnel-access module."
   value = [
     for r in local.ingress : {
       name        = r.name
