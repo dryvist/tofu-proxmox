@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.86.0](https://github.com/dryvist/tofu-proxmox/compare/v3.85.0...v3.86.0) (2026-12-12)
+
+
+### Features
+
+* **schema:** give every guest a required owning tier ([#1608](https://github.com/dryvist/tofu-proxmox/issues/1608)) ([a4b6610](https://github.com/dryvist/tofu-proxmox/commit/a4b66101498c70f52932d889369b3034ee41c333))
+
 ## [3.85.0](https://github.com/dryvist/tofu-proxmox/compare/v3.84.0...v3.85.0) (2026-12-11)
 
 
