@@ -3,10 +3,7 @@
 # =============================================================================
 
 resource "proxmox_virtual_environment_firewall_options" "splunk_vm" {
-  for_each = var.vm_ids_in_scope == null ? var.splunk_vm_ids : {
-    for key, guest in var.splunk_vm_ids : key => guest
-    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_splunk_vm_ids
 
   node_name     = lookup(var.splunk_vm_nodes, each.key, coalesce(var.splunk_node_name, var.node_name))
   vm_id         = each.value
@@ -24,10 +21,7 @@ resource "proxmox_virtual_environment_firewall_options" "splunk_vm" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "splunk_vm" {
-  for_each = var.vm_ids_in_scope == null ? var.splunk_vm_ids : {
-    for key, guest in var.splunk_vm_ids : key => guest
-    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_splunk_vm_ids
 
   node_name = lookup(var.splunk_vm_nodes, each.key, coalesce(var.splunk_node_name, var.node_name))
   vm_id     = each.value
@@ -88,10 +82,7 @@ resource "proxmox_virtual_environment_firewall_rules" "splunk_vm" {
 # pulls) — captured malware cannot beacon to arbitrary destinations.
 
 resource "proxmox_virtual_environment_firewall_options" "tpot_vm" {
-  for_each = var.vm_ids_in_scope == null ? var.tpot_vm_ids : {
-    for key, guest in var.tpot_vm_ids : key => guest
-    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_tpot_vm_ids
 
   node_name     = var.node_name
   vm_id         = each.value
@@ -105,10 +96,7 @@ resource "proxmox_virtual_environment_firewall_options" "tpot_vm" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "tpot_vm" {
-  for_each = var.vm_ids_in_scope == null ? var.tpot_vm_ids : {
-    for key, guest in var.tpot_vm_ids : key => guest
-    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_tpot_vm_ids
 
   node_name = var.node_name
   vm_id     = each.value

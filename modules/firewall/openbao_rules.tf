@@ -6,10 +6,7 @@
 # adding new per-domain files like this one over growing container_rules.tf further.
 
 resource "proxmox_virtual_environment_firewall_options" "openbao_container" {
-  for_each = var.container_ids_in_scope == null ? var.openbao_container_ids : {
-    for key, guest in var.openbao_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_openbao_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -23,10 +20,7 @@ resource "proxmox_virtual_environment_firewall_options" "openbao_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "openbao_container" {
-  for_each = var.container_ids_in_scope == null ? var.openbao_container_ids : {
-    for key, guest in var.openbao_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_openbao_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value

@@ -86,10 +86,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "agentgat
 }
 
 resource "proxmox_virtual_environment_firewall_options" "agentgateway_container" {
-  for_each = var.container_ids_in_scope == null ? var.agentgateway_container_ids : {
-    for key, guest in var.agentgateway_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_agentgateway_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -107,10 +104,7 @@ resource "proxmox_virtual_environment_firewall_options" "agentgateway_container"
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "agentgateway_container" {
-  for_each = var.container_ids_in_scope == null ? var.agentgateway_container_ids : {
-    for key, guest in var.agentgateway_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_agentgateway_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value

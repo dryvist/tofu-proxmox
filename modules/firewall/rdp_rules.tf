@@ -15,10 +15,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "rdp_serv
 
 # RDP VMs Firewall Configuration
 resource "proxmox_virtual_environment_firewall_options" "rdp_vms" {
-  for_each = var.vm_ids_in_scope == null ? var.rdp_vm_ids : {
-    for key, guest in var.rdp_vm_ids : key => guest
-    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_rdp_vm_ids
 
   node_name = var.node_name
   vm_id     = each.value
@@ -36,10 +33,7 @@ resource "proxmox_virtual_environment_firewall_options" "rdp_vms" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "rdp_vms" {
-  for_each = var.vm_ids_in_scope == null ? var.rdp_vm_ids : {
-    for key, guest in var.rdp_vm_ids : key => guest
-    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_rdp_vm_ids
 
   node_name = var.node_name
   vm_id     = each.value

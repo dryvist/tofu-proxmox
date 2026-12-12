@@ -72,10 +72,7 @@ locals {
 # AI orchestration containers (n8n, Hatchet, Dify, LangFlow, LangGraph, agent-exec)
 
 resource "proxmox_virtual_environment_firewall_options" "ai_orchestration_container" {
-  for_each = var.container_ids_in_scope == null ? var.ai_orchestration_container_ids : {
-    for key, guest in var.ai_orchestration_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_ai_orchestration_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -93,10 +90,7 @@ resource "proxmox_virtual_environment_firewall_options" "ai_orchestration_contai
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "ai_orchestration_container" {
-  for_each = var.container_ids_in_scope == null ? var.ai_orchestration_container_ids : {
-    for key, guest in var.ai_orchestration_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_ai_orchestration_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
@@ -140,10 +134,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_orchestration_containe
 # Langfuse container (LLM observability — web + OTLP ingest on 3000)
 
 resource "proxmox_virtual_environment_firewall_options" "langfuse_container" {
-  for_each = var.container_ids_in_scope == null ? var.langfuse_container_ids : {
-    for key, guest in var.langfuse_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_langfuse_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -159,10 +150,7 @@ resource "proxmox_virtual_environment_firewall_options" "langfuse_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "langfuse_container" {
-  for_each = var.container_ids_in_scope == null ? var.langfuse_container_ids : {
-    for key, guest in var.langfuse_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_langfuse_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
@@ -188,58 +176,4 @@ resource "proxmox_virtual_environment_firewall_rules" "langfuse_container" {
   }
 
   depends_on = [proxmox_virtual_environment_firewall_options.langfuse_container]
-}
-
-# Phoenix container (LLM observability — web + OTLP/HTTP 6006, OTLP/gRPC 4317,
-# metrics 9090). The Langfuse sibling on the same VLAN.
-
-resource "proxmox_virtual_environment_firewall_options" "phoenix_container" {
-  for_each = var.container_ids_in_scope == null ? var.phoenix_container_ids : {
-    for key, guest in var.phoenix_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
-
-  node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
-  container_id  = each.value
-  enabled       = local.firewall_defaults.enabled
-  input_policy  = local.firewall_defaults.input_policy
-  output_policy = local.firewall_defaults.output_policy
-  log_level_in  = local.firewall_defaults.log_level_in
-  log_level_out = local.firewall_defaults.log_level_out
-
-  dhcp = true
-
-  depends_on = [proxmox_virtual_environment_cluster_firewall.main]
-}
-
-resource "proxmox_virtual_environment_firewall_rules" "phoenix_container" {
-  for_each = var.container_ids_in_scope == null ? var.phoenix_container_ids : {
-    for key, guest in var.phoenix_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
-
-  node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
-  container_id = each.value
-
-  rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
-    comment        = "Internal access (SSH, ICMP)"
-  }
-
-  rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.phoenix_services[0].name, "phoenix-svc")
-    comment        = "Phoenix web + OTLP ingest (6006/4317) + metrics (9090)"
-  }
-
-  rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
-    comment        = "Outbound to internal (object store, DNS)"
-  }
-
-  rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
-    comment        = "Outbound HTTPS (updates/telemetry)"
-  }
-
-  depends_on = [proxmox_virtual_environment_firewall_options.phoenix_container]
 }

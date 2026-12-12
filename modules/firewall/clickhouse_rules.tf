@@ -1,10 +1,7 @@
 # ClickHouse container (OLAP store — HTTP 8123 + native 9000, internal only)
 
 resource "proxmox_virtual_environment_firewall_options" "clickhouse_container" {
-  for_each = var.container_ids_in_scope == null ? var.clickhouse_container_ids : {
-    for key, guest in var.clickhouse_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_clickhouse_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -20,10 +17,7 @@ resource "proxmox_virtual_environment_firewall_options" "clickhouse_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "clickhouse_container" {
-  for_each = var.container_ids_in_scope == null ? var.clickhouse_container_ids : {
-    for key, guest in var.clickhouse_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_clickhouse_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value

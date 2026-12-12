@@ -63,10 +63,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_fast
 # llm-router containers (LiteLLM proxy)
 
 resource "proxmox_virtual_environment_firewall_options" "llm_router_container" {
-  for_each = var.container_ids_in_scope == null ? var.llm_router_container_ids : {
-    for key, guest in var.llm_router_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_llm_router_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -84,10 +81,7 @@ resource "proxmox_virtual_environment_firewall_options" "llm_router_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "llm_router_container" {
-  for_each = var.container_ids_in_scope == null ? var.llm_router_container_ids : {
-    for key, guest in var.llm_router_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_llm_router_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
@@ -132,10 +126,7 @@ resource "proxmox_virtual_environment_firewall_rules" "llm_router_container" {
 # LLM serving containers (llm-fast and GPU small-router profiles)
 
 resource "proxmox_virtual_environment_firewall_options" "llm_fast_container" {
-  for_each = var.container_ids_in_scope == null ? local.llm_gpu_serving_container_ids : {
-    for key, guest in local.llm_gpu_serving_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_llm_gpu_serving_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -151,10 +142,7 @@ resource "proxmox_virtual_environment_firewall_options" "llm_fast_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "llm_fast_container" {
-  for_each = var.container_ids_in_scope == null ? local.llm_gpu_serving_container_ids : {
-    for key, guest in local.llm_gpu_serving_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_llm_gpu_serving_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
@@ -266,10 +254,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_redi
 }
 
 resource "proxmox_virtual_environment_firewall_options" "llm_redis_container" {
-  for_each = var.container_ids_in_scope == null ? var.llm_redis_container_ids : {
-    for key, guest in var.llm_redis_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_llm_redis_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -285,10 +270,7 @@ resource "proxmox_virtual_environment_firewall_options" "llm_redis_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "llm_redis_container" {
-  for_each = var.container_ids_in_scope == null ? var.llm_redis_container_ids : {
-    for key, guest in var.llm_redis_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_llm_redis_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value

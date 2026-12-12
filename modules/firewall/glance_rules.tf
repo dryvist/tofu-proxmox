@@ -38,10 +38,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "glance_s
 }
 
 resource "proxmox_virtual_environment_firewall_options" "glance_container" {
-  for_each = var.container_ids_in_scope == null ? var.glance_container_ids : {
-    for key, guest in var.glance_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_glance_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -60,10 +57,7 @@ resource "proxmox_virtual_environment_firewall_options" "glance_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "glance_container" {
-  for_each = var.container_ids_in_scope == null ? var.glance_container_ids : {
-    for key, guest in var.glance_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_glance_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value

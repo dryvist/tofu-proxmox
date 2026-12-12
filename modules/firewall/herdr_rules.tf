@@ -73,10 +73,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "herdr_ru
 # --- runtime -----------------------------------------------------------------
 
 resource "proxmox_virtual_environment_firewall_options" "herdr_container" {
-  for_each = var.container_ids_in_scope == null ? var.herdr_container_ids : {
-    for key, guest in var.herdr_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_herdr_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -92,10 +89,7 @@ resource "proxmox_virtual_environment_firewall_options" "herdr_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "herdr_container" {
-  for_each = var.container_ids_in_scope == null ? var.herdr_container_ids : {
-    for key, guest in var.herdr_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_herdr_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
@@ -126,10 +120,7 @@ resource "proxmox_virtual_environment_firewall_rules" "herdr_container" {
 # --- clients (slack bridge, web/phone dashboard) ------------------------------
 
 resource "proxmox_virtual_environment_firewall_options" "herdr_client_container" {
-  for_each = var.container_ids_in_scope == null ? var.herdr_client_container_ids : {
-    for key, guest in var.herdr_client_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_herdr_client_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -145,10 +136,7 @@ resource "proxmox_virtual_environment_firewall_options" "herdr_client_container"
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "herdr_client_container" {
-  for_each = var.container_ids_in_scope == null ? var.herdr_client_container_ids : {
-    for key, guest in var.herdr_client_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_herdr_client_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value

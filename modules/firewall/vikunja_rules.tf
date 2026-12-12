@@ -37,10 +37,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "vikunja_
 }
 
 resource "proxmox_virtual_environment_firewall_options" "vikunja_container" {
-  for_each = var.container_ids_in_scope == null ? var.vikunja_container_ids : {
-    for key, guest in var.vikunja_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_vikunja_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -59,10 +56,7 @@ resource "proxmox_virtual_environment_firewall_options" "vikunja_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "vikunja_container" {
-  for_each = var.container_ids_in_scope == null ? var.vikunja_container_ids : {
-    for key, guest in var.vikunja_container_ids : key => guest
-    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
-  }
+  for_each = local.scoped_vikunja_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
