@@ -66,8 +66,8 @@ jobs:
   # ==========================================================================
   gate:
     needs: [changes, terraform, secret-scan]
-    # Always runs so a failed or cancelled job fails `gate / Merge Gate` instead of skipping it.
-    if: ${{ !cancelled() }}
+    # Always runs, even on cancellation, so a failed or cancelled job fails `gate / Merge Gate`.
+    if: ${{ always() }}
     permissions:
       contents: read
       pull-requests: read
