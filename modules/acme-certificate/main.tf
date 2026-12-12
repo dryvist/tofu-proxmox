@@ -1,7 +1,75 @@
+terraform {
+  required_providers {
+    proxmox = {
+      source  = "bpg/proxmox"
+      version = "0.125.2"
+    }
+    null = {
+      source  = "hashicorp/null"
+      version = "~> 3.2"
+    }
+  }
+}
+
+# ACME Account - Let's Encrypt account registration.
+# Prerequisite for certificate ordering.
+resource "proxmox_acme_account" "accounts" {
+  for_each = var.acme_accounts
+
+  name      = each.key
+  contact   = each.value.email
+  directory = each.value.directory
+  tos       = each.value.tos
+
+  # Account ToS URL drifts as Let's Encrypt updates it; ignoring prevents
+  # spurious diffs after creation.
+  lifecycle {
+    ignore_changes = [tos]
+  }
+}
+
+# DNS Challenge Plugin - configures the DNS-01 challenge provider.
+# `data` carries provider credentials and MUST come from private RustFS or OpenBao.
+# Never write plaintext credentials to the repo.
+resource "proxmox_acme_dns_plugin" "dns_plugins" {
+  for_each = var.dns_plugins
+
+  plugin = each.key
+  api    = each.value.plugin_type
+  data   = each.value.data
+}
+
+# ACME Certificate - the actual TLS certificate.
+#
+# Multi-domain: each cert covers `domain` (primary CN) plus all `sans`
+# entries. Every domain in the list validates via DNS-01 using the same
+# dns_plugin_id (DRY: single plugin per cert). The issued cert lands at
+# /etc/pve/local/pveproxy-ssl.{pem,key} on `node_name`.
+#
+# Proxmox auto-renews certs ~30 days before expiry via
+# pve-daily-update.service. Terraform manages the resource declaratively
+# and respects Proxmox's renewal cadence.
+resource "proxmox_acme_certificate" "certificates" {
+  for_each = var.acme_certificates
+
+  node_name = each.value.node_name
+  account   = each.value.account_id
+
+  domains = concat(
+    [{ domain = each.value.domain, plugin = each.value.dns_plugin_id }],
+    [for s in each.value.sans : { domain = s, plugin = each.value.dns_plugin_id }]
+  )
+
+  depends_on = [
+    proxmox_acme_account.accounts,
+    proxmox_acme_dns_plugin.dns_plugins
+  ]
+}
+
 locals {
-  # Build one delivery job per certificate destination. Each job carries only
-  # the target details needed to copy the certificate and run its reload hook.
-  acme_cert_deliveries = merge([
+  # Flatten cert -> destinations into a list of delivery jobs, keyed by
+  # "<cert_key>__<dest_index>" so the null_resource for_each can index it.
+  cert_deliveries = merge([
     for cert_key, cert in var.acme_certificates : {
       for idx, dest in cert.destinations :
       "${cert_key}__${idx}" => {
@@ -22,15 +90,27 @@ locals {
   ]...)
 }
 
-# Read the Proxmox node's renewed certificate and deliver it to each configured
-# LXC or VM over SSH. Bundle and split-file destinations keep their existing
-# ownership, mode, and reload-command behavior.
+# Cert delivery to LXCs/VMs.
+#
+# Connection: SSH to the Proxmox node (var.proxmox_ssh_*). The provisioner
+# reads /etc/pve/local/pveproxy-ssl.{pem,key} (where Proxmox writes the
+# node's cert, including auto-renewals) and pushes it to each destination
+# via `pct push` (LXC) or `scp` (VM).
+#
+# Trigger model: re-runs when the cert's not_after timestamp or fingerprint
+# changes (on renewal), when any destination shape changes, or when the
+# reload command changes. The reload_cmd runs on every re-run.
+#
+# Bundle vs split mode:
+#   - bundle_path: combined cert+key PEM (HAProxy, Caddy, nginx)
+#   - cert_path + key_path: separate files (Splunk, Elasticsearch)
+# Either or both can be set per destination.
 resource "null_resource" "cert_delivery" {
-  for_each = var.manage_shared && length(var.acme_accounts) > 0 ? local.acme_cert_deliveries : {}
+  for_each = local.cert_deliveries
 
   triggers = {
-    not_after   = module.acme_certificates[0].named_certificates[each.value.cert_key].not_after
-    fingerprint = module.acme_certificates[0].named_certificates[each.value.cert_key].fingerprint
+    not_after   = proxmox_acme_certificate.certificates[each.value.cert_key].not_after
+    fingerprint = proxmox_acme_certificate.certificates[each.value.cert_key].fingerprint
     target      = "${each.value.kind}:${each.value.target_id}:${each.value.target_ip}:${each.value.bundle_path}:${each.value.cert_path}:${each.value.key_path}:${each.value.mode}:${each.value.owner}:${each.value.group}"
     reload      = each.value.reload_cmd
   }
