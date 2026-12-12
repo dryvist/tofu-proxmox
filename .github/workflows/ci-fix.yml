@@ -23,7 +23,7 @@ jobs:
     # in this repo's privileged context even for a run that originated from a
     # fork PR. Mirrors the same guard cc-ci-fix.yml already applies internally
     # to its sensitive jobs (github.event.workflow_run.head_repository).
-    # A successful CI Gate has nothing to fix, so only a failed run starts it.
+    # A successful CI Gate has nothing to fix, so a workflow_run starts the job only after a failed run.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'failure' &&
