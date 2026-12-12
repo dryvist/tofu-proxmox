@@ -14,7 +14,10 @@
 # needs them.
 
 resource "proxmox_virtual_environment_firewall_options" "ingress_container" {
-  for_each = var.ingress_container_ids
+  for_each = var.container_ids_in_scope == null ? var.ingress_container_ids : {
+    for key, guest in var.ingress_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
@@ -29,13 +32,16 @@ resource "proxmox_virtual_environment_firewall_options" "ingress_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "ingress_container" {
-  for_each = var.ingress_container_ids
+  for_each = var.container_ids_in_scope == null ? var.ingress_container_ids : {
+    for key, guest in var.ingress_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
@@ -72,7 +78,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ingress_container" {
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
   }
 
@@ -80,7 +86,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ingress_container" {
   # needs outbound HTTPS to the ACME CA + AWS Route53 API (CDN-fronted, no stable
   # dest CIDR — reuses the same open-443 group as the Cribl license telemetry).
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (ACME DNS-01: Let's Encrypt + Route53 API)"
   }
 

@@ -9,6 +9,7 @@
 # which live in llm_fabric_rules.tf for the same reason.
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_orchestration_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "ai-orch-svc" # Proxmox security-group names max 18 chars
   comment = "AI orchestration services (n8n 5678, Hatchet UI 8090 + engine gRPC 7072/health 8733, LangFlow 7860, Dify 80, LangGraph 8124, Agent Chat UI 3000) from internal networks"
 
@@ -26,6 +27,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_orche
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "langfuse_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "langfuse-svc"
   comment = "Langfuse web UI + OTLP ingest (3000) from internal networks"
 
@@ -43,6 +45,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "langfuse
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "phoenix_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "phoenix-svc"
   comment = "Phoenix web UI + OTLP ingest (6006/4317) + metrics (9090) from internal networks"
 
@@ -60,6 +63,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "phoenix_
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "clickhouse_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "clickhouse-svc"
   comment = "ClickHouse HTTP + native protocol from internal networks; Prometheus metrics from scraper"
 
@@ -79,6 +83,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "clickhou
 # llm_router_services + llm_fast_services groups are in llm_fabric_rules.tf (size gate).
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "otel_ingest" {
+  count   = var.manage_shared ? 1 : 0
   name    = "otel-ingest"
   comment = "Cribl Edge native OTLP sources (traces/metrics/logs, gRPC+HTTP) from the AI VLAN only"
 

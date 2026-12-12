@@ -33,6 +33,7 @@ locals {
 # Storage module - manages datastores# Terraform Proxmox Configuration
 # trigger terrakube apply
 module "storage" {
+  count  = var.manage_shared ? 1 : 0
   source = "../storage"
 
   node_name   = var.proxmox_node
@@ -42,6 +43,7 @@ module "storage" {
 
 # Pool module - manages resource pools
 module "pools" {
+  count  = var.manage_shared ? 1 : 0
   source = "../proxmox-pool"
 
   pools       = var.pools
@@ -53,7 +55,7 @@ module "vms" {
   source = "../proxmox-vm"
 
   vms = {
-    for k, v in var.vms : k => merge(v, {
+    for k, v in local.tier_vms : k => merge(v, {
       # GENERATED unless declared — see locals-guest-naming.tf.
       name           = local.guest_hostname_vms[k]
       node_name      = v.node_name
@@ -108,7 +110,7 @@ module "vms" {
 # Container module - creates and manages containers (optional)
 # DRY: IPs are derived from vm_id unless explicitly specified
 module "containers" {
-  count  = length(var.containers) > 0 ? 1 : 0
+  count  = length(local.tier_containers) > 0 ? 1 : 0
   source = "../proxmox-container"
 
   containers = {
@@ -149,7 +151,7 @@ module "containers" {
           [trimspace(var.vm_ssh_public_key)]
         )
       }
-    })
+    }) if contains(keys(local.tier_containers), k)
   }
 
   environment       = var.environment
@@ -201,7 +203,7 @@ module "splunk_vm" {
 
 # ACME Certificate module - Let's Encrypt via Route53
 module "acme_certificates" {
-  count  = length(var.acme_accounts) > 0 ? 1 : 0
+  count  = var.manage_shared && length(var.acme_accounts) > 0 ? 1 : 0
   source = "../acme-certificate"
 
   acme_accounts     = var.acme_accounts
@@ -220,6 +222,7 @@ module "acme_certificates" {
 
 # Rack-server cluster inventory (private RustFS values).
 module "rack_server_cluster" {
+  count        = var.manage_shared ? 1 : 0
   source       = "../rack-server-cluster"
   rack_servers = var.rack_servers
 }

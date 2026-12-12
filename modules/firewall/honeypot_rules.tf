@@ -58,6 +58,7 @@ locals {
 # Cluster security groups (defined here rather than security_groups.tf to keep
 # that file under the 12 KB size gate).
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "honeypot_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "honeypot-svc"
   comment = "Honeypot decoy services (FTP/Telnet/HTTP/SMB/DB/RDP/VNC/SNMP/SIP/TFTP/NTP/...) — ACCEPT+log from internal so any interaction with a per-VLAN OpenCanary tripwire fires an alert"
 
@@ -75,6 +76,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "honeypot
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "honeypot_notify_services" {
+  count = var.manage_shared ? 1 : 0
   # Proxmox caps cluster security-group names at 18 chars; keep this <= that.
   name    = "honeypot-ntfy-svc"
   comment = "Honeypot alert gateway: apprise-api REST port (${local.honeypot_ports.apprise_api}) from internal networks"
@@ -93,7 +95,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "honeypot
 }
 
 resource "proxmox_virtual_environment_firewall_options" "honeypot_container" {
-  for_each = var.honeypot_container_ids
+  for_each = var.container_ids_in_scope == null ? var.honeypot_container_ids : {
+    for key, guest in var.honeypot_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
@@ -110,13 +115,16 @@ resource "proxmox_virtual_environment_firewall_options" "honeypot_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "honeypot_container" {
-  for_each = var.honeypot_container_ids
+  for_each = var.container_ids_in_scope == null ? var.honeypot_container_ids : {
+    for key, guest in var.honeypot_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
@@ -124,7 +132,7 @@ resource "proxmox_virtual_environment_firewall_rules" "honeypot_container" {
   dynamic "rule" {
     for_each = contains(keys(var.honeypot_notify_container_ids), each.key) ? [1] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.honeypot_notify_services.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.honeypot_notify_services[0].name, "honeypot-ntfy-svc")
       comment        = "Honeypot alert gateway (apprise-api)"
     }
   }
@@ -134,7 +142,7 @@ resource "proxmox_virtual_environment_firewall_rules" "honeypot_container" {
   dynamic "rule" {
     for_each = contains(keys(var.honeypot_notify_container_ids), each.key) ? [] : [1]
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.honeypot_services.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.honeypot_services[0].name, "honeypot-svc")
       comment        = "Honeypot decoy services (FTP/HTTP/SMB/DB/RDP/SNMP/...)"
     }
   }
@@ -142,7 +150,7 @@ resource "proxmox_virtual_environment_firewall_rules" "honeypot_container" {
   dynamic "rule" {
     for_each = contains(keys(var.honeypot_notify_container_ids), each.key) ? [] : [1]
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
       comment        = "Outbound to internal only (notify gateway + syslog 519)"
     }
   }

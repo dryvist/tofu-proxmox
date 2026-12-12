@@ -5,7 +5,10 @@
 # error threshold.
 
 resource "proxmox_virtual_environment_firewall_options" "pipeline_container" {
-  for_each = var.pipeline_container_ids
+  for_each = var.container_ids_in_scope == null ? var.pipeline_container_ids : {
+    for key, guest in var.pipeline_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -23,38 +26,41 @@ resource "proxmox_virtual_environment_firewall_options" "pipeline_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "pipeline_container" {
-  for_each = var.pipeline_container_ids
+  for_each = var.container_ids_in_scope == null ? var.pipeline_container_ids : {
+    for key, guest in var.pipeline_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.pipeline_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.pipeline_services[0].name, "pipeline-services")
     comment        = "Pipeline management (HAProxy stats, Cribl Edge API)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.syslog.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.syslog[0].name, "syslog")
     comment        = "Syslog ingestion"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.netflow.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.netflow[0].name, "netflow")
     comment        = "NetFlow/IPFIX ingestion"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_log_ingest.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_log_ingest[0].name, "ai-log-ingest")
     comment        = "AI/LLM log-ingest TCP-JSON frontends (HAProxy -> Cribl Stream)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
   }
 
@@ -63,7 +69,7 @@ resource "proxmox_virtual_environment_firewall_rules" "pipeline_container" {
   dynamic "rule" {
     for_each = contains(keys(var.cribl_edge_container_ids), each.key) ? [1] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
       comment        = "Outbound HTTPS (Cribl license telemetry)"
     }
   }
@@ -73,7 +79,7 @@ resource "proxmox_virtual_environment_firewall_rules" "pipeline_container" {
   dynamic "rule" {
     for_each = contains(keys(var.cribl_edge_container_ids), each.key) ? [1] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.otel_ingest.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.otel_ingest[0].name, "otel-ingest")
       comment        = "OTLP ingest (traces/metrics/logs) from the AI VLAN"
     }
   }

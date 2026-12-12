@@ -25,6 +25,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "hindsight_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "memory-svc"
   comment = "Hindsight agent memory (${local.memory_ports.hindsight_api} API/MCP, ${local.memory_ports.hindsight_cp} CP UI) from internal networks"
 
@@ -42,7 +43,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "hindsigh
 }
 
 resource "proxmox_virtual_environment_firewall_options" "hindsight_container" {
-  for_each = var.hindsight_container_ids
+  for_each = var.container_ids_in_scope == null ? var.hindsight_container_ids : {
+    for key, guest in var.hindsight_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -59,28 +63,31 @@ resource "proxmox_virtual_environment_firewall_options" "hindsight_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "hindsight_container" {
-  for_each = var.hindsight_container_ids
+  for_each = var.container_ids_in_scope == null ? var.hindsight_container_ids : {
+    for key, guest in var.hindsight_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.hindsight_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.hindsight_services[0].name, "memory-svc")
     comment        = "Hindsight (API/MCP, CP UI)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (Docker install/images, embedding model)"
   }
 

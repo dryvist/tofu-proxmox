@@ -8,7 +8,10 @@
 # idrac_kvm_svc security group (see security_groups.tf + locals.tf).
 
 resource "proxmox_virtual_environment_firewall_options" "idrac_kvm" {
-  for_each = var.idrac_kvm_container_ids
+  for_each = var.container_ids_in_scope == null ? var.idrac_kvm_container_ids : {
+    for key, guest in var.idrac_kvm_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -22,23 +25,26 @@ resource "proxmox_virtual_environment_firewall_options" "idrac_kvm" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "idrac_kvm" {
-  for_each = var.idrac_kvm_container_ids
+  for_each = var.container_ids_in_scope == null ? var.idrac_kvm_container_ids : {
+    for key, guest in var.idrac_kvm_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.idrac_kvm_svc.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.idrac_kvm_svc[0].name, "idrac-kvm-svc")
     comment        = "iDRAC KVM HTML5 noVNC (TCP 5410, 5710)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only (covers iDRAC BMC egress on 443/5900)"
   }
 

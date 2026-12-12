@@ -3,6 +3,8 @@
 # network_cidrs and vlan_ids define. Kept beside the other plan-time guards
 # because var.containers is at the shared file-size limit.
 resource "terraform_data" "ingress_vlan_legs_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = length(var.containers)
 
   lifecycle {

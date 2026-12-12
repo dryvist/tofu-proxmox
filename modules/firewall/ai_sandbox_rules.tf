@@ -30,6 +30,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_sandbox_ingress" {
+  count   = var.manage_shared ? 1 : 0
   name    = "ai-sandbox-ingress"
   comment = "agent-sandbox VM: HTTPS inbound from the ingress Traefik instances only"
 
@@ -47,6 +48,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_sandb
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_sandbox_syslog" {
+  count   = var.manage_shared ? 1 : 0
   name    = "ai-sandbox-syslog"
   comment = "agent-sandbox VM: host journal to the Linux syslog pipeline port only"
 
@@ -61,7 +63,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_sandb
 }
 
 resource "proxmox_virtual_environment_firewall_options" "ai_sandbox_vm" {
-  for_each = var.ai_sandbox_vm_ids
+  for_each = var.vm_ids_in_scope == null ? var.ai_sandbox_vm_ids : {
+    for key, guest in var.ai_sandbox_vm_ids : key => guest
+    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = var.node_name
   vm_id         = each.value
@@ -79,43 +84,46 @@ resource "proxmox_virtual_environment_firewall_options" "ai_sandbox_vm" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "ai_sandbox_vm" {
-  for_each = var.ai_sandbox_vm_ids
+  for_each = var.vm_ids_in_scope == null ? var.ai_sandbox_vm_ids : {
+    for key, guest in var.ai_sandbox_vm_ids : key => guest
+    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name = var.node_name
   vm_id     = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP) — Ansible converge"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
     comment        = "Internal DNS/NTP/OpenBao + Cribl log ingest"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (TCP 443) to any — narrowed by the on-host allowlist proxy"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_http.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name, "outbound-http")
     comment        = "Outbound HTTP (TCP 80) to any — narrowed by the on-host allowlist proxy"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_ingress.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_ingress[0].name, "ai-sandbox-ingress")
     comment        = "HTTPS inbound from the ingress Traefik instances"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name, "pkg-cache-egress")
     comment        = "Package cache endpoints on internal networks"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog[0].name, "ai-sandbox-syslog")
     comment        = "Host journal to the Linux syslog pipeline"
   }
 

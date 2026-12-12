@@ -39,6 +39,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_full_net_egress" {
+  count   = var.manage_shared ? 1 : 0
   name    = "ai-full-net-egress"
   comment = "AI runner ai-full-net profile: outbound to internal DNS/NTP/OpenBao only (general WAN goes via outbound-https)"
 
@@ -56,7 +57,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_full_
 }
 
 resource "proxmox_virtual_environment_firewall_options" "ai_full_net_container" {
-  for_each = var.ai_full_net_container_ids
+  for_each = var.container_ids_in_scope == null ? var.ai_full_net_container_ids : {
+    for key, guest in var.ai_full_net_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -75,23 +79,26 @@ resource "proxmox_virtual_environment_firewall_options" "ai_full_net_container" 
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "ai_full_net_container" {
-  for_each = var.ai_full_net_container_ids
+  for_each = var.container_ids_in_scope == null ? var.ai_full_net_container_ids : {
+    for key, guest in var.ai_full_net_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP) — Ansible converge"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_full_net_egress.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_full_net_egress[0].name, "ai-full-net-egress")
     comment        = "Outbound to internal DNS/NTP/OpenBao only"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (TCP 443) to any — general web access"
   }
 

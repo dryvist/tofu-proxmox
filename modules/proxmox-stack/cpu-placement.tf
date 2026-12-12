@@ -23,6 +23,8 @@ locals {
 }
 
 resource "terraform_data" "cpu_placement_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = local.cpu_placement_guests
 
   lifecycle {

@@ -16,6 +16,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "status_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "status-svc"
   comment = "Status guest (Gatus ${local.svc_ports.gatus_web} + Uptime Kuma ${local.svc_ports.uptime_kuma_web}) from internal — Traefik-fronted"
 
@@ -33,7 +34,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "status_s
 }
 
 resource "proxmox_virtual_environment_firewall_options" "status_container" {
-  for_each = var.status_container_ids
+  for_each = var.container_ids_in_scope == null ? var.status_container_ids : {
+    for key, guest in var.status_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -49,33 +53,36 @@ resource "proxmox_virtual_environment_firewall_options" "status_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "status_container" {
-  for_each = var.status_container_ids
+  for_each = var.container_ids_in_scope == null ? var.status_container_ids : {
+    for key, guest in var.status_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.status_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.status_services[0].name, "status-svc")
     comment        = "Status guest (TCP/${local.svc_ports.gatus_web}+${local.svc_ports.uptime_kuma_web})"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (Gatus probes + image pulls)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_http.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name, "outbound-http")
     comment        = "Outbound HTTP (apt via the internal proxy, OCSP/CRL during TLS handshake)"
   }
 

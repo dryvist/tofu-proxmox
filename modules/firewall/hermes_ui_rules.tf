@@ -26,6 +26,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "hermes_ui_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "hermes-ui-svc"
   comment = "hermes-ui web apps (${local.svc_ports.hermes_ui_workspace}, ${local.svc_ports.hermes_ui_mission_control}, ${local.svc_ports.hermes_ui_paperclip}) from internal networks — Traefik-fronted"
 
@@ -43,7 +44,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "hermes_u
 }
 
 resource "proxmox_virtual_environment_firewall_options" "hermes_ui_container" {
-  for_each = var.hermes_ui_container_ids
+  for_each = var.container_ids_in_scope == null ? var.hermes_ui_container_ids : {
+    for key, guest in var.hermes_ui_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -61,28 +65,31 @@ resource "proxmox_virtual_environment_firewall_options" "hermes_ui_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "hermes_ui_container" {
-  for_each = var.hermes_ui_container_ids
+  for_each = var.container_ids_in_scope == null ? var.hermes_ui_container_ids : {
+    for key, guest in var.hermes_ui_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only (DNS, NTP, Splunk logging)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (TCP 443) for the app that calls model providers directly"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.hermes_ui_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.hermes_ui_services[0].name, "hermes-ui-svc")
     comment        = "Inbound web apps (Traefik-fronted) from internal"
   }
 

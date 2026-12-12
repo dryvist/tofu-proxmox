@@ -3,7 +3,10 @@
 # =============================================================================
 
 resource "proxmox_virtual_environment_firewall_options" "splunk_vm" {
-  for_each = var.splunk_vm_ids
+  for_each = var.vm_ids_in_scope == null ? var.splunk_vm_ids : {
+    for key, guest in var.splunk_vm_ids : key => guest
+    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.splunk_vm_nodes, each.key, coalesce(var.splunk_node_name, var.node_name))
   vm_id         = each.value
@@ -21,13 +24,16 @@ resource "proxmox_virtual_environment_firewall_options" "splunk_vm" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "splunk_vm" {
-  for_each = var.splunk_vm_ids
+  for_each = var.vm_ids_in_scope == null ? var.splunk_vm_ids : {
+    for key, guest in var.splunk_vm_ids : key => guest
+    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name = lookup(var.splunk_vm_nodes, each.key, coalesce(var.splunk_node_name, var.node_name))
   vm_id     = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
@@ -38,7 +44,7 @@ resource "proxmox_virtual_environment_firewall_rules" "splunk_vm" {
     for_each = local.splunk_vm_service_sources_configured ? [] : [true]
 
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.splunk_services.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.splunk_services[0].name, "splunk-services")
       comment        = "Splunk services (Web, HEC, Forwarding)"
     }
   }
@@ -57,17 +63,17 @@ resource "proxmox_virtual_environment_firewall_rules" "splunk_vm" {
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.syslog.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.syslog[0].name, "syslog")
     comment        = "Syslog ingestion"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.splunk_cluster.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.splunk_cluster[0].name, "splunk-cluster")
     comment        = "Splunk cluster communication"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
   }
 
@@ -82,7 +88,10 @@ resource "proxmox_virtual_environment_firewall_rules" "splunk_vm" {
 # pulls) — captured malware cannot beacon to arbitrary destinations.
 
 resource "proxmox_virtual_environment_firewall_options" "tpot_vm" {
-  for_each = var.tpot_vm_ids
+  for_each = var.vm_ids_in_scope == null ? var.tpot_vm_ids : {
+    for key, guest in var.tpot_vm_ids : key => guest
+    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = var.node_name
   vm_id         = each.value
@@ -96,18 +105,21 @@ resource "proxmox_virtual_environment_firewall_options" "tpot_vm" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "tpot_vm" {
-  for_each = var.tpot_vm_ids
+  for_each = var.vm_ids_in_scope == null ? var.tpot_vm_ids : {
+    for key, guest in var.tpot_vm_ids : key => guest
+    if contains(var.vm_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name = var.node_name
   vm_id     = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only (apprise gateway + syslog 519)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (T-Pot image/update + threat-intel pulls)"
   }
 

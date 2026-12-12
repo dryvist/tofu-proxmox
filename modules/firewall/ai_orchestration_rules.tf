@@ -72,7 +72,10 @@ locals {
 # AI orchestration containers (n8n, Hatchet, Dify, LangFlow, LangGraph, agent-exec)
 
 resource "proxmox_virtual_environment_firewall_options" "ai_orchestration_container" {
-  for_each = var.ai_orchestration_container_ids
+  for_each = var.container_ids_in_scope == null ? var.ai_orchestration_container_ids : {
+    for key, guest in var.ai_orchestration_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -90,13 +93,16 @@ resource "proxmox_virtual_environment_firewall_options" "ai_orchestration_contai
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "ai_orchestration_container" {
-  for_each = var.ai_orchestration_container_ids
+  for_each = var.container_ids_in_scope == null ? var.ai_orchestration_container_ids : {
+    for key, guest in var.ai_orchestration_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
@@ -105,7 +111,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_orchestration_containe
   dynamic "rule" {
     for_each = each.key != "agent-exec" ? [1] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].name, "ai-orch-svc")
       comment        = "AI orchestration services (n8n, Hatchet, Dify, LangFlow, LangGraph)"
     }
   }
@@ -113,18 +119,18 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_orchestration_containe
   dynamic "rule" {
     for_each = contains(keys(var.next_ai_drawio_container_ids), each.key) ? [1] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services[0].name, "drawio-svc")
       comment        = "Next AI Draw.io web and MCP listeners"
     }
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal (model endpoints, Cribl OTLP, DNS)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (external model APIs, package installs)"
   }
 
@@ -134,7 +140,10 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_orchestration_containe
 # Langfuse container (LLM observability — web + OTLP ingest on 3000)
 
 resource "proxmox_virtual_environment_firewall_options" "langfuse_container" {
-  for_each = var.langfuse_container_ids
+  for_each = var.container_ids_in_scope == null ? var.langfuse_container_ids : {
+    for key, guest in var.langfuse_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -150,28 +159,31 @@ resource "proxmox_virtual_environment_firewall_options" "langfuse_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "langfuse_container" {
-  for_each = var.langfuse_container_ids
+  for_each = var.container_ids_in_scope == null ? var.langfuse_container_ids : {
+    for key, guest in var.langfuse_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.langfuse_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.langfuse_services[0].name, "langfuse-svc")
     comment        = "Langfuse web + OTLP ingest (3000)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal (object store, DNS)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (updates/telemetry)"
   }
 
@@ -182,7 +194,10 @@ resource "proxmox_virtual_environment_firewall_rules" "langfuse_container" {
 # metrics 9090). The Langfuse sibling on the same VLAN.
 
 resource "proxmox_virtual_environment_firewall_options" "phoenix_container" {
-  for_each = var.phoenix_container_ids
+  for_each = var.container_ids_in_scope == null ? var.phoenix_container_ids : {
+    for key, guest in var.phoenix_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -198,28 +213,31 @@ resource "proxmox_virtual_environment_firewall_options" "phoenix_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "phoenix_container" {
-  for_each = var.phoenix_container_ids
+  for_each = var.container_ids_in_scope == null ? var.phoenix_container_ids : {
+    for key, guest in var.phoenix_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.phoenix_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.phoenix_services[0].name, "phoenix-svc")
     comment        = "Phoenix web + OTLP ingest (6006/4317) + metrics (9090)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal (object store, DNS)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (updates/telemetry)"
   }
 
