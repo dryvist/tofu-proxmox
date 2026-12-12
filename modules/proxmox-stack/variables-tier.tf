@@ -20,11 +20,11 @@ variable "manage_shared" {
 locals {
   tier_containers = {
     for name, container in var.containers : name => container
-    if var.guests_tiers == null || contains(coalesce(var.guests_tiers, []), coalesce(try(container.tier, null), ""))
+    if var.guests_tiers == null ? true : contains(var.guests_tiers, try(container.tier, null) == null ? "" : container.tier)
   }
 
   tier_vms = {
     for name, vm in var.vms : name => vm
-    if var.guests_tiers == null || contains(coalesce(var.guests_tiers, []), coalesce(try(vm.tier, null), ""))
+    if var.guests_tiers == null ? true : contains(var.guests_tiers, try(vm.tier, null) == null ? "" : vm.tier)
   }
 }

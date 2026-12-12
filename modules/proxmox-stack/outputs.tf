@@ -35,12 +35,12 @@ output "vms" {
 # Container outputs (when enabled)
 output "containers" {
   description = "Created containers information"
-  value       = length(var.containers) > 0 ? module.containers[0].container_details : {}
+  value       = length(local.tier_containers) > 0 ? module.containers[0].container_details : {}
 }
 
 output "container_network_info" {
   description = "Container network interface information"
-  value       = length(var.containers) > 0 ? module.containers[0].container_network_interfaces : {}
+  value       = length(local.tier_containers) > 0 ? module.containers[0].container_network_interfaces : {}
 }
 
 # NOTE: Route53 DNS outputs live in the jpe-opentofu/tf-aws-infra stack

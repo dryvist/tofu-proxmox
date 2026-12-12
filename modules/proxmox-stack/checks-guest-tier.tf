@@ -15,4 +15,11 @@ output "guest_tiers" {
     ])
     error_message = "A guest tier must be one of logging, media, ai, infrastructure or platform."
   }
+
+  # A scoped instance publishes only its own guests, so it must not overwrite
+  # the full-estate inventory object.
+  precondition {
+    condition     = var.guests_tiers == null || var.inventory_key != "ansible_inventory.json"
+    error_message = "An instance scoped by guests_tiers must set its own inventory_key."
+  }
 }

@@ -111,6 +111,7 @@ run "media_scope_creates_only_media_guests_and_ha" {
 
   variables {
     guests_tiers  = ["media"]
+    inventory_key = "ansible_inventory/media.json"
     manage_shared = false
   }
 
@@ -143,4 +144,29 @@ run "invalid_tier_fails_validation" {
   }
 
   expect_failures = [var.guests_tiers]
+}
+
+run "scope_without_guests_plans_cleanly" {
+  command = plan
+
+  variables {
+    guests_tiers  = ["ai"]
+    inventory_key = "ansible_inventory/ai.json"
+    manage_shared = false
+  }
+
+  assert {
+    condition     = length(module.containers) == 0 && length(output.containers) == 0
+    error_message = "A scope that selects no containers must create none and publish an empty container map."
+  }
+}
+
+run "scoped_instance_needs_its_own_inventory_key" {
+  command = plan
+
+  variables {
+    guests_tiers = ["media"]
+  }
+
+  expect_failures = [output.guest_tiers]
 }
