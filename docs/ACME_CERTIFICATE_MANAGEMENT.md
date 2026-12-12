@@ -4,7 +4,7 @@ Operational guide for managing Let's Encrypt TLS certificates on Proxmox VE usin
 Terraform and AWS Route53 DNS-01 challenge validation.
 
 For module-level reference (variables, outputs, usage examples), see
-[`modules/acme-certificate/README.md`](../modules/acme-certificate/README.md).
+[the published ACME certificate module](https://github.com/jpe-opentofu/terraform-proxmox-acme-certificate/tree/v0).
 
 ---
 
@@ -22,7 +22,8 @@ Terraform (local) ──► BPG Proxmox Provider ──► Proxmox VE API
 
 | Component | Role |
 | --- | --- |
-| `modules/acme-certificate/` | Terraform module managing accounts, DNS plugins, certificates |
+| `jpe-opentofu/terraform-proxmox-acme-certificate` | Published module managing ACME accounts, DNS plugins, and named certificates |
+| `modules/proxmox-stack/acme-cert-delivery.tf` | Delivers issued certificates from the Proxmox node to configured LXCs and VMs |
 | BPG Proxmox provider | Translates Terraform HCL into Proxmox API calls |
 | AWS Route53 | DNS-01 challenge: creates `_acme-challenge` TXT records |
 | `pve-daily-update.service` | Proxmox systemd service that renews certificates 30 days before expiry |
@@ -201,22 +202,23 @@ If Route53 IAM credentials are rotated:
 If ACME resources were created manually in Proxmox before Terraform management was added:
 
 ```bash
-# Note: the `acme_certificates` module is declared with `count = length(...) > 0 ? 1 : 0`,
-# so the resource addresses include the `[0]` index.
+# The stack declares the published module with
+# `count = var.manage_shared && length(var.acme_accounts) > 0 ? 1 : 0`.
+# From the repository root, the resources include both module addresses.
 
 # Import ACME account
 tofu import \
-  'module.acme_certificates[0].proxmox_virtual_environment_acme_account.accounts["letsencrypt"]' \
+  'module.homelab.module.acme_certificates[0].proxmox_acme_account.accounts["letsencrypt"]' \
   'letsencrypt'
 
 # Import DNS plugin
 tofu import \
-  'module.acme_certificates[0].proxmox_virtual_environment_acme_dns_plugin.dns_plugins["myroute53"]' \
+  'module.homelab.module.acme_certificates[0].proxmox_acme_dns_plugin.plugins["myroute53"]' \
   'myroute53'
 
 # Import certificate (node name as the ID)
 tofu import \
-  'module.acme_certificates[0].proxmox_virtual_environment_acme_certificate.certificates["proxmox-1-cert"]' \
+  'module.homelab.module.acme_certificates[0].proxmox_acme_certificate.named["proxmox-1-cert"]' \
   'proxmox-1'
 ```
 
@@ -282,7 +284,7 @@ it cannot find the `_acme-challenge` TXT record.
 
    ```bash
    tofu state show \
-     'module.acme_certificates[0].proxmox_virtual_environment_acme_account.accounts["letsencrypt"]'
+     'module.homelab.module.acme_certificates[0].proxmox_acme_account.accounts["letsencrypt"]'
    ```
 
 2. Compare `email` and `directory` values against `terraform.tfvars`
@@ -366,7 +368,7 @@ Workarounds:
 
 ## References
 
-- [`modules/acme-certificate/README.md`](../modules/acme-certificate/README.md) — module variables, outputs, and usage examples
+- [Published ACME certificate module](https://github.com/jpe-opentofu/terraform-proxmox-acme-certificate/tree/v0) — module variables, outputs, and usage examples
 - [BPG Proxmox Provider — ACME resources](https://registry.terraform.io/providers/bpg/proxmox/latest/docs)
 - [Proxmox Certificate Management](https://pve.proxmox.com/wiki/Certificate_Management)
 - [Let's Encrypt Documentation](https://letsencrypt.org/docs/)
