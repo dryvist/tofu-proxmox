@@ -77,7 +77,7 @@ run "public_routes_keep_their_access_and_path_settings" {
   }
 
   override_data {
-    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress[0]
+    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress
     values = {
       result = [{
         id                      = "idp-github"
@@ -172,7 +172,7 @@ run "reserved_public_hostname_fails_at_the_root" {
   }
 
   override_data {
-    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress[0]
+    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress
     values = {
       result = [{
         id                      = "idp-github"
@@ -217,7 +217,7 @@ run "hostname_outside_public_domain_fails_at_the_root" {
   }
 
   override_data {
-    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress[0]
+    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress
     values = {
       result = [{
         id                      = "idp-github"
@@ -265,7 +265,7 @@ run "duplicate_hostname_path_fails_at_the_root" {
   }
 
   override_data {
-    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress[0]
+    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress
     values = {
       result = [{
         id                      = "idp-github"
@@ -310,7 +310,7 @@ run "identity_provider_must_match_exactly_once" {
   }
 
   override_data {
-    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress[0]
+    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress
     values = { result = [] }
   }
 
@@ -364,7 +364,7 @@ run "root_keeps_dns_and_connector_writes" {
   }
 
   override_data {
-    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress[0]
+    target = data.cloudflare_zero_trust_access_identity_providers.public_ingress
     values = {
       result = [{
         id                      = "idp-github"
