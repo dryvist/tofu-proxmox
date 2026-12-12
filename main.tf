@@ -132,6 +132,8 @@ locals {
         hostname  = peer.name
         node_name = peer.node_name
         migrate   = peer.migrate
+        # Generated cluster peers are shared platform guests.
+        tier = "platform"
         # Static and derived (cidrhost over the cluster's own VLAN + peer
         # suffix), not dhcp + a reserved octet — see docs/DR_HA.md W6 for why.
         ip_config = {
@@ -228,6 +230,7 @@ module "homelab" {
   splunk_vm_id      = try(local.deployment.splunk_vm_id, 99)
   splunk_vm_name    = try(local.deployment.splunk_vm_name, "splunk-vm")
   splunk_vm_pool_id = try(local.deployment.splunk_vm_pool_id, "")
+  splunk_vm_tier    = try(local.deployment.splunk_vm_tier, "platform")
   ssh_public_key    = try(local.deployment.ssh_public_key, "")
   template_id       = try(local.deployment.template_id, 9201)
   vlan_ids = try(local.deployment.vlan_ids, {
