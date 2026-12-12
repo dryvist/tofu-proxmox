@@ -11,7 +11,7 @@ delivers the issued certs to LXCs and VMs for use by services like HAProxy and S
 - **`null_resource.cert_delivery`** — pushes the issued cert to LXC/VM destinations via SSH to the
   Proxmox node, using `pct push` (LXC) or `scp` (VM).
 
-The module does **not** manage Route53 hosted zones (see `aws-infra/` for that).
+The module does **not** manage Route53 hosted zones (see `jpe-opentofu/tf-aws-infra` for that).
 
 ## Requirements
 
