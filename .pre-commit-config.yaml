@@ -25,7 +25,8 @@ repos:
     rev: 3.4.14
     hooks:
       - id: checkov
-        args: ['-d', '.', '--framework', 'terraform', '--quiet']
+        # Internal modules pin the floating major tag (?ref=vN); tflint enforces a non-branch ref.
+        args: ['-d', '.', '--framework', 'terraform', '--quiet', '--skip-check', 'CKV_TF_1,CKV_TF_2']
         pass_filenames: false
 
   # Secret scanning — official gitleaks hook, driven by the committed

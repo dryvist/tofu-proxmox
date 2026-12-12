@@ -202,20 +202,34 @@ module "splunk_vm" {
   depends_on = [module.pools]
 }
 
-# ACME Certificate module - Let's Encrypt via Route53
+# Published ACME module - Let's Encrypt via Route53.
+# This stack maps its existing input shape to the published account,
+# DNS-plugin, and named-certificate inputs; certificate delivery stays here.
 module "acme_certificates" {
   count  = var.manage_shared && length(var.acme_accounts) > 0 ? 1 : 0
-  source = "../acme-certificate"
+  source = "git::https://github.com/jpe-opentofu/terraform-proxmox-acme-certificate.git?ref=v0"
 
-  acme_accounts     = var.acme_accounts
-  dns_plugins       = var.dns_plugins
-  acme_certificates = var.acme_certificates
-  environment       = var.environment
-
-  # SSH credentials for cert-delivery provisioner.
-  proxmox_ssh_host        = var.proxmox_ssh_host
-  proxmox_user            = var.proxmox_user
-  proxmox_ssh_private_key = var.proxmox_ssh_private_key
+  acme_accounts = {
+    for name, account in var.acme_accounts : name => {
+      contact_email = account.email
+      directory     = account.directory
+      tos           = account.tos
+    }
+  }
+  dns_plugins = {
+    for name, plugin in var.dns_plugins : name => {
+      api  = plugin.plugin_type
+      data = plugin.data
+    }
+  }
+  named_certificates = {
+    for name, certificate in var.acme_certificates : name => {
+      node_name  = certificate.node_name
+      domains    = concat([certificate.domain], certificate.sans)
+      account    = certificate.account_id
+      dns_plugin = certificate.dns_plugin_id
+    }
+  }
 
   # Ensure the LXCs/VMs we deliver to exist before the cert lands.
   depends_on = [module.pools, module.containers, module.vms, module.splunk_vm]
