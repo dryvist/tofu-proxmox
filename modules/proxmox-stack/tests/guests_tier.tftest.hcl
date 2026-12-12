@@ -161,11 +161,12 @@ run "scope_without_guests_plans_cleanly" {
   }
 }
 
-run "scoped_instance_needs_its_own_inventory_key" {
+run "scoped_tier_unit_needs_its_own_inventory_key" {
   command = plan
 
   variables {
-    guests_tiers = ["media"]
+    guests_tiers  = ["media"]
+    manage_shared = false
   }
 
   expect_failures = [output.guest_tiers]
@@ -199,4 +200,17 @@ run "split_ha_group_fails" {
   }
 
   expect_failures = [output.guest_tiers]
+}
+
+run "scoped_shared_instance_keeps_the_base_inventory_key" {
+  command = plan
+
+  variables {
+    guests_tiers = ["media"]
+  }
+
+  assert {
+    condition     = join(",", sort(keys(module.containers[0].container_details))) == "media-a,media-b"
+    error_message = "The shared instance scoped to media should create only the media guests."
+  }
 }

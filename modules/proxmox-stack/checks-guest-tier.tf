@@ -16,11 +16,11 @@ output "guest_tiers" {
     error_message = "A guest tier must be one of logging, media, ai, infrastructure or platform."
   }
 
-  # A scoped instance publishes only its own guests, so it must not overwrite
-  # the full-estate inventory object.
+  # A tier unit (scoped, no shared resources) publishes only its own guests,
+  # so it must not overwrite the base inventory object the shared instance owns.
   precondition {
-    condition     = var.guests_tiers == null || var.inventory_key != "ansible_inventory.json"
-    error_message = "An instance scoped by guests_tiers must set its own inventory_key."
+    condition     = var.manage_shared || var.guests_tiers == null || var.inventory_key != "ansible_inventory.json"
+    error_message = "A tier unit scoped by guests_tiers without shared resources must set its own inventory_key."
   }
 
   # An HA anti-affinity rule is one cluster object, so all members of a group
