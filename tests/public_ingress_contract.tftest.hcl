@@ -10,8 +10,8 @@
 # The runs plan the whole root graph without plan_options.target, so every
 # assert below — the gated credential reads, the module call, the relayed
 # output — is part of the plan. The imports.tf import blocks stay inert on the
-# fixtures (no adopt keys, no traefik node_service entries). The settings the
-# root feeds the module are asserted from the fixture, and the module's own
+# fixtures (no adopt keys and no traefik node_service entries). The settings
+# the root feeds the module are asserted from the fixture, and the module's own
 # preconditions prove the row guards fire.
 
 mock_provider "aws" {}

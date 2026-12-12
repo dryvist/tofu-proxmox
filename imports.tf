@@ -153,21 +153,29 @@ import {
 # a plan error "already exists" instead of adopting the file. The id format is
 # node_name/datastore_id:content_type/file_name (bpg/proxmox provider).
 import {
+  for_each = try(local.deployment.manage_shared, true) ? toset(["virtio_iso"]) : toset([])
+
   to = module.homelab.proxmox_download_file.virtio_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/virtio-win.iso"
 }
 
 import {
+  for_each = try(local.deployment.manage_shared, true) ? toset(["win10_iso"]) : toset([])
+
   to = module.homelab.proxmox_download_file.win10_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/Windows10.iso"
 }
 
 import {
+  for_each = try(local.deployment.manage_shared, true) ? toset(["win11_iso"]) : toset([])
+
   to = module.homelab.proxmox_download_file.win11_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/Windows11.iso"
 }
 
 import {
+  for_each = try(local.deployment.manage_shared, true) ? toset(["win25_iso"]) : toset([])
+
   to = module.homelab.proxmox_download_file.win25_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/WindowsServer2025.iso"
 }
