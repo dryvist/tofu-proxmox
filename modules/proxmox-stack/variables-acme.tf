@@ -97,5 +97,5 @@ variable "acme_certificates" {
   }
 }
 
-# NOTE: Route53 DNS configuration is now managed separately in aws-infra/
-# See aws-infra/variables.tf for AWS-related variables
+# NOTE: Route53 DNS configuration lives in the jpe-opentofu/tf-aws-infra stack;
+# its variables.tf holds the AWS-related variables
