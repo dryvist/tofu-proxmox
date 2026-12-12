@@ -166,19 +166,21 @@ module "homelab" {
   ansible_cloud_init_file = "${path.root}/${try(local.deployment.ansible_cloud_init_file, "cloud-init/ansible-server-example.yml")}"
   bridge                  = try(local.deployment.bridge, "vmbr0")
   containers              = local.containers
-  agents                  = try(local.deployment.agents, {})
-  workstations            = try(local.deployment.workstations, {})
-  datastore_default       = try(local.deployment.datastore_default, "local-zfs")
-  datastore_id            = try(local.deployment.datastore_id, "local-zfs")
-  datastore_iso           = try(local.deployment.datastore_iso, "local")
-  datastores              = try(local.deployment.datastores, {})
-  dns_plugins             = try(local.deployment.dns_plugins, {})
-  domain                  = local.deployment.domain
-  external_ingress        = try(local.deployment.external_ingress, {})
-  proxmox_ingress         = try(local.deployment.proxmox_ingress, null)
-  public_ingress          = local.public_ingress
-  environment             = try(local.deployment.environment, "homelab")
-  llm_gpu_engine          = try(local.deployment.llm_gpu_engine, "llama_cpp")
+  # The logging tier unit owns the logging guests (release-logging-tier.tf).
+  guests_tiers      = ["ai", "infrastructure", "media", "platform"]
+  agents            = try(local.deployment.agents, {})
+  workstations      = try(local.deployment.workstations, {})
+  datastore_default = try(local.deployment.datastore_default, "local-zfs")
+  datastore_id      = try(local.deployment.datastore_id, "local-zfs")
+  datastore_iso     = try(local.deployment.datastore_iso, "local")
+  datastores        = try(local.deployment.datastores, {})
+  dns_plugins       = try(local.deployment.dns_plugins, {})
+  domain            = local.deployment.domain
+  external_ingress  = try(local.deployment.external_ingress, {})
+  proxmox_ingress   = try(local.deployment.proxmox_ingress, null)
+  public_ingress    = local.public_ingress
+  environment       = try(local.deployment.environment, "homelab")
+  llm_gpu_engine    = try(local.deployment.llm_gpu_engine, "llama_cpp")
   # Install-media object prefix. Optional because most applies never touch a
   # template build; when the key is absent the module's placeholder default
   # fails at download time (unresolvable host) rather than fetching the wrong
