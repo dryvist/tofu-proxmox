@@ -22,6 +22,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "zammad_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "zammad-svc"
   comment = "Zammad web/API (${local.svc_ports.zammad_web}) from internal networks — Traefik-fronted"
 
@@ -39,7 +40,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "zammad_s
 }
 
 resource "proxmox_virtual_environment_firewall_options" "zammad_container" {
-  for_each = var.zammad_container_ids
+  for_each = local.scoped_zammad_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -58,33 +59,33 @@ resource "proxmox_virtual_environment_firewall_options" "zammad_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "zammad_container" {
-  for_each = var.zammad_container_ids
+  for_each = local.scoped_zammad_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.zammad_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.zammad_services[0].name, "zammad-svc")
     comment        = "Zammad web/API (TCP/${local.svc_ports.zammad_web})"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal services (DNS/LDAP/NTP/Postgres/Redis/Elasticsearch)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (OIDC SSO discovery, updates, webhooks)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_http.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name, "outbound-http")
     comment        = "Outbound HTTP (OCSP/CRL checks during TLS handshake)"
   }
 

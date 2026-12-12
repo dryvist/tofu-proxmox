@@ -247,15 +247,15 @@ run "hatchet_health_inbound_rule_is_ingress_only" {
   assert {
     condition = (
       length([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services.rule : rule
+        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
         if rule.dport == tostring(var.pipeline_constants.service_ports.hatchet_health)
       ]) == 1 &&
       one([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services.rule : rule
+        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
         if rule.dport == tostring(var.pipeline_constants.service_ports.hatchet_health)
       ]).proto == "tcp" &&
       one([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services.rule : rule
+        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
         if rule.dport == tostring(var.pipeline_constants.service_ports.hatchet_health)
       ]).source == "192.0.2.10,192.0.2.11"
     )
@@ -268,7 +268,7 @@ run "hatchet_health_rule_omitted_without_ingress_src" {
 
   assert {
     condition = length([
-      for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services.rule : rule
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
       if rule.dport == tostring(var.pipeline_constants.service_ports.hatchet_health)
     ]) == 0
     error_message = "Without an ingress address the Hatchet health rule must be omitted, never opened to a wider source."
@@ -290,10 +290,10 @@ run "next_ai_drawio_rules_are_restricted_and_added_to_shared_guest" {
 
   assert {
     condition = (
-      length(proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services.rule) == 2 &&
-      one([for rule in proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services.rule : rule if rule.dport == "3070"]).source == var.next_ai_drawio_ingress_src &&
-      one([for rule in proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services.rule : rule if rule.dport == "3071"]).source == var.next_ai_drawio_mcp_src &&
-      alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services.rule : rule.proto == "tcp" && rule.action == "ACCEPT"])
+      length(proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services[0].rule) == 2 &&
+      one([for rule in proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services[0].rule : rule if rule.dport == "3070"]).source == var.next_ai_drawio_ingress_src &&
+      one([for rule in proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services[0].rule : rule if rule.dport == "3071"]).source == var.next_ai_drawio_mcp_src &&
+      alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services[0].rule : rule.proto == "tcp" && rule.action == "ACCEPT"])
     )
     error_message = "Draw.io web must allow only ingress sources and MCP must allow only LiteLLM router sources on their configured TCP ports."
   }
@@ -302,13 +302,13 @@ run "next_ai_drawio_rules_are_restricted_and_added_to_shared_guest" {
     condition = (
       contains(
         [for rule in proxmox_virtual_environment_firewall_rules.ai_orchestration_container["docker-ai-shared"].rule : rule.security_group],
-        proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services.name,
+        proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].name,
         ) && contains(
         [for rule in proxmox_virtual_environment_firewall_rules.ai_orchestration_container["docker-ai-shared"].rule : rule.security_group],
-        proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services.name,
+        proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services[0].name,
         ) && !contains(
         [for rule in proxmox_virtual_environment_firewall_rules.ai_orchestration_container["other-ai"].rule : rule.security_group],
-        proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services.name,
+        proxmox_virtual_environment_cluster_firewall_security_group.next_ai_drawio_services[0].name,
       )
     )
     error_message = "The Draw.io group must be additive on the tagged shared guest and absent from unrelated orchestration guests."
@@ -325,24 +325,24 @@ run "crawl4ai_api_rule_uses_ingress_source_and_stays_out_of_shared_group" {
   assert {
     condition = (
       length([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services.rule : rule
+        for rule in proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services[0].rule : rule
         if rule.dport == tostring(var.pipeline_constants.service_ports.crawl4ai_api)
       ]) == 1 &&
       one([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services.rule : rule
+        for rule in proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services[0].rule : rule
         if rule.dport == tostring(var.pipeline_constants.service_ports.crawl4ai_api)
       ]).proto == "tcp" &&
       one([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services.rule : rule
+        for rule in proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services[0].rule : rule
         if rule.dport == tostring(var.pipeline_constants.service_ports.crawl4ai_api)
       ]).source == local.ai_src &&
       length([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services.rule : rule
+        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
         if rule.dport == tostring(var.pipeline_constants.service_ports.crawl4ai_api)
       ]) == 0 &&
       [
         for rule in proxmox_virtual_environment_firewall_rules.crawl4ai_container["service"].rule : rule.security_group
-        if rule.security_group == proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services.name
+        if rule.security_group == proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services[0].name
       ] == ["crawl4ai-svc"]
     )
     error_message = "Crawl4AI must use its dedicated group for the shared API port, allow only the AI VLAN ingress source, and stay out of the shared orchestration group."
@@ -350,11 +350,11 @@ run "crawl4ai_api_rule_uses_ingress_source_and_stays_out_of_shared_group" {
 
   assert {
     condition = toset([for r in proxmox_virtual_environment_firewall_rules.crawl4ai_container["service"].rule : r.security_group]) == toset([
-      proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_http.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services[0].name,
     ])
     error_message = "Crawl4AI must attach exactly internal_access, outbound_internal, outbound_https, outbound_http and crawl4ai_services"
   }
@@ -748,7 +748,7 @@ run "hermes_ui_services_rules_track_constants_ports" {
   # the internal source.
   assert {
     condition = one([
-      for rule in proxmox_virtual_environment_cluster_firewall_security_group.hermes_ui_services.rule :
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.hermes_ui_services[0].rule :
       rule if rule.dport == tostring(var.pipeline_constants.service_ports.hermes_ui_paperclip)
     ]).source == local.internal_src
     error_message = "the hermes-ui services group must hold a fleet board rule (dport = service_ports.hermes_ui_paperclip) sourced from the internal network"
@@ -919,7 +919,7 @@ run "openbao_receives_outbound_https" {
   assert {
     condition = contains(
       [for rule in proxmox_virtual_environment_firewall_rules.openbao_container["openbao"].rule : rule.security_group],
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
     )
     error_message = "OpenBao containers must attach the outbound-https security group"
   }
@@ -937,7 +937,7 @@ run "object_storage_receives_outbound_https" {
   assert {
     condition = contains(
       [for rule in proxmox_virtual_environment_firewall_rules.s3_container["object_storage"].rule : rule.security_group],
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
     )
     error_message = "Object storage containers must attach the outbound-https security group for offsite copies"
   }
@@ -946,7 +946,7 @@ run "object_storage_receives_outbound_https" {
   assert {
     condition = !contains(
       [for rule in proxmox_virtual_environment_firewall_rules.s3_container["object_storage"].rule : rule.security_group],
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_http.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name,
     )
     error_message = "Object storage containers must not attach outbound-http; the offsite copy is HTTPS only"
   }
@@ -1162,10 +1162,10 @@ run "llm_classify_rule_tracks_constant_and_internal_scope" {
 
   assert {
     condition = [for rule in proxmox_virtual_environment_firewall_rules.llm_classify_container["classify"].rule : rule.security_group] == [
-      proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.llm_classify_services.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.llm_classify_services[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
     ]
     error_message = "the classifier guest must receive only the shared baseline groups and its classifier service rule"
   }
@@ -1194,11 +1194,11 @@ run "llm_gpu_small_router_rule_tracks_constant_and_internal_scope" {
     condition = (
       contains(
         [for rule in proxmox_virtual_environment_firewall_rules.llm_fast_container["embed"].rule : rule.security_group],
-        proxmox_virtual_environment_cluster_firewall_security_group.llm_fast_services.name
+        proxmox_virtual_environment_cluster_firewall_security_group.llm_fast_services[0].name
       ) &&
       contains(
         [for rule in proxmox_virtual_environment_firewall_rules.llm_fast_container["embed"].rule : rule.security_group],
-        proxmox_virtual_environment_cluster_firewall_security_group.llm_gpu_small_router_services.name
+        proxmox_virtual_environment_cluster_firewall_security_group.llm_gpu_small_router_services[0].name
       )
     )
     error_message = "A guest carrying both selectors must keep its llm-fast group and receive the separate GPU small-router group."
@@ -1216,7 +1216,7 @@ run "untagged_fast_guest_gets_no_gpu_small_router_rule" {
   assert {
     condition = !contains(
       [for rule in proxmox_virtual_environment_firewall_rules.llm_fast_container["untagged"].rule : rule.security_group],
-      proxmox_virtual_environment_cluster_firewall_security_group.llm_gpu_small_router_services.name
+      proxmox_virtual_environment_cluster_firewall_security_group.llm_gpu_small_router_services[0].name
     )
     error_message = "A guest without llm-gpu-small-router must not receive its 10440 service group."
   }
@@ -1479,13 +1479,13 @@ run "squid_proxy_service_is_ai_vlan_scoped" {
   # The proxy must not be reachable from all of internal — only the agent VLAN,
   # or anything on the estate could borrow it as an open relay.
   assert {
-    condition     = proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services.rule[0].source == var.ai_network
-    error_message = "squid-proxy-svc inbound source must be var.ai_network, got '${proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services.rule[0].source}'"
+    condition     = proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services[0].rule[0].source == var.ai_network
+    error_message = "squid-proxy-svc inbound source must be var.ai_network, got '${proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services[0].rule[0].source}'"
   }
 
   assert {
-    condition     = proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services.rule[0].dport == tostring(var.pipeline_constants.service_ports.squid_proxy)
-    error_message = "squid-proxy-svc dport must equal tostring(service_ports.squid_proxy), got '${proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services.rule[0].dport}'"
+    condition     = proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services[0].rule[0].dport == tostring(var.pipeline_constants.service_ports.squid_proxy)
+    error_message = "squid-proxy-svc dport must equal tostring(service_ports.squid_proxy), got '${proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services[0].rule[0].dport}'"
   }
 }
 
@@ -1817,21 +1817,21 @@ run "ai_sandbox_vm_denies_by_default_and_attaches_the_profile_groups" {
 
   assert {
     condition = toset([for r in proxmox_virtual_environment_firewall_rules.ai_sandbox_vm["ai-sandbox-01"].rule : r.security_group]) == toset([
-      proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_http.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_ingress.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_ingress[0].name,
       proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name,
-      proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog[0].name,
     ])
     error_message = "the ai_sandbox VM must attach exactly internal_access, ai_proxied_egress, outbound_https, outbound_http, ai_sandbox_ingress, package_cache_egress and ai_sandbox_syslog"
   }
 
   assert {
     condition = (
-      length(proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog.rule) == 1 &&
-      alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog.rule : rule.type == "out" && rule.proto == "tcp" && rule.dport == "1517"])
+      length(proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog[0].rule) == 1 &&
+      alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_sandbox_syslog[0].rule : rule.type == "out" && rule.proto == "tcp" && rule.dport == "1517"])
     )
     error_message = "ai_sandbox_syslog must hold one outbound TCP rule for the Linux syslog pipeline port"
   }
@@ -1912,11 +1912,11 @@ run "agent_owned_system_access_is_scoped_to_owners_and_ingress_vip" {
       proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].rule[0].dest != "0.0.0.0/0" &&
       !contains(
         [for rule in proxmox_virtual_environment_firewall_rules.agent_container["research-scout"].rule : rule.security_group],
-        proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
+        proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
       ) &&
       !contains(
         [for rule in proxmox_virtual_environment_firewall_rules.agent_container["support-guide"].rule : rule.security_group],
-        proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
+        proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
       )
     )
     error_message = "Roster agents must use TCP 443 to the ingress VIP and must not attach 443-to-any."
@@ -2006,10 +2006,10 @@ run "legacy_hermes_rules_are_unchanged_without_owned_systems" {
     condition = (
       length(proxmox_virtual_environment_cluster_firewall_security_group.hermes_agent_deny_owned_systems) == 0 &&
       [for rule in proxmox_virtual_environment_firewall_rules.hermes_agent_container["hermes-agent"].rule : rule.security_group] == [
-        proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name,
-        proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name,
-        proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
-        proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services.name,
+        proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
+        proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name,
+        proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
+        proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name,
       ]
     )
     error_message = "Without an owned system, Hermes must keep its existing group list and order."
@@ -2072,11 +2072,11 @@ run "empty_splunk_sources_keep_existing_service_group" {
     condition = [
       for rule in proxmox_virtual_environment_firewall_rules.splunk_vm["splunk-vm"].rule : rule.security_group
       ] == [
-      proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.splunk_services.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.syslog.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.splunk_cluster.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.splunk_services[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.syslog[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.splunk_cluster[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name,
     ]
     error_message = "Empty Splunk source lists must preserve the existing firewall group list and order."
   }
@@ -2097,7 +2097,7 @@ run "configured_splunk_sources_render_scoped_per_port_rules" {
   assert {
     condition = !contains(
       [for rule in proxmox_virtual_environment_firewall_rules.splunk_vm["splunk-vm"].rule : rule.security_group],
-      proxmox_virtual_environment_cluster_firewall_security_group.splunk_services.name
+      proxmox_virtual_environment_cluster_firewall_security_group.splunk_services[0].name
     )
     error_message = "A configured Splunk service source must remove the shared internal-wide service group."
   }

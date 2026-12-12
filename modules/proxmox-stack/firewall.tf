@@ -35,22 +35,27 @@ locals {
 locals {
   container_nodes = {
     for k, v in local.containers_with_engine_runtime : tostring(v.vm_id) => v.node_name
+    if contains(keys(local.tier_containers), k)
   }
 
   splunk_vm_nodes = merge(
     {
-      for k, v in var.vms : k => v.node_name
+      for k, v in local.tier_vms : k => v.node_name
       if contains(try(v.tags, []), local.firewall_container_tags.splunk)
     },
-    { "splunk-vm" = var.splunk_node_name }
+    var.manage_shared ? { "splunk-vm" = var.splunk_node_name } : {}
   )
+
+  firewall_container_ids_in_scope = toset(keys(local.container_nodes))
+  firewall_vm_ids_in_scope        = toset(concat([for v in values(local.tier_vms) : tostring(v.vm_id)], var.manage_shared ? [tostring(module.splunk_vm[0].vm_id)] : []))
 }
 
 # Firewall module - rules for Splunk and containers
 module "firewall" {
   source = "../firewall"
 
-  node_name = var.proxmox_node
+  node_name     = var.proxmox_node
+  manage_shared = var.manage_shared
 
   # The adopted Splunk VM can live away from the default Proxmox node;
   # tagged Splunk VMs retain the node declared in their own VM input.
@@ -58,16 +63,16 @@ module "firewall" {
   splunk_vm_nodes  = local.splunk_vm_nodes
 
   # Container firewall resources resolve their node per guest from this map.
-  container_nodes = local.container_nodes
+  container_nodes        = local.container_nodes
+  container_ids_in_scope = local.firewall_container_ids_in_scope
+  vm_ids_in_scope        = local.firewall_vm_ids_in_scope
 
   splunk_vm_ids = merge(
     {
       for k, v in var.vms : k => v.vm_id
       if contains(try(v.tags, []), local.firewall_container_tags.splunk)
     },
-    {
-      "splunk-vm" = module.splunk_vm.vm_id
-    }
+    var.manage_shared ? { "splunk-vm" = module.splunk_vm[0].vm_id } : {}
   )
 
   splunk_container_ids = {

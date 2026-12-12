@@ -10,7 +10,7 @@
 
 locals {
   inventory_containers = {
-    for k, v in(length(var.containers) > 0 ? module.containers[0].container_details : {}) : k => merge({
+    for k, v in(length(local.tier_containers) > 0 ? module.containers[0].container_details : {}) : k => merge({
       vmid     = v.id
       hostname = local.guest_hostname_containers[k]
       ip       = local.container_address[k] # static: per-VLAN cidrhost IP (CIDR stripped); DHCP guests: FQDN (DNS-first)
