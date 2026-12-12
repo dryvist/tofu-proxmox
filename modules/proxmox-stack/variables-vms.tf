@@ -11,6 +11,8 @@ variable "vms" {
     description = optional(string)
     tags        = optional(list(string), ["terraform"])
     pool_id     = optional(string)
+    # OpenTofu state unit that owns the guest (deployment.schema.json guest_tier).
+    tier = optional(string)
 
     # Service VLAN name (required). Selects the guest's subnet + 802.1Q tag:
     # IP = cidrhost(network_cidrs[vlan], vm_id), NIC vlan_id = vlan_ids[vlan].
@@ -189,6 +191,13 @@ variable "vms" {
     cloud_init_user_data = optional(string)
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for k, v in var.vms : v.tier == null || contains(["logging", "media", "ai", "infrastructure", "platform"], v.tier)
+    ])
+    error_message = "A guest tier must be one of logging, media, ai, infrastructure or platform."
+  }
 
   validation {
     condition = alltrue([
