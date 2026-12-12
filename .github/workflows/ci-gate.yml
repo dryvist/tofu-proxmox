@@ -66,9 +66,8 @@ jobs:
   # ==========================================================================
   gate:
     needs: [changes, terraform, secret-scan]
-    # A skipped `terraform` job is fine; a failed or cancelled job leaves
-    # `gate / Merge Gate` unreported, which blocks the merge.
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    # Always runs so a failed or cancelled job fails `gate / Merge Gate` instead of skipping it.
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
       pull-requests: read
@@ -96,6 +95,8 @@ jobs:
         markdown:
           - '**.md'
           - '.markdownlint*'
+      caller_jobs: ${{ toJSON(needs) }}
+      caller_allowed_skips: terraform
 
   # ==========================================================================
   # CONDITIONAL CHECKS (repo-local)
