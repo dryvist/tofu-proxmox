@@ -22,4 +22,19 @@ output "guest_tiers" {
     condition     = var.guests_tiers == null || var.inventory_key != "ansible_inventory.json"
     error_message = "An instance scoped by guests_tiers must set its own inventory_key."
   }
+
+  # An HA anti-affinity rule is one cluster object, so all members of a group
+  # must belong to the same instance; a split group would drop or clash.
+  precondition {
+    condition = alltrue([
+      for group in distinct([
+        for v in values(var.containers) : v.ha_affinity_group
+        if try(v.ha, false) && try(v.ha_affinity_group, null) != null
+        ]) : length(distinct([
+          for k, v in var.containers : contains(keys(local.tier_containers), k)
+          if try(v.ha, false) && try(v.ha_affinity_group, null) == group
+      ])) == 1
+    ])
+    error_message = "Every member of an HA affinity group must be in this instance's tier scope, or none."
+  }
 }

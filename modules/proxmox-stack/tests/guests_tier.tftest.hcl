@@ -170,3 +170,33 @@ run "scoped_instance_needs_its_own_inventory_key" {
 
   expect_failures = [output.guest_tiers]
 }
+
+run "split_ha_group_fails" {
+  command = plan
+
+  variables {
+    guests_tiers  = ["media"]
+    inventory_key = "ansible_inventory/media.json"
+    manage_shared = false
+    containers = {
+      "media-a" = {
+        vm_id             = 180
+        node_name         = "proxmox-1"
+        vlan              = "apps"
+        tier              = "media"
+        ha                = true
+        ha_affinity_group = "shared"
+      }
+      "logging-a" = {
+        vm_id             = 182
+        node_name         = "proxmox-1"
+        vlan              = "apps"
+        tier              = "logging"
+        ha                = true
+        ha_affinity_group = "shared"
+      }
+    }
+  }
+
+  expect_failures = [output.guest_tiers]
+}
