@@ -143,7 +143,7 @@ import {
 import {
   for_each = try(local.deployment.splunk_adopt, false) ? toset(["splunk"]) : toset([])
 
-  to = module.homelab.module.splunk_vm.proxmox_virtual_environment_vm.splunk_vm
+  to = module.homelab.module.splunk_vm[0].proxmox_virtual_environment_vm.splunk_vm
   id = "${try(local.deployment.splunk_node_name, local.deployment.proxmox_node)}/${try(local.deployment.splunk_vm_id, 99)}"
 }
 
@@ -153,21 +153,21 @@ import {
 # a plan error "already exists" instead of adopting the file. The id format is
 # node_name/datastore_id:content_type/file_name (bpg/proxmox provider).
 import {
-  to = module.homelab.proxmox_download_file.virtio_iso
+  to = module.homelab.proxmox_download_file.virtio_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/virtio-win.iso"
 }
 
 import {
-  to = module.homelab.proxmox_download_file.win10_iso
+  to = module.homelab.proxmox_download_file.win10_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/Windows10.iso"
 }
 
 import {
-  to = module.homelab.proxmox_download_file.win11_iso
+  to = module.homelab.proxmox_download_file.win11_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/Windows11.iso"
 }
 
 import {
-  to = module.homelab.proxmox_download_file.win25_iso
+  to = module.homelab.proxmox_download_file.win25_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/WindowsServer2025.iso"
 }

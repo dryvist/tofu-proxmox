@@ -166,6 +166,7 @@ module "containers" {
 # DRY: IP is derived from vm_id using local.splunk_derived_ip
 # SECURITY: VM is network-isolated (no internet access, RFC1918 only)
 module "splunk_vm" {
+  count  = var.manage_shared ? 1 : 0
   source = "../splunk-vm"
 
   vm_id          = var.splunk_vm_id

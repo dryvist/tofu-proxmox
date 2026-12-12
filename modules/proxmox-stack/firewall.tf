@@ -47,7 +47,7 @@ locals {
   )
 
   firewall_container_ids_in_scope = toset(keys(local.container_nodes))
-  firewall_vm_ids_in_scope        = toset(concat([for v in values(local.tier_vms) : tostring(v.vm_id)], var.manage_shared ? [tostring(module.splunk_vm.vm_id)] : []))
+  firewall_vm_ids_in_scope        = toset(concat([for v in values(local.tier_vms) : tostring(v.vm_id)], var.manage_shared ? [tostring(module.splunk_vm[0].vm_id)] : []))
 }
 
 # Firewall module - rules for Splunk and containers
@@ -72,9 +72,7 @@ module "firewall" {
       for k, v in var.vms : k => v.vm_id
       if contains(try(v.tags, []), local.firewall_container_tags.splunk)
     },
-    {
-      "splunk-vm" = module.splunk_vm.vm_id
-    }
+    var.manage_shared ? { "splunk-vm" = module.splunk_vm[0].vm_id } : {}
   )
 
   splunk_container_ids = {

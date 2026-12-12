@@ -77,3 +77,28 @@ moved {
   from = terraform_data.cpu_placement_guard
   to   = terraform_data.cpu_placement_guard[0]
 }
+
+moved {
+  from = proxmox_download_file.virtio_iso
+  to   = proxmox_download_file.virtio_iso[0]
+}
+
+moved {
+  from = proxmox_download_file.win10_iso
+  to   = proxmox_download_file.win10_iso[0]
+}
+
+moved {
+  from = proxmox_download_file.win11_iso
+  to   = proxmox_download_file.win11_iso[0]
+}
+
+moved {
+  from = proxmox_download_file.win25_iso
+  to   = proxmox_download_file.win25_iso[0]
+}
+
+moved {
+  from = module.splunk_vm
+  to   = module.splunk_vm[0]
+}
