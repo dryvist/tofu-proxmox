@@ -50,6 +50,7 @@
   "splunk_vm_id": 110,
   "splunk_vm_name": "splunk-aio",
   "splunk_vm_pool_id": "logging",
+  "splunk_vm_tier": "logging",
   "template_id": 9100,
   "splunk_boot_disk_size": 25,
   "splunk_data_disk_size": 200,

@@ -26,6 +26,17 @@ variable "splunk_vm_pool_id" {
   default     = ""
 }
 
+variable "splunk_vm_tier" {
+  description = "OpenTofu state unit that owns the standalone Splunk VM (deployment.schema.json guest_tier)."
+  type        = string
+  default     = "platform"
+
+  validation {
+    condition     = contains(["logging", "media", "ai", "infrastructure", "platform"], var.splunk_vm_tier)
+    error_message = "splunk_vm_tier must be one of logging, media, ai, infrastructure or platform."
+  }
+}
+
 variable "splunk_boot_disk_size" {
   description = "Size of Splunk VM boot disk in GB"
   type        = number

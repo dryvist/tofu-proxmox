@@ -230,6 +230,7 @@ module "homelab" {
   splunk_vm_id      = try(local.deployment.splunk_vm_id, 99)
   splunk_vm_name    = try(local.deployment.splunk_vm_name, "splunk-vm")
   splunk_vm_pool_id = try(local.deployment.splunk_vm_pool_id, "")
+  splunk_vm_tier    = try(local.deployment.splunk_vm_tier, "platform")
   ssh_public_key    = try(local.deployment.ssh_public_key, "")
   template_id       = try(local.deployment.template_id, 9201)
   vlan_ids = try(local.deployment.vlan_ids, {

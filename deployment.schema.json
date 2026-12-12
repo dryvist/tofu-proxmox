@@ -273,6 +273,10 @@
         }
       }
     },
+    "splunk_vm_tier": {
+      "$ref": "#/definitions/guest_tier",
+      "description": "Owning tier of the standalone Splunk VM (splunk_vm_*). Omitted means platform."
+    },
     "vms": {
       "type": "object",
       "description": "VM desired-state, keyed by name. `_`-prefixed keys are inline `_*comment` docs and are exempt from the entry shape.",
