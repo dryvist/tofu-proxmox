@@ -12,18 +12,18 @@ output "vm_ssh_key_file" {
 # Pool outputs
 output "pools" {
   description = "Created resource pools"
-  value       = module.pools.pools
+  value       = try(module.pools[0].pools, {})
 }
 
 # Storage outputs
 output "cloud_init_file_id" {
   description = "Cloud-init configuration file ID"
-  value       = module.storage.cloud_init_file_id
+  value       = try(module.storage[0].cloud_init_file_id, null)
 }
 
 output "storage_validated" {
   description = "Confirms storage data sources are loaded"
-  value       = module.storage.storage_validated
+  value       = try(module.storage[0].storage_validated, false)
 }
 
 # VM outputs
@@ -35,12 +35,12 @@ output "vms" {
 # Container outputs (when enabled)
 output "containers" {
   description = "Created containers information"
-  value       = length(var.containers) > 0 ? module.containers[0].container_details : {}
+  value       = length(local.tier_containers) > 0 ? module.containers[0].container_details : {}
 }
 
 output "container_network_info" {
   description = "Container network interface information"
-  value       = length(var.containers) > 0 ? module.containers[0].container_network_interfaces : {}
+  value       = length(local.tier_containers) > 0 ? module.containers[0].container_network_interfaces : {}
 }
 
 # NOTE: Route53 DNS outputs live in the jpe-opentofu/tf-aws-infra stack
@@ -82,13 +82,13 @@ output "ansible_inventory" {
 output "rack_servers" {
   description = "Rack-server identity (names, BMC IPs/MACs, mgmt IPs, service tags, by-chassis grouping, ansible inventory shape). Real values come from private RustFS deployment object; when var.rack_servers defaults to an empty map, this output is an object whose collections are all empty."
   value = {
-    names             = module.rack_server_cluster.node_names
-    bmc_ips           = module.rack_server_cluster.bmc_ips
-    bmc_macs          = module.rack_server_cluster.bmc_macs
-    mgmt_ips          = module.rack_server_cluster.mgmt_ips
-    service_tags      = module.rack_server_cluster.service_tags
-    by_chassis        = module.rack_server_cluster.by_chassis
-    ansible_inventory = module.rack_server_cluster.ansible_inventory
+    names             = try(module.rack_server_cluster[0].node_names, [])
+    bmc_ips           = try(module.rack_server_cluster[0].bmc_ips, {})
+    bmc_macs          = try(module.rack_server_cluster[0].bmc_macs, {})
+    mgmt_ips          = try(module.rack_server_cluster[0].mgmt_ips, {})
+    service_tags      = try(module.rack_server_cluster[0].service_tags, {})
+    by_chassis        = try(module.rack_server_cluster[0].by_chassis, {})
+    ansible_inventory = try(module.rack_server_cluster[0].ansible_inventory, {})
   }
   sensitive = true
 }

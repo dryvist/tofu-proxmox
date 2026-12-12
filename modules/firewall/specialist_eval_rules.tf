@@ -41,7 +41,7 @@ check "specialist_eval_platform_tag" {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "specialist_eval_services" {
-  for_each = local.specialist_eval_service_rules
+  for_each = var.manage_shared ? (local.specialist_eval_service_rules) : {}
 
   name    = each.value.name
   comment = each.value.group_comment
@@ -57,7 +57,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "speciali
 }
 
 resource "proxmox_virtual_environment_firewall_options" "specialist_eval_container" {
-  for_each = var.specialist_eval_container_ids
+  for_each = local.scoped_specialist_eval_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value.vm_id), var.node_name)
   container_id  = each.value.vm_id
@@ -72,31 +72,31 @@ resource "proxmox_virtual_environment_firewall_options" "specialist_eval_contain
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "specialist_eval_container" {
-  for_each = var.specialist_eval_container_ids
+  for_each = local.scoped_specialist_eval_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value.vm_id), var.node_name)
   container_id = each.value.vm_id
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   dynamic "rule" {
     for_each = contains(keys(local.specialist_eval_service_rules), each.value.platform_tag) ? [each.value.platform_tag] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.specialist_eval_services[rule.value].name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.specialist_eval_services[rule.value].name, local.specialist_eval_service_rules[rule.value].name)
       comment        = local.specialist_eval_service_rules[rule.value].guest_comment
     }
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal (model endpoints, DNS)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (external model APIs, package installs)"
   }
 

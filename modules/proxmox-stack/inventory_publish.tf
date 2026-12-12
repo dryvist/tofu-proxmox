@@ -97,7 +97,7 @@ resource "aws_s3_object" "ansible_inventory" {
       error_message = "One or more docker VMs have an empty ip/node/hostname/vmid in the inventory. Inspect module.vms output and the docker-tag filter."
     }
     precondition {
-      condition = (
+      condition = !var.manage_shared || (
         length(local.ansible_inventory.splunk_vm) > 0 &&
         alltrue([
           for k, v in local.ansible_inventory.splunk_vm :
@@ -111,7 +111,7 @@ resource "aws_s3_object" "ansible_inventory" {
       error_message = "splunk_vm is empty or malformed — the schema requires at least one entry with ip/node/hostname/vmid set and ansible_connection = \"ssh\". Inspect module.splunk_vm output."
     }
     precondition {
-      condition = alltrue([
+      condition = !var.manage_shared || alltrue([
         for tier in ["fast", "bulk"] :
         can(local.ansible_inventory.splunk_storage[tier]) &&
         try(local.ansible_inventory.splunk_storage[tier].datastore_id, "") != "" &&

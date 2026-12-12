@@ -22,6 +22,7 @@
 #                             narrow in practice.
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "squid_proxy_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "squid-proxy-svc"
   comment = "Squid forward proxy (TCP ${local.svc_ports.squid_proxy}) inbound from the ai VLAN only — agent-plane egress chokepoint"
 
@@ -36,7 +37,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "squid_pr
 }
 
 resource "proxmox_virtual_environment_firewall_options" "squid_proxy_container" {
-  for_each = var.squid_proxy_container_ids
+  for_each = local.scoped_squid_proxy_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -53,33 +54,33 @@ resource "proxmox_virtual_environment_firewall_options" "squid_proxy_container" 
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "squid_proxy_container" {
-  for_each = var.squid_proxy_container_ids
+  for_each = local.scoped_squid_proxy_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP) — Ansible converge"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.squid_proxy_services[0].name, "squid-proxy-svc")
     comment        = "Squid proxy inbound from the ai VLAN"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
     comment        = "Internal DNS/NTP/OpenBao — same internal infra set as its clients"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (TCP 443) to any — narrowed by the in-guest Squid domain allowlist"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_http.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name, "outbound-http")
     comment        = "Outbound HTTP (TCP 80) to any — narrowed by the in-guest Squid domain allowlist"
   }
 

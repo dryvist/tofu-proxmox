@@ -91,6 +91,8 @@ locals {
 # terraform_data is a provider-less plan-time anchor; the precondition is the
 # whole point of the resource. Same shape as the OpenBao voter guard.
 resource "terraform_data" "container_datastore_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = length(local.invalid_container_datastore_refs)
 
   lifecycle {

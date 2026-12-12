@@ -1,6 +1,6 @@
 output "cluster_firewall_enabled" {
   description = "Whether the cluster-level firewall is enabled"
-  value       = proxmox_virtual_environment_cluster_firewall.main.enabled
+  value       = one(proxmox_virtual_environment_cluster_firewall.main[*].enabled)
 }
 
 output "vm_firewall_enabled" {

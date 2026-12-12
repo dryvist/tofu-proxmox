@@ -4,7 +4,7 @@
 # Console on 9001 — both internal-only via the object-storage-svc group.
 
 resource "proxmox_virtual_environment_firewall_options" "s3_container" {
-  for_each = var.s3_container_ids
+  for_each = local.scoped_s3_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -24,23 +24,23 @@ resource "proxmox_virtual_environment_firewall_options" "s3_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "s3_container" {
-  for_each = var.s3_container_ids
+  for_each = local.scoped_s3_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.s3_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.s3_services[0].name, "object-storage-svc")
     comment        = "Object storage services (TCP/${local.svc_ports.object_storage_s3} S3 API, TCP/${local.svc_ports.object_storage_console} Console)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal"
   }
 
@@ -50,7 +50,7 @@ resource "proxmox_virtual_environment_firewall_rules" "s3_container" {
   # for this grant: without it the guest reaches nothing off-network and the
   # timers fail every run. Inbound is unchanged — still internal-only.
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS for scheduled offsite bucket copies"
   }
 

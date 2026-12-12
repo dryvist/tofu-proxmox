@@ -25,6 +25,7 @@ locals {
 # Security groups (kept here, not security_groups.tf, to stay under its size gate)
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_router_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "llm-router-svc"
   comment = "LLM router / LiteLLM proxy API (${local.svc_ports.llm_router_api}) from internal networks"
 
@@ -42,6 +43,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_rout
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_fast_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "llm-fast-svc"
   comment = "LLM fast server and trial APIs from internal networks"
 
@@ -61,7 +63,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_fast
 # llm-router containers (LiteLLM proxy)
 
 resource "proxmox_virtual_environment_firewall_options" "llm_router_container" {
-  for_each = var.llm_router_container_ids
+  for_each = local.scoped_llm_router_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -79,28 +81,28 @@ resource "proxmox_virtual_environment_firewall_options" "llm_router_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "llm_router_container" {
-  for_each = var.llm_router_container_ids
+  for_each = local.scoped_llm_router_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.llm_router_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.llm_router_services[0].name, "llm-router-svc")
     comment        = "LLM router / LiteLLM proxy API from internal"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal (llm-fast + off-box model endpoints, DNS)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (external model APIs, package installs)"
   }
 
@@ -124,7 +126,7 @@ resource "proxmox_virtual_environment_firewall_rules" "llm_router_container" {
 # LLM serving containers (llm-fast and GPU small-router profiles)
 
 resource "proxmox_virtual_environment_firewall_options" "llm_fast_container" {
-  for_each = local.llm_gpu_serving_container_ids
+  for_each = local.scoped_llm_gpu_serving_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -140,20 +142,20 @@ resource "proxmox_virtual_environment_firewall_options" "llm_fast_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "llm_fast_container" {
-  for_each = local.llm_gpu_serving_container_ids
+  for_each = local.scoped_llm_gpu_serving_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   dynamic "rule" {
     for_each = contains(keys(var.llm_fast_container_ids), each.key) ? [1] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.llm_fast_services.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.llm_fast_services[0].name, "llm-fast-svc")
       comment        = "LLM fast / llama-swap server API from internal"
     }
   }
@@ -161,25 +163,25 @@ resource "proxmox_virtual_environment_firewall_rules" "llm_fast_container" {
   dynamic "rule" {
     for_each = contains(keys(var.llm_gpu_small_router_container_ids), each.key) ? [1] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.llm_gpu_small_router_services.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.llm_gpu_small_router_services[0].name, "llm-gpu-router-svc")
       comment        = "LLM GPU small-router serving API from internal"
     }
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal (DNS, model/weight fetch via internal mirror)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (model/weight downloads, package installs)"
   }
 
   dynamic "rule" {
     for_each = var.prometheus_scraper_trusted_src != "" && contains(keys(var.gpu_telemetry_container_ids), each.key) ? [1] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.gpu_telemetry[0].name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.gpu_telemetry[0].name, "gpu-telemetry")
       comment        = "NVIDIA DCGM metrics from the Prometheus scraper"
     }
   }
@@ -234,6 +236,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_redis_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "llm-redis-svc"
   comment = "LLM router spend store (${local.svc_ports.redis_default}) from the ai VLAN"
 
@@ -251,7 +254,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_redi
 }
 
 resource "proxmox_virtual_environment_firewall_options" "llm_redis_container" {
-  for_each = var.llm_redis_container_ids
+  for_each = local.scoped_llm_redis_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -267,18 +270,18 @@ resource "proxmox_virtual_environment_firewall_options" "llm_redis_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "llm_redis_container" {
-  for_each = var.llm_redis_container_ids
+  for_each = local.scoped_llm_redis_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.llm_redis_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.llm_redis_services[0].name, "llm-redis-svc")
     comment        = "Spend store from the ai VLAN"
   }
 
@@ -287,7 +290,7 @@ resource "proxmox_virtual_environment_firewall_rules" "llm_redis_container" {
   # reaches the internal cacher over the same internal egress. Omitting the WAN
   # rule keeps a data store off the list of things that can call out.
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal (DNS, NTP, apt cacher)"
   }
 

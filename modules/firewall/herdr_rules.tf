@@ -35,6 +35,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "herdr_client_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "herdr-client-svc"
   comment = "herdr-remote relay/dashboard (${local.svc_ports.herdr_relay_ws}) from internal networks — Traefik-fronted"
 
@@ -52,6 +53,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "herdr_cl
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "herdr_runtime_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "herdr-runtime-svc"
   comment = "Orca server (${local.svc_ports.orca_server}) from internal networks"
 
@@ -71,7 +73,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "herdr_ru
 # --- runtime -----------------------------------------------------------------
 
 resource "proxmox_virtual_environment_firewall_options" "herdr_container" {
-  for_each = var.herdr_container_ids
+  for_each = local.scoped_herdr_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -87,28 +89,28 @@ resource "proxmox_virtual_environment_firewall_options" "herdr_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "herdr_container" {
-  for_each = var.herdr_container_ids
+  for_each = local.scoped_herdr_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP) — also how the bridge and dashboard reach this runtime"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only (DNS, NTP, Splunk logging)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (TCP 443) for the agent CLIs' model providers, registries and git forges"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.herdr_runtime_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.herdr_runtime_services[0].name, "herdr-runtime-svc")
     comment        = "Inbound Orca server port from internal"
   }
 
@@ -118,7 +120,7 @@ resource "proxmox_virtual_environment_firewall_rules" "herdr_container" {
 # --- clients (slack bridge, web/phone dashboard) ------------------------------
 
 resource "proxmox_virtual_environment_firewall_options" "herdr_client_container" {
-  for_each = var.herdr_client_container_ids
+  for_each = local.scoped_herdr_client_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -134,28 +136,28 @@ resource "proxmox_virtual_environment_firewall_options" "herdr_client_container"
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "herdr_client_container" {
-  for_each = var.herdr_client_container_ids
+  for_each = local.scoped_herdr_client_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP) — outbound SSH to the herdr runtime rides this"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only (DNS, NTP, Splunk logging)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (TCP 443) — Slack Socket Mode dials out from here"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.herdr_client_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.herdr_client_services[0].name, "herdr-client-svc")
     comment        = "Inbound relay/dashboard (Traefik-fronted) from internal"
   }
 

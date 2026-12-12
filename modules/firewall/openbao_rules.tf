@@ -6,7 +6,7 @@
 # adding new per-domain files like this one over growing container_rules.tf further.
 
 resource "proxmox_virtual_environment_firewall_options" "openbao_container" {
-  for_each = var.openbao_container_ids
+  for_each = local.scoped_openbao_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -20,28 +20,28 @@ resource "proxmox_virtual_environment_firewall_options" "openbao_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "openbao_container" {
-  for_each = var.openbao_container_ids
+  for_each = local.scoped_openbao_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.openbao_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.openbao_services[0].name, "openbao-svc")
     comment        = "OpenBao API/UI + Raft cluster from internal"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS for secrets engines"
   }
 

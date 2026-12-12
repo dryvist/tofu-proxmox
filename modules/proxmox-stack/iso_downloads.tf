@@ -10,6 +10,8 @@
 # images an order of magnitude smaller than these.
 
 resource "proxmox_download_file" "virtio_iso" {
+  count = var.manage_shared ? 1 : 0
+
   content_type       = "iso"
   datastore_id       = var.datastore_iso
   node_name          = var.proxmox_node
@@ -21,6 +23,8 @@ resource "proxmox_download_file" "virtio_iso" {
 }
 
 resource "proxmox_download_file" "win10_iso" {
+  count = var.manage_shared ? 1 : 0
+
   content_type       = "iso"
   datastore_id       = var.datastore_iso
   node_name          = var.proxmox_node
@@ -32,6 +36,8 @@ resource "proxmox_download_file" "win10_iso" {
 }
 
 resource "proxmox_download_file" "win11_iso" {
+  count = var.manage_shared ? 1 : 0
+
   content_type       = "iso"
   datastore_id       = var.datastore_iso
   node_name          = var.proxmox_node
@@ -43,6 +49,8 @@ resource "proxmox_download_file" "win11_iso" {
 }
 
 resource "proxmox_download_file" "win25_iso" {
+  count = var.manage_shared ? 1 : 0
+
   content_type       = "iso"
   datastore_id       = var.datastore_iso
   node_name          = var.proxmox_node

@@ -20,6 +20,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "otlp_ingest" {
+  count   = var.manage_shared ? 1 : 0
   name    = "otlp-ingest"
   comment = "OTLP trace ingest from internal networks to the Cribl Stream in_otel listener"
 
