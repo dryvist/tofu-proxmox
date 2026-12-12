@@ -52,7 +52,7 @@ repos:
         pass_filenames: false
       # `tofu test` does not recurse into modules/*/tests, so every module suite
       # has to be entered on its own. scripts/tofu-test-modules.sh derives the
-      # set from the tree (modules/*/tests and aws-infra/modules/*/tests) and
+      # set from the tree (modules/*/tests) and
       # is the same script CI runs, so the two never drift apart.
       - id: tofu-test
         name: tofu test (mock providers, root + every module suite)
