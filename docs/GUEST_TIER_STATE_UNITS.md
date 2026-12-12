@@ -1,6 +1,6 @@
 # Guest tier state units
 
-`guests_tier` selects containers and VMs with the matching `tier`; `null` keeps
+`guests_tiers` selects containers and VMs whose `tier` is in the list; `null` keeps
 all guests in scope. Tier runs set `manage_shared = false`, while the platform
 run owns shared modules, templates, guards, and cluster or node firewall
 resources. Peer-address and inventory calculations continue to use all guests.

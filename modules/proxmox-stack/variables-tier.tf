@@ -1,11 +1,13 @@
-variable "guests_tier" {
-  description = "Guest tier owned by this module instance. Null keeps every guest in scope."
-  type        = string
+variable "guests_tiers" {
+  description = "Guest tiers owned by this module instance. Null keeps every guest in scope."
+  type        = list(string)
   default     = null
 
   validation {
-    condition     = var.guests_tier == null || contains(["logging", "media", "ai", "infrastructure", "platform"], var.guests_tier)
-    error_message = "guests_tier must be null or one of logging, media, ai, infrastructure or platform."
+    condition = var.guests_tiers == null || alltrue([
+      for t in coalesce(var.guests_tiers, []) : contains(["logging", "media", "ai", "infrastructure", "platform"], t)
+    ])
+    error_message = "guests_tiers must be null or a list of logging, media, ai, infrastructure or platform."
   }
 }
 
@@ -18,11 +20,11 @@ variable "manage_shared" {
 locals {
   tier_containers = {
     for name, container in var.containers : name => container
-    if var.guests_tier == null || try(container.tier, null) == var.guests_tier
+    if var.guests_tiers == null || contains(coalesce(var.guests_tiers, []), coalesce(try(container.tier, null), ""))
   }
 
   tier_vms = {
     for name, vm in var.vms : name => vm
-    if var.guests_tier == null || try(vm.tier, null) == var.guests_tier
+    if var.guests_tiers == null || contains(coalesce(var.guests_tiers, []), coalesce(try(vm.tier, null), ""))
   }
 }

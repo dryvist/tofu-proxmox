@@ -97,7 +97,7 @@ run "defaults_keep_all_fixture_guests_and_shared_resources" {
 
   assert {
     condition     = length(module.containers[0].container_details) == 3
-    error_message = "With guests_tier = null, all three fixture containers must be created."
+    error_message = "With guests_tiers = null, all three fixture containers must be created."
   }
 
   assert {
@@ -110,7 +110,7 @@ run "media_scope_creates_only_media_guests_and_ha" {
   command = plan
 
   variables {
-    guests_tier   = "media"
+    guests_tiers  = ["media"]
     manage_shared = false
   }
 
@@ -139,8 +139,8 @@ run "invalid_tier_fails_validation" {
   command = plan
 
   variables {
-    guests_tier = "bogus"
+    guests_tiers = ["bogus"]
   }
 
-  expect_failures = [var.guests_tier]
+  expect_failures = [var.guests_tiers]
 }
