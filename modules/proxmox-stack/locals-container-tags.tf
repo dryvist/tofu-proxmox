@@ -68,4 +68,28 @@ locals {
     youtrack         = "youtrack"
     zammad           = "zammad"
   }
+
+  # Hermes identity tags are pattern-derived, not an enumerated name list: any
+  # tag matching the pattern below that is not one of the role tags names a
+  # per-agent identity, so adding a new agent identity needs no validation edit
+  # here, in agents.tf, or in variables-containers.tf (which mirrors the same
+  # rule inline — variable validations cannot read locals).
+  # hermes-pepper and hermes-isolated match the pattern but stay on the identity
+  # side: they are profile tags that may only appear alongside hermes-agent, and
+  # treating them as identities preserves that requirement.
+  hermes_identity_tag_pattern = "^hermes-[a-z][a-z0-9]*$"
+
+  hermes_role_tags = toset([
+    local.firewall_container_tags.hermes_agent,
+    local.firewall_container_tags.hermes_ui,
+  ])
+
+  # Identity tags present in the desired state, for the roster guard in
+  # agents.tf: only tags on containers in var.containers are observable there.
+  hermes_identity_tags_in_use = sort(distinct(flatten([
+    for k, v in var.containers : [
+      for t in coalesce(try(v.tags, null), []) : t
+      if can(regex(local.hermes_identity_tag_pattern, t)) && !contains(local.hermes_role_tags, t)
+    ]
+  ])))
 }
