@@ -28,7 +28,6 @@
     "account_id": "0123456789abcdef0123456789abcdef",
     "zone_id": "fedcba9876543210fedcba9876543210",
     "team_name": "example",
-    "github_org": "example-org",
-    "reserved_hostnames": ["docs"]
+    "github_org": "example-org"
   }
 }

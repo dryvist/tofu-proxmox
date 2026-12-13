@@ -48,7 +48,7 @@ output "container_network_info" {
 # ACME Certificate outputs
 output "acme_certificates" {
   description = "ACME certificates information"
-  value       = try(module.acme_certificates[0].named_certificates, {})
+  value       = try(module.acme_certificates[0].certificates, {})
 }
 
 output "acme_accounts" {
