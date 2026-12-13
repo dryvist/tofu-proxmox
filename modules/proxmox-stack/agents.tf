@@ -54,9 +54,11 @@ locals {
     ]
   }
 
-  # Profile tags checked only by variable validations in
-  # variables-containers.tf, which cannot read locals.
-  agent_validation_profile_tags = ["ai-runner", "hermes-donna"]
+  # Profile tags checked by the variable validations in
+  # variables-containers.tf, which cannot read locals. The Hermes identities are
+  # pattern-derived (locals-container-tags.tf), so the in-use identity set stands
+  # in for the former hermes-donna literal: a new agent identity needs no edit here.
+  agent_validation_profile_tags = concat(["ai-runner"], local.hermes_identity_tags_in_use)
 
   agent_firewall_profile_tags = setunion(
     toset(values(local.firewall_container_tags)),
