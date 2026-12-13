@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.87.0](https://github.com/dryvist/tofu-proxmox/compare/v3.86.0...v3.87.0) (2026-12-13)
+
+
+### Features
+
+* **ingress:** add the hass hostname for Home Assistant ([#1618](https://github.com/dryvist/tofu-proxmox/issues/1618)) ([9d9ca29](https://github.com/dryvist/tofu-proxmox/commit/9d9ca290847d65a634abb99a13980d650f1b2896))
+* **proxmox-stack:** scope guests to tiers and gate shared resources ([#1615](https://github.com/dryvist/tofu-proxmox/issues/1615)) ([66a4eee](https://github.com/dryvist/tofu-proxmox/commit/66a4eee0171c3c94d64065fb8e15b6ee85d5afcb))
+
+
+### Bug Fixes
+
+* **ci:** run the merge gate on every result ([#1614](https://github.com/dryvist/tofu-proxmox/issues/1614)) ([d259809](https://github.com/dryvist/tofu-proxmox/commit/d259809d4cc3e545089fa879dbe1a8b4dd3365ca))
+
 ## [3.86.0](https://github.com/dryvist/tofu-proxmox/compare/v3.85.0...v3.86.0) (2026-12-12)
 
 
