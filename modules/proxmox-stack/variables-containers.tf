@@ -16,6 +16,7 @@ variable "containers" {
 
     tags    = optional(list(string), ["terraform", "container"])
     pool_id = optional(string)
+    tier    = optional(string)
 
     # Service VLAN name (required). Selects the guest's subnet + 802.1Q tag:
     # IP = cidrhost(network_cidrs[vlan], vm_id) (unless ip_config.ipv4_address

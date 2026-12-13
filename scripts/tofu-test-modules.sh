@@ -6,7 +6,7 @@
 # entered on its own.
 #
 # The set of suites is DERIVED from which modules carry a tests/ directory
-# under modules/ or aws-infra/modules/, never hand-listed. A hand-listed set
+# under modules/, never hand-listed. A hand-listed set
 # silently omits the next module that gains tests, and an omitted suite is
 # indistinguishable from a passing one.
 #
@@ -19,7 +19,7 @@ PROJECT_ROOT="$(dirname "${SCRIPT_DIR}")"
 cd "${PROJECT_ROOT}"
 
 shopt -s nullglob
-suites=(modules/*/tests aws-infra/modules/*/tests)
+suites=(modules/*/tests)
 shopt -u nullglob
 
 if [ ${#suites[@]} -eq 0 ]; then

@@ -43,7 +43,7 @@ output "container_network_info" {
   value       = length(var.containers) > 0 ? module.containers[0].container_network_interfaces : {}
 }
 
-# NOTE: Route53 DNS outputs are now in aws-infra/outputs.tf
+# NOTE: Route53 DNS outputs live in the jpe-opentofu/tf-aws-infra stack
 
 # ACME Certificate outputs
 output "acme_certificates" {

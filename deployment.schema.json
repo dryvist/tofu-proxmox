@@ -273,9 +273,24 @@
         }
       }
     },
+    "splunk_vm_tier": {
+      "$ref": "#/definitions/guest_tier",
+      "description": "Owning tier of the standalone Splunk VM (splunk_vm_*). Omitted means platform."
+    },
     "vms": {
       "type": "object",
-      "additionalProperties": true
+      "description": "VM desired-state, keyed by name. `_`-prefixed keys are inline `_*comment` docs and are exempt from the entry shape.",
+      "patternProperties": {
+        "^_": {}
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["tier"],
+        "additionalProperties": true,
+        "properties": {
+          "tier": { "$ref": "#/definitions/guest_tier" }
+        }
+      }
     },
     "pools": {
       "type": "object",
@@ -508,6 +523,11 @@
         }
       }
     },
+    "guest_tier": {
+      "type": "string",
+      "enum": ["logging", "media", "ai", "infrastructure", "platform"],
+      "description": "The OpenTofu state unit that owns the guest. A data tier (logging, media, ai, infrastructure) matches the guest's pool; platform holds shared and unpooled guests."
+    },
     "container_input": {
       "type": "object",
       "description": "A single container's desired-state. Only the fields that break addressing/identity if absent are required; everything else is free. node_name is among them: it used to be optional and tofu silently fell back to the primary node, so omitting it was indistinguishable from choosing it.",
@@ -515,11 +535,13 @@
         "vm_id",
         "hostname",
         "vlan",
-        "node_name"
+        "node_name",
+        "tier"
       ],
       "additionalProperties": true,
       "properties": {
         "cpu_vendor": { "type": "string", "enum": ["amd", "intel"] },
+        "tier": { "$ref": "#/definitions/guest_tier" },
         "vm_id": {
           "type": "integer",
           "minimum": 100
