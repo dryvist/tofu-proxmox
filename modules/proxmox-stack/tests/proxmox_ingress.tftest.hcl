@@ -491,12 +491,24 @@ run "admin_ingress_rows_keep_the_previous_private_set" {
       "vikunja",
       "youtrack",
       "leantime",
-      "homeassistant",
+      "hass",
       "proxmox",
       "pbs",
       "homarr-v2",
     ])
     error_message = "Per-row ui flags must preserve the complete human-unauthenticated ingress set."
+  }
+
+  assert {
+    condition = (
+      toset([
+        for route in local.ingress : route.name
+        if route.owner == "homeassistant" && route.port == local.pipeline_constants.service_ports.homeassistant_web && !route.sso
+      ]) == toset(["hass", "homeassistant"]) &&
+      one([for route in local.ingress : route if route.name == "hass"]).ui &&
+      !one([for route in local.ingress : route if route.name == "homeassistant"]).ui
+    )
+    error_message = "Home Assistant must keep both unauthenticated aliases on one backend, with only hass on dashboards."
   }
 }
 
