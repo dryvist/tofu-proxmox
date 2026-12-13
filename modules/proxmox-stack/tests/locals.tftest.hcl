@@ -1254,6 +1254,17 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
         dhcp      = true
         tags      = ["terraform", "container", "hermes-agent", "hermes-donna", "chromium", "hindsight-client", "firecrawl-client"]
       }
+      # hermes-jarvis is enumerated nowhere in the module — the identity rule is
+      # a pattern — yet its route set and inventory row must generate exactly
+      # like hermes-donna's.
+      "hermes-jarvis" = {
+        vm_id     = 307
+        node_name = "proxmox-1"
+        hostname  = "hermes-jarvis"
+        vlan      = "ai"
+        dhcp      = true
+        tags      = ["terraform", "container", "hermes-agent", "hermes-jarvis", "chromium", "hindsight-client", "firecrawl-client"]
+      }
     }
   }
 
@@ -1271,15 +1282,15 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
   }
 
   assert {
-    condition     = keys(local.hermes_agent_container_ids) == ["hermes-agent", "hermes-donna"]
-    error_message = "hermes-donna carries the hermes-agent tag so it is picked up by the existing hermes-agent firewall map, same as any other hermes-agent guest"
+    condition     = keys(local.hermes_agent_container_ids) == ["hermes-agent", "hermes-donna", "hermes-jarvis"]
+    error_message = "hermes-donna and hermes-jarvis carry the hermes-agent tag so they are picked up by the existing hermes-agent firewall map, same as any other hermes-agent guest"
   }
 
   # Every hermes-agent guest gets its full route set generated, so adding an
   # agent never needs an ingress.tf edit. Five routes each: dashboard, webhook,
   # job API, and the two co-located third-party UIs.
   assert {
-    condition     = length(local.hermes_agent_routes) == 10
+    condition     = length(local.hermes_agent_routes) == 15
     error_message = "each hermes-agent guest must generate five routes (dashboard, webhooks, api, webui, studio)"
   }
 
@@ -1302,6 +1313,13 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
   assert {
     condition     = local.hermes_agent_routes["hermes-donna"].hostname == "hermes-donna"
     error_message = "an agent with no hostname override must default to its container key"
+  }
+
+  # The pattern-derived identity generates its whole route set with no
+  # enumeration anywhere in the module.
+  assert {
+    condition     = local.hermes_agent_routes["hermes-jarvis"].hostname == "hermes-jarvis"
+    error_message = "a pattern-derived Hermes identity with no hostname override must default to its container key"
   }
 
   # Browser surfaces stay gated; the machine endpoints opt out. A webhook or job
@@ -1336,7 +1354,7 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
   # /v1 suffix. Without it Open WebUI's connection test still passes and then
   # lists no models — the failure that looks like success.
   assert {
-    condition     = keys(local.hermes_agents_inventory) == ["hermes-agent", "hermes-donna"]
+    condition     = keys(local.hermes_agents_inventory) == ["hermes-agent", "hermes-donna", "hermes-jarvis"]
     error_message = "every hermes-agent guest must be published for Open WebUI, so one login covers them all"
   }
 
