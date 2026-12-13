@@ -48,6 +48,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "hermes_webhook_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "hermes-webhook-svc"
   comment = "Hermes agent services (dashboard ${local.svc_ports.hermes_dashboard}, webhook ${local.svc_ports.hermes_webhook}, job API ${local.svc_ports.hermes_api}, A2A ${local.svc_ports.hermes_a2a}, webui ${local.svc_ports.hermes_webui}, studio ${local.svc_ports.hermes_studio}) from internal networks — Traefik-fronted"
 
@@ -65,7 +66,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "hermes_w
 }
 
 resource "proxmox_virtual_environment_firewall_options" "hermes_agent_container" {
-  for_each = var.hermes_agent_container_ids
+  for_each = local.scoped_hermes_agent_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -86,7 +87,7 @@ resource "proxmox_virtual_environment_firewall_options" "hermes_agent_container"
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "hermes_agent_container" {
-  for_each = var.hermes_agent_container_ids
+  for_each = local.scoped_hermes_agent_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
@@ -94,25 +95,25 @@ resource "proxmox_virtual_environment_firewall_rules" "hermes_agent_container" {
   dynamic "rule" {
     for_each = length(local.agent_owned_system_ports) > 0 ? ["deny-owned-systems"] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.hermes_agent_deny_owned_systems["active"].name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.hermes_agent_deny_owned_systems["active"].name, "deny-owned-systems")
       comment        = "Deny legacy Hermes access to roster-owned systems"
     }
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = contains(keys(var.hermes_pepper_container_ids), each.key) ? proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress.name : proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = contains(keys(var.hermes_pepper_container_ids), each.key) ? try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress") : try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = contains(keys(var.hermes_pepper_container_ids), each.key) ? "Shared proxied egress profile" : "Outbound to internal only (model endpoint, DNS, NTP, Splunk logging)"
   }
 
   dynamic "rule" {
     for_each = contains(keys(var.hermes_pepper_container_ids), each.key) ? [true] : []
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name, "pkg-cache-egress")
       comment        = "Package cache endpoints on internal networks"
     }
   }
@@ -120,13 +121,13 @@ resource "proxmox_virtual_environment_firewall_rules" "hermes_agent_container" {
   dynamic "rule" {
     for_each = contains(keys(var.hermes_pepper_container_ids), each.key) ? [] : [true]
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
       comment        = "Outbound HTTPS (TCP 443) for agent web/search/browser tools"
     }
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name, "hermes-webhook-svc")
     comment        = "Inbound webhook receiver (Traefik-fronted) from internal"
   }
 
@@ -134,7 +135,7 @@ resource "proxmox_virtual_environment_firewall_rules" "hermes_agent_container" {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "hermes_agent_deny_owned_systems" {
-  for_each = length(local.agent_owned_system_ports) > 0 ? { active = true } : {}
+  for_each = var.manage_shared ? (length(local.agent_owned_system_ports) > 0 ? { active = true } : {}) : {}
 
   name    = "deny-owned-systems"
   comment = "Prevent legacy Hermes agents from reaching roster-owned system hosts"

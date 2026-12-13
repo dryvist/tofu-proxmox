@@ -23,6 +23,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "grafana_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "grafana-svc"
   comment = "Grafana UI (${local.svc_ports.grafana_web}) + VictoriaMetrics (${local.svc_ports.victoriametrics}) + vmauth (${local.svc_ports.vmauth}) from internal networks — Traefik-fronted UI"
 
@@ -40,7 +41,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "grafana_
 }
 
 resource "proxmox_virtual_environment_firewall_options" "grafana_container" {
-  for_each = var.grafana_container_ids
+  for_each = local.scoped_grafana_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -59,33 +60,33 @@ resource "proxmox_virtual_environment_firewall_options" "grafana_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "grafana_container" {
-  for_each = var.grafana_container_ids
+  for_each = local.scoped_grafana_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.grafana_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.grafana_services[0].name, "grafana-svc")
     comment        = "Grafana UI + VictoriaMetrics + vmauth (TCP/${local.svc_ports.grafana_web}, TCP/${local.svc_ports.victoriametrics}, TCP/${local.svc_ports.vmauth})"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (container-image pulls at converge)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_http.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name, "outbound-http")
     comment        = "Outbound HTTP (apt via the internal proxy, OCSP/CRL during TLS handshake)"
   }
 

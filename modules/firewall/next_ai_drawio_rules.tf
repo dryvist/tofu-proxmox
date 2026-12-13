@@ -20,6 +20,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "next_ai_drawio_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "drawio-svc"
   comment = "Next AI Draw.io web from ingress and MCP from LiteLLM routers"
 

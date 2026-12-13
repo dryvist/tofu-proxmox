@@ -29,6 +29,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_log_ingest" {
+  count   = var.manage_shared ? 1 : 0
   name    = "ai-log-ingest"
   comment = "AI/LLM log-ingest TCP-JSON frontends (MacBook tools, Mac Studio LLM, homelab LLM, OpenBao audit) from internal networks"
 

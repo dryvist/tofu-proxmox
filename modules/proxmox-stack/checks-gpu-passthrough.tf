@@ -66,6 +66,8 @@ locals {
 }
 
 resource "terraform_data" "gpu_passthrough_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = keys(local.gpu_passthrough_containers)
 
   lifecycle {

@@ -27,7 +27,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_owned_system" {
-  for_each = local.agent_owned_system_ports
+  for_each = var.manage_shared ? (local.agent_owned_system_ports) : {}
 
   name    = "owned-${each.key}"
   comment = "Roster agent access to owned ${each.key} system hosts"
@@ -53,7 +53,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_ow
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_ingress_https" {
-  for_each = length(var.agent_containers) > 0 ? { agents = var.agent_ingress_vip } : {}
+  for_each = var.manage_shared ? (length(var.agent_containers) > 0 ? { agents = var.agent_ingress_vip } : {}) : {}
 
   name    = "agent-ingress-https"
   comment = "Roster agents may reach HTTPS on the ingress VIP only"
@@ -76,7 +76,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_in
 }
 
 resource "proxmox_virtual_environment_firewall_options" "agent_container" {
-  for_each = var.agent_containers
+  for_each = local.scoped_agent_containers
 
   node_name     = lookup(var.container_nodes, tostring(each.value.vm_id), var.node_name)
   container_id  = each.value.vm_id
@@ -93,30 +93,30 @@ resource "proxmox_virtual_environment_firewall_options" "agent_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "agent_container" {
-  for_each = var.agent_containers
+  for_each = local.scoped_agent_containers
 
   node_name    = lookup(var.container_nodes, tostring(each.value.vm_id), var.node_name)
   container_id = each.value.vm_id
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
     comment        = "Internal services, Squid proxy, and Cribl telemetry egress"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].name, "agent-ingress-https")
     comment        = "HTTPS to ingress VIP only"
   }
 
   dynamic "rule" {
     for_each = toset(each.value.owns)
     content {
-      security_group = proxmox_virtual_environment_cluster_firewall_security_group.agent_owned_system[rule.value].name
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.agent_owned_system[rule.value].name, "owned-${rule.value}")
       comment        = "Owned system access: ${rule.value}"
     }
   }

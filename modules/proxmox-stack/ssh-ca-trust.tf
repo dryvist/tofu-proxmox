@@ -8,7 +8,7 @@
 # At the default (rollout disabled) this file is a no-op — no data source
 # evaluated, nothing rendered, nothing to plan.
 locals {
-  ssh_ca_trust_enabled = var.ssh_ca_trust_rollout_enabled
+  ssh_ca_trust_enabled = var.manage_shared && var.ssh_ca_trust_rollout_enabled
 
   # One snippet per node — bpg's file resource is node-scoped storage.
   ssh_ca_trust_nodes = local.ssh_ca_trust_enabled ? toset([

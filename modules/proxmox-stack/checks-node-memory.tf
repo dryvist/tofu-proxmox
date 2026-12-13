@@ -29,6 +29,8 @@ locals {
 }
 
 resource "terraform_data" "node_memory_capacity_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = local.node_memory_allocated_mb
 
   lifecycle {

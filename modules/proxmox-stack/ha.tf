@@ -26,7 +26,7 @@ locals {
   # Guests that opted in. Keyed by container key so the HA resource address is
   # stable across a VMID change.
   ha_containers = {
-    for k, v in var.containers : k => v if try(v.ha, false)
+    for k, v in local.tier_containers : k => v if try(v.ha, false)
   }
 
   # Negative-affinity groups: {group_name => [ct:vmid, ...]}. A group with a

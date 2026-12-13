@@ -30,6 +30,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "firecrawl_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "extract-svc"
   comment = "Firecrawl page extraction (${local.extract_ports.firecrawl_api}) from the AI VLAN only"
 
@@ -47,7 +48,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "firecraw
 }
 
 resource "proxmox_virtual_environment_firewall_options" "firecrawl_container" {
-  for_each = var.firecrawl_container_ids
+  for_each = local.scoped_firecrawl_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -64,28 +65,28 @@ resource "proxmox_virtual_environment_firewall_options" "firecrawl_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "firecrawl_container" {
-  for_each = var.firecrawl_container_ids
+  for_each = local.scoped_firecrawl_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only (DNS, NTP, syslog)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS — fetching public pages is this service's function"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.firecrawl_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.firecrawl_services[0].name, "extract-svc")
     comment        = "Inbound extraction API from the AI VLAN"
   }
 

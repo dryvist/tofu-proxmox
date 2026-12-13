@@ -1,7 +1,7 @@
 # ClickHouse container (OLAP store — HTTP 8123 + native 9000, internal only)
 
 resource "proxmox_virtual_environment_firewall_options" "clickhouse_container" {
-  for_each = var.clickhouse_container_ids
+  for_each = local.scoped_clickhouse_container_ids
 
   node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id  = each.value
@@ -17,28 +17,28 @@ resource "proxmox_virtual_environment_firewall_options" "clickhouse_container" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "clickhouse_container" {
-  for_each = var.clickhouse_container_ids
+  for_each = local.scoped_clickhouse_container_ids
 
   node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
   container_id = each.value
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name, "internal-access")
     comment        = "Internal access (SSH, ICMP)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.clickhouse_services.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.clickhouse_services[0].name, "clickhouse-svc")
     comment        = "ClickHouse HTTP + native protocol (8123/9000)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal (object store, DNS)"
   }
 
   rule {
-    security_group = proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (updates/telemetry)"
   }
 

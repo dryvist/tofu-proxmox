@@ -66,6 +66,8 @@ locals {
 }
 
 resource "terraform_data" "llm_gpu_engine_pair_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = var.llm_gpu_engine
 
   lifecycle {
@@ -94,6 +96,8 @@ resource "terraform_data" "llm_gpu_engine_pair_guard" {
 }
 
 resource "terraform_data" "llm_gpu_strata_exclusive_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = var.llm_gpu_engine
 
   lifecycle {
@@ -116,6 +120,8 @@ resource "terraform_data" "llm_gpu_strata_exclusive_guard" {
 }
 
 resource "terraform_data" "langfuse_clickhouse_placement_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = {
     langfuse   = local.langfuse_container_ids
     clickhouse = local.clickhouse_container_ids
@@ -154,6 +160,8 @@ variable "openbao_accept_quorum_loss_on_node_failure" {
 # terraform_data is a provider-less plan-time anchor: its precondition is the
 # assertion, evaluated against the planned voter map on every plan/apply.
 resource "terraform_data" "openbao_voter_spread_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = local.openbao_voters_after_worst_node_loss
 
   lifecycle {

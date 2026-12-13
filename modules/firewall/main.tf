@@ -14,6 +14,8 @@ terraform {
 # Enable the datacenter/cluster-level firewall
 # Without this, VM-level firewall rules are NOT applied
 resource "proxmox_virtual_environment_cluster_firewall" "main" {
+  count = var.manage_shared ? 1 : 0
+
   enabled = true
 
   # Ebtables for layer 2 filtering (disabled - not needed for basic firewall)

@@ -3,6 +3,7 @@
 # =============================================================================
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "internal_access" {
+  count   = var.manage_shared ? 1 : 0
   name    = "internal-access"
   comment = "Allow SSH and ICMP from internal RFC1918 networks"
 
@@ -20,6 +21,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "internal
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "splunk_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "splunk-services"
   comment = "Splunk ports accessible from internal RFC1918 networks"
 
@@ -37,6 +39,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "splunk_s
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "syslog" {
+  count   = var.manage_shared ? 1 : 0
   name    = "syslog"
   comment = "Syslog ports: standard frontends (514-518) and pipeline backends (1514-1518) from internal networks"
 
@@ -54,6 +57,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "syslog" 
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "pipeline_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "pipeline-services"
   comment = "Pipeline management: HAProxy stats (8404) and Cribl Edge API (9000) from internal networks"
 
@@ -71,6 +75,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "pipeline
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "netflow" {
+  count   = var.manage_shared ? 1 : 0
   name    = "netflow"
   comment = "NetFlow/IPFIX UDP port 2055 from internal networks"
 
@@ -90,6 +95,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "netflow"
 # Splunk cluster communication - uses var.splunk_network, not internal_networks
 # Kept as static rules (only 3 rules, no DRY benefit from data-driving)
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "splunk_cluster" {
+  count   = var.manage_shared ? 1 : 0
   name    = "splunk-cluster"
   comment = "Splunk cluster ports (management, replication, clustering)"
 
@@ -122,6 +128,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "splunk_c
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "outbound_internal" {
+  count   = var.manage_shared ? 1 : 0
   name    = "outbound-internal"
   comment = "Allow outbound to RFC1918 only (blocks internet)"
 
@@ -166,6 +173,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "outbound
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "outbound_https" {
+  count   = var.manage_shared ? 1 : 0
   name    = "outbound-https"
   comment = "Allow outbound HTTPS (TCP 443) to any destination for explicitly attached workloads (see locals.outbound_https_rules)"
 
@@ -183,6 +191,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "outbound
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "outbound_http" {
+  count   = var.manage_shared ? 1 : 0
   name    = "outbound-http"
   comment = "Allow outbound HTTP (TCP 80) to any destination for explicitly attached workloads (see locals.outbound_http_rules)"
 
@@ -200,6 +209,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "outbound
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "notification_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "notification-svc"
   comment = "Notification service ports: Mailpit SMTP (1025), Mailpit Web (8025), ntfy HTTP (8080) from internal networks"
 
@@ -217,6 +227,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "notifica
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "vectordb_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "vectordb-svc"
   comment = "Vector database ports: Qdrant HTTP (6333) and gRPC (6334) from internal networks"
 
@@ -234,6 +245,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "vectordb
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "cribl_stream_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "cribl-stream-svc"
   comment = "Cribl Stream API and HEC input from internal networks"
 
@@ -251,6 +263,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "cribl_st
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "apt_cacher_ng_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "apt-cacher-ng-svc"
   comment = "Package cache service ports from internal networks"
 
@@ -268,6 +281,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "apt_cach
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "git_mirror_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "git-mirror-svc"
   comment = "Git mirror listeners from ingress proxies"
 
@@ -285,6 +299,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "git_mirr
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "git_mirror_access" {
+  count   = var.manage_shared ? 1 : 0
   name    = "git-mirror-access"
   comment = "Git mirror administration and monitoring from trusted sources"
 
@@ -302,6 +317,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "git_mirr
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "s3_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "object-storage-svc"
   comment = "Object storage (RustFS): S3 API (${local.svc_ports.object_storage_s3}) and Console (${local.svc_ports.object_storage_console}) from internal networks"
 
@@ -319,6 +335,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "s3_servi
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "openbao_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "openbao-svc"
   comment = "OpenBao API/UI (8200) and Raft cluster (8201) from internal networks (Traefik front-ends TLS termination on its own ports)"
 
@@ -336,6 +353,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "openbao_
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ntp_server" {
+  count   = var.manage_shared ? 1 : 0
   name    = "ntp-server"
   comment = "NTP server (UDP 123) from internal networks — Proxmox hosts serve time to VMs/containers via chrony"
 
@@ -353,6 +371,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "ntp_serv
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "idrac_kvm_svc" {
+  count   = var.manage_shared ? 1 : 0
   name    = "idrac-kvm-svc"
   comment = "iDRAC KVM HTML5 noVNC ports (5410, 5710) from internal networks"
 
@@ -372,6 +391,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "idrac_kv
 # honeypot_services + honeypot_notify_services groups are in honeypot_rules.tf (size gate).
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "monitoring_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "monitoring-svc"
   comment = "Network-quality monitoring: SmokePing UI + Prometheus exporters (speedtest, smokeping_prober, blackbox, atlas) + irtt UDP, from internal networks"
 

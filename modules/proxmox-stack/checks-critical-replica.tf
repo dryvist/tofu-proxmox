@@ -60,6 +60,8 @@ locals {
 # terraform_data is a provider-less plan-time anchor; the precondition is the
 # whole point of the resource. Same shape as the container datastore guard.
 resource "terraform_data" "critical_replica_guard" {
+  count = var.manage_shared ? 1 : 0
+
   input = length(local.critical_guests_without_replica)
 
   lifecycle {

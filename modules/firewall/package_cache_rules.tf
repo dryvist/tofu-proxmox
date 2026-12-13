@@ -15,7 +15,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "package_cache_egress" {
-  for_each = length(var.hermes_pepper_container_ids) + length(var.ai_sandbox_vm_ids) > 0 ? { active = true } : {}
+  for_each = var.manage_shared ? (length(var.hermes_pepper_container_ids) + length(var.ai_sandbox_vm_ids) > 0 ? { active = true } : {}) : {}
 
   name    = "pkg-cache-egress"
   comment = "Package-cache ports on cache guest networks"

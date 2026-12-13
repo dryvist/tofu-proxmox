@@ -156,10 +156,10 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
 
   assert {
     condition = [for rule in proxmox_virtual_environment_firewall_rules.hermes_agent_container["pepper"].rule : rule.security_group] == [
-      proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name,
       proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name,
-      proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name,
     ]
     error_message = "Pepper must retain Hermes inbound services and attach only proxied and package-cache egress, without outbound_internal or outbound_https."
   }
@@ -191,10 +191,10 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
 
   assert {
     condition = [for rule in proxmox_virtual_environment_firewall_rules.hermes_agent_container["plain"].rule : rule.security_group] == [
-      proxmox_virtual_environment_cluster_firewall_security_group.internal_access.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https.name,
-      proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services.name,
+      proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name,
     ]
     error_message = "A plain Hermes guest must keep its existing group list and order alongside Pepper."
   }

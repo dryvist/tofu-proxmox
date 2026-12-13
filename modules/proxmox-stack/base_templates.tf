@@ -10,6 +10,8 @@
 # recipe that used to live in docs/TEMPLATE_CREATION.md.
 
 resource "proxmox_download_file" "debian_cloudimg" {
+  count = var.manage_shared ? 1 : 0
+
   # `import`, not `iso`. Proxmox types a volume by the content directory it
   # sits in, and refuses an iso-type volume as a disk import source: "has wrong
   # type 'iso' - needs to be 'images' or 'import'". It also validates the file
@@ -34,6 +36,7 @@ resource "proxmox_download_file" "debian_cloudimg" {
 }
 
 resource "proxmox_virtual_environment_vm" "debian_base_template" {
+  count     = var.manage_shared ? 1 : 0
   vm_id     = var.debian_template_id
   name      = var.debian_template_name
   node_name = var.proxmox_node
@@ -67,7 +70,7 @@ resource "proxmox_virtual_environment_vm" "debian_base_template" {
     # boot disk rather than installing onto an empty one. The identifier is
     # built rather than taken from the resource's `id`, which is not in the
     # `datastore:content/file` form this field requires.
-    import_from = "${var.datastore_iso}:import/${proxmox_download_file.debian_cloudimg.file_name}"
+    import_from = "${var.datastore_iso}:import/${try(proxmox_download_file.debian_cloudimg[0].file_name, var.debian_cloudimg_file_name)}"
     interface   = "scsi0"
     discard     = "on"
     iothread    = true

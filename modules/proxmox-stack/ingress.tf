@@ -40,11 +40,13 @@ locals {
     s3 = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_s3, sso = false, public = false } # machine S3 clients
     # openbao is fronted as a load-balanced pool (openbao_backends below).
     mailpit           = { backend = "mailpit", port = local.pipeline_constants.notification_ports.mailpit_web }
-    ntfy              = { backend = "ntfy", port = local.pipeline_constants.notification_ports.ntfy_http, sso = false, ui = true }             # publish clients POST here
-    "honeypot-notify" = { backend = "honeypot-notify", port = local.pipeline_constants.honeypot_ports.apprise_api, sso = false }               # machine notify API
-    homeassistant     = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = true } # companion apps auth natively
-    openproject       = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
-    prometheus        = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
+    ntfy              = { backend = "ntfy", port = local.pipeline_constants.notification_ports.ntfy_http, sso = false, ui = true } # publish clients POST here
+    "honeypot-notify" = { backend = "honeypot-notify", port = local.pipeline_constants.honeypot_ports.apprise_api, sso = false }   # machine notify API
+    # hass is Home Assistant's primary name; homeassistant remains an alias.
+    hass          = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = true } # companion apps auth natively
+    homeassistant = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = false }
+    openproject   = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
+    prometheus    = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
     # llm is fronted as a load-balanced router pool (llm_router_backends below).
     chat   = { backend = "open-webui", port = local.pipeline_constants.service_ports.open_webui_web, title = "Open WebUI (all agents)" }
     qdrant = { backend = "qdrant", port = local.pipeline_constants.vector_db_ports.qdrant_http, sso = false, ui = true } # vector API for agents/MCP

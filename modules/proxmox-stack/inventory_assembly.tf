@@ -84,11 +84,11 @@ locals {
     # Docker VMs - filtered subset of VMs with "docker" tag
     docker_vms = local.inventory_docker_vms
     # Splunk VM - dedicated Docker host with SSH connection
-    splunk_vm = {
+    splunk_vm = var.manage_shared ? {
       splunk = {
-        vmid               = module.splunk_vm.vm_id
-        hostname           = module.splunk_vm.name
-        ip                 = module.splunk_vm.ip_address # CIDR already stripped in module output
+        vmid               = module.splunk_vm[0].vm_id
+        hostname           = module.splunk_vm[0].name
+        ip                 = module.splunk_vm[0].ip_address # CIDR already stripped in module output
         node               = var.splunk_node_name
         ansible_connection = "ssh"
         # Sized from its own variables -- this guest is built by a dedicated
@@ -105,15 +105,15 @@ locals {
         # paths. That gap is why pve-w1700's sanoid policy names
         # `rpool/data/vm-200-disk-0` and `-disk-2` LITERALLY -- the exact
         # hardcoding that silently rotted on the other node's guests.
-        disks = module.splunk_vm.disks
+        disks = module.splunk_vm[0].disks
       }
-    }
+    } : {}
     # Splunk tiered storage - one {datastore_id, disk_interface, size_gb} per tier
     # (fast-splunk hot/warm, bulk-splunk cold). Kept as its own top-level key
     # rather than nested under splunk_vm, which is typed against the shared vm
     # schema. ansible-splunk maps its volume stanzas onto these disks.
-    splunk_storage = {
-      for tier, d in module.splunk_vm.tiered_disks : tier => {
+    splunk_storage = !var.manage_shared ? {} : {
+      for tier, d in module.splunk_vm[0].tiered_disks : tier => {
         datastore_id   = d.datastore_id
         disk_interface = d.interface
         size_gb        = d.size

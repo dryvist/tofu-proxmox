@@ -12,7 +12,7 @@ locals {
 }
 
 resource "proxmox_metrics_server" "cribl_pve_metrics" {
-  count = length(local.haproxy_container_ids) > 0 ? 1 : 0
+  count = var.manage_shared && length(local.haproxy_container_ids) > 0 ? 1 : 0
 
   name           = "cribl-pve-metrics"
   server         = "${var.containers[local.pve_metrics_haproxy_key].hostname}.${var.domain}"

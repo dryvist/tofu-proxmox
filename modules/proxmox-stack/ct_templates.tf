@@ -23,7 +23,7 @@
 # reference the template simply cannot be declared until it is set.
 
 resource "proxmox_download_file" "nixos_ct_template" {
-  for_each = var.nixos_ct_template_url == "" ? {} : {
+  for_each = !var.manage_shared || var.nixos_ct_template_url == "" ? {} : {
     for name, node in var.nodes : name => node if node.commissioned
   }
 
@@ -71,7 +71,7 @@ locals {
 }
 
 resource "proxmox_oci_image" "oci_ct_template" {
-  for_each = local.oci_ct_template_pulls
+  for_each = var.manage_shared ? local.oci_ct_template_pulls : {}
 
   node_name    = each.value.node_name
   datastore_id = var.datastore_iso

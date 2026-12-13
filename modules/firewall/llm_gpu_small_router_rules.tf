@@ -14,6 +14,7 @@ locals {
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_gpu_small_router_services" {
+  count   = var.manage_shared ? 1 : 0
   name    = "llm-gpu-router-svc" # Proxmox security-group names max 18 chars
   comment = "LLM GPU small-router API (${local.svc_ports.llm_gpu_serving_api}) from internal networks"
 
