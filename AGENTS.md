@@ -52,12 +52,19 @@ refused; an apply is a workspace-locked **Terrakube job**, and the AI agent
 runs it end to end on the `tofu login` token in
 `~/.terraform.d/credentials.tfrc.json`:
 
-1. `tofu plan` from the committed root uploads a configuration version.
+1. `tofu plan` from a clean worktree at the committed branch: this is the
+   reference plan.
 2. `POST /api/v1/organization/<org-id>/job` with the plan → approval →
-   apply template and `overrideSource` pinned to that upload.
-3. Gate the job's own plan log (expected adds/changes, zero unexpected
-   destroys), then `PATCH` the job `approved`.
-4. Verify: every step `completed`, a new workspace history row for the job.
+   apply template and **no `overrideSource`**. Terrakube lets only its own
+   services set that field; a user's token is refused. The job therefore
+   plans the workspace's stored configuration version, not the upload
+   from step 1.
+3. Gate the job's own plan log: the same resources and counts as the
+   reference plan, zero unexpected destroys. A mismatch means the stored
+   version is stale: reject the job instead of approving it. Otherwise
+   `PATCH` the job `approved`.
+4. Verify: every step `completed`, a new workspace history row for the job,
+   and the changed values read back from the live system.
 
 GitHub pushes do **not** trigger Terrakube jobs.
 
