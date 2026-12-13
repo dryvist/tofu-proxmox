@@ -755,6 +755,52 @@ run "hermes_donna_with_hermes_agent_tag_accepted" {
   }
 }
 
+# The identity rule is a pattern, not a name list: hermes-jarvis appears in no
+# validation literal, yet it must follow hermes-donna's rule — an identity tag
+# without hermes-agent selects no firewall resources.
+run "hermes_jarvis_without_hermes_agent_tag_rejected" {
+  command = plan
+
+  variables {
+    containers = {
+      jarvis = {
+        vm_id     = 500103
+        node_name = "proxmox-1"
+        hostname  = "jarvis"
+        vlan      = "ai"
+        dhcp      = true
+        tags      = ["terraform", "container", "hermes-jarvis"]
+      }
+    }
+  }
+
+  expect_failures = [
+    var.containers,
+  ]
+}
+
+run "hermes_jarvis_with_hermes_agent_tag_accepted" {
+  command = plan
+
+  variables {
+    containers = {
+      jarvis = {
+        vm_id     = 500103
+        node_name = "proxmox-1"
+        hostname  = "jarvis"
+        vlan      = "ai"
+        dhcp      = true
+        tags      = ["terraform", "container", "hermes-agent", "hermes-jarvis", "chromium", "hindsight-client", "firecrawl-client"]
+      }
+    }
+  }
+
+  assert {
+    condition     = keys(local.hermes_agent_container_ids) == ["jarvis"]
+    error_message = "hermes-jarvis with the hermes-agent tag must be picked up by the existing hermes-agent firewall map"
+  }
+}
+
 # App-dependency tags on the agent guests. Unlike the firewall-map tags these
 # do not gate a security group — they are the inventory record of what the
 # guest's converge installs or calls. An agent guest without 'chromium' comes
