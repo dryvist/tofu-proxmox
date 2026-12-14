@@ -70,8 +70,10 @@ variable "containers" {
       firewall = optional(bool, true)
       # The root module resolves this name through network_cidrs and vlan_ids;
       # null keeps the container's primary VLAN.
-      vlan    = optional(string)
-      vlan_id = optional(number)
+      vlan = optional(string)
+      # Explicit host number inside the NIC's VLAN CIDR for a static extra leg.
+      host_octet = optional(number)
+      vlan_id    = optional(number)
       # Deterministic MAC for DHCP-first guests (set by the root module from
       # local.container_mac). Null for static guests, so the provider keeps
       # auto-generating their MAC and existing containers are not disrupted.

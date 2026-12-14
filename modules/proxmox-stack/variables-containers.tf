@@ -10,8 +10,7 @@ variable "containers" {
     hostname    = optional(string)
     description = optional(string)
 
-    # One-line board subtitle. Not `description`: that is placement rationale
-    # and far too long for a link.
+    # One-line board subtitle; description is placement rationale, too long for a link.
     summary = optional(string)
 
     tags    = optional(list(string), ["terraform", "container"])
@@ -49,9 +48,8 @@ variable "containers" {
       size         = optional(number, 16)
     }), {})
 
-    # Mount points (additional volumes mounted into the container). Omit `size`
-    # for a host-directory bind-mount; set it to allocate a managed volume.
-    # `backup` defaults to TRUE here, inverting the provider's default.
+    # Additional volumes: omit size for host-directory bind mounts; set it to
+    # allocate a managed volume. backup defaults true (the provider defaults false).
     # See docs/CONTAINER_SCHEMA.md.
     mount_points = optional(list(object({
       volume = string
@@ -80,8 +78,9 @@ variable "containers" {
       name     = optional(string, "eth0")
       bridge   = optional(string, "vmbr0")
       firewall = optional(bool, true)
-      # Extra ingress leg only; guarded in checks-ingress-vlan-legs.tf.
-      vlan = optional(string)
+      # Extra VLAN leg; guarded in checks-ingress-vlan-legs.tf.
+      vlan       = optional(string)
+      host_octet = optional(number)
     })), [{ name = "eth0", bridge = "vmbr0", firewall = true }])
 
     # Initialization
