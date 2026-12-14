@@ -19,7 +19,7 @@ locals {
       for index, ni in v.network_interfaces : {
         ipv4_address = index == 0 ? local.container_ipv4[k] : (
           ni.vlan != null ? nonsensitive(
-            "${cidrhost(var.network_cidrs[ni.vlan], 7 + lookup(local.ingress_container_indices, k, 0))}/${split("/", var.network_cidrs[ni.vlan])[1]}"
+            "${cidrhost(var.network_cidrs[ni.vlan], ni.host_octet != null ? ni.host_octet : 7 + lookup(local.ingress_container_indices, k, 0))}/${split("/", var.network_cidrs[ni.vlan])[1]}"
           ) : (try(v.dhcp, false) ? "dhcp" : null)
         )
         ipv4_gateway = index == 0 ? local.container_gateway[k] : null
@@ -35,7 +35,7 @@ locals {
     for k, v in var.containers : k => [
       for index, ni in v.network_interfaces : index == 0 ? local.container_address[k] : (
         ni.vlan != null ? nonsensitive(
-          cidrhost(var.network_cidrs[ni.vlan], 7 + lookup(local.ingress_container_indices, k, 0))
+          cidrhost(var.network_cidrs[ni.vlan], ni.host_octet != null ? ni.host_octet : 7 + lookup(local.ingress_container_indices, k, 0))
         ) : (try(v.dhcp, false) ? local.container_address[k] : null)
       )
     ]

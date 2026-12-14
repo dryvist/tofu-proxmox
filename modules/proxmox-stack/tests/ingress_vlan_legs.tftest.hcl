@@ -207,3 +207,77 @@ run "non_ingress_container_cannot_declare_an_extra_vlan" {
 
   expect_failures = [terraform_data.ingress_vlan_legs_guard]
 }
+
+run "non_ingress_container_can_use_an_explicit_extra_vlan_host" {
+  command = plan
+
+  variables {
+    containers = {
+      "static-second-leg" = {
+        vm_id     = 123
+        node_name = "node-example"
+        vlan      = "mgmt"
+        network_interfaces = [
+          { name = "eth0" },
+          { name = "eth1", vlan = "apps", host_octet = 7 },
+        ]
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      local.container_ip_configs["static-second-leg"][1].ipv4_address == "${cidrhost("192.168.60.0/24", 7)}/24" &&
+      local.container_ip_configs["static-second-leg"][1].ipv4_gateway == null &&
+      local.container_interface_addresses["static-second-leg"][1] == cidrhost("192.168.60.0/24", 7)
+    )
+    error_message = "An explicit extra VLAN host must produce a static address without a gateway."
+  }
+}
+
+run "extra_vlan_host_octet_below_range_fails_guard" {
+  command = plan
+
+  variables {
+    containers = {
+      "invalid-second-leg" = {
+        vm_id     = 124
+        node_name = "node-example"
+        vlan      = "mgmt"
+        network_interfaces = [
+          { name = "eth0" },
+          { name = "eth1", vlan = "apps", host_octet = 1 },
+        ]
+      }
+    }
+  }
+
+  expect_failures = [terraform_data.ingress_vlan_legs_guard]
+}
+
+run "non_ingress_host_octet_overrides_the_default_address" {
+  command = plan
+
+  variables {
+    containers = {
+      "custom-second-leg" = {
+        vm_id     = 125
+        node_name = "node-example"
+        vlan      = "mgmt"
+        network_interfaces = [
+          { name = "eth0" },
+          { name = "eth1", vlan = "apps", host_octet = 11 },
+        ]
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      local.container_ip_configs["custom-second-leg"][1].ipv4_address == "${cidrhost("192.168.60.0/24", 11)}/24" &&
+      local.container_ip_configs["custom-second-leg"][1].ipv4_gateway == null &&
+      local.container_interface_addresses["custom-second-leg"][1] == cidrhost("192.168.60.0/24", 11)
+    )
+    error_message = "An explicit host_octet must override the default host in both extra-leg address locals."
+  }
+}
