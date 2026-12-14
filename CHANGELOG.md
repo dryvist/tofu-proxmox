@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.87.1](https://github.com/dryvist/tofu-proxmox/compare/v3.87.0...v3.87.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **proxmox-stack:** publish immich ingress without the sso gate ([#1625](https://github.com/dryvist/tofu-proxmox/issues/1625)) ([a599afc](https://github.com/dryvist/tofu-proxmox/commit/a599afcf59b6d683c917f49d548fbb2d4d7d15c6))
+
 ## [3.87.0](https://github.com/dryvist/tofu-proxmox/compare/v3.86.0...v3.87.0) (2026-12-13)
 
 
