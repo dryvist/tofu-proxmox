@@ -132,6 +132,7 @@ module "firewall" {
   nautobot_container_ids    = local.nautobot_container_ids
   vikunja_container_ids     = local.vikunja_container_ids
   homebox_container_ids     = local.homebox_container_ids
+  immich_container_ids      = local.immich_container_ids
   mcp_gateway_container_ids = local.mcp_gateway_container_ids
   authelia_container_ids    = local.authelia_container_ids
   zammad_container_ids      = local.zammad_container_ids
