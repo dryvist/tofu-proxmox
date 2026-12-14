@@ -50,6 +50,9 @@ variables {
       youtrack_web           = 8080
       leantime_web           = 80
       homebox_web            = 7745
+      immich_web             = 2283
+      immich_ml              = 3003
+      immich_valkey          = 6379
       homarr_web             = 7575
       # Estate dashboards alongside Homarr (referenced by homepage/glance rules)
       homepage_web = 3000
@@ -1373,6 +1376,24 @@ run "homebox_rule_tracks_constant_and_internal_scope" {
   assert {
     condition     = local.homebox_services_rules[0].source == local.internal_src
     error_message = "Homebox must use the configured service source"
+  }
+}
+
+run "immich_rules_track_each_component_port_and_internal_scope" {
+  command = plan
+
+  assert {
+    condition = [for r in local.immich_services_rules : r.dport] == [
+      tostring(var.pipeline_constants.service_ports.immich_web),
+      tostring(var.pipeline_constants.service_ports.immich_ml),
+      tostring(var.pipeline_constants.service_ports.immich_valkey),
+    ]
+    error_message = "Immich rules must track service_ports immich_web, immich_ml and immich_valkey"
+  }
+
+  assert {
+    condition     = alltrue([for r in local.immich_services_rules : r.proto == "tcp" && r.source == local.internal_src])
+    error_message = "Immich rules must be TCP from the configured internal source"
   }
 }
 

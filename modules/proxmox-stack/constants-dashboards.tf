@@ -29,6 +29,8 @@ locals {
     healthchecks_web = 8000
     zot_web          = 5000
     immich_web       = 2283
+    immich_ml        = 3003
+    immich_valkey    = 6379
     idrac_kvm_web    = 8080
     pbs_web          = 8007
     autobrr_web      = 7474

@@ -17,7 +17,7 @@ variables {
       pypi_cache                = 3141, npm_cache = 4873, raw_cache = 8081
       object_storage_s3         = 9000, object_storage_console = 9001, openbao_api = 8200
       openbao_cluster           = 8201, postgres_default = 5432, pgbackrest_exporter = 9854, redis_default = 6379
-      nautobot_web              = 8080, vikunja_web = 3456, homebox_web = 7745, homarr_web = 7575, homepage_web = 3000
+      nautobot_web              = 8080, vikunja_web = 3456, homebox_web = 7745, immich_web = 2283, immich_ml = 3003, immich_valkey = 6379, homarr_web = 7575, homepage_web = 3000
       youtrack_web              = 8080, leantime_web = 80
       glance_web                = 8080, wall_web = 8080, gatus_web = 8080, uptime_kuma_web = 3001
       grafana_web               = 3000, victoriametrics = 8428, vmauth = 8427, authelia_portal = 9091, zammad_web = 8080
