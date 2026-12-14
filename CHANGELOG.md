@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.88.0](https://github.com/dryvist/tofu-proxmox/compare/v3.87.1...v3.88.0) (2026-12-14)
+
+
+### Features
+
+* **firewall:** open Immich server, machine-learning and Valkey ports ([#1628](https://github.com/dryvist/tofu-proxmox/issues/1628)) ([897971f](https://github.com/dryvist/tofu-proxmox/commit/897971fd65d9253699f13239f63e07c626173158))
+
 ## [3.87.1](https://github.com/dryvist/tofu-proxmox/compare/v3.87.0...v3.87.1) (2026-12-14)
 
 
