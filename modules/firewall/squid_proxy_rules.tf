@@ -75,6 +75,11 @@ resource "proxmox_virtual_environment_firewall_rules" "squid_proxy_container" {
   }
 
   rule {
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name, "pkg-cache-egress")
+    comment        = "Package cache endpoints on internal networks"
+  }
+
+  rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
     comment        = "Outbound HTTPS (TCP 443) to any — narrowed by the in-guest Squid domain allowlist"
   }
