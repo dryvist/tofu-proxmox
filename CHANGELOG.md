@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.89.0](https://github.com/dryvist/tofu-proxmox/compare/v3.88.3...v3.89.0) (2026-12-14)
+
+
+### Features
+
+* **containers:** allow an extra VLAN leg at an explicit host number ([#1640](https://github.com/dryvist/tofu-proxmox/issues/1640)) ([0efeca0](https://github.com/dryvist/tofu-proxmox/commit/0efeca058536dc7f6238d7efd2bd2263cf6e59a6))
+
 ## [3.88.3](https://github.com/dryvist/tofu-proxmox/compare/v3.88.2...v3.88.3) (2026-12-14)
 
 
