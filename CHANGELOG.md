@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.88.3](https://github.com/dryvist/tofu-proxmox/compare/v3.88.2...v3.88.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **firewall:** allow the Squid proxy guest to reach the package caches ([#1637](https://github.com/dryvist/tofu-proxmox/issues/1637)) ([051bae3](https://github.com/dryvist/tofu-proxmox/commit/051bae3a875157c394135f87243ca81e8268c979))
+
 ## [3.88.2](https://github.com/dryvist/tofu-proxmox/compare/v3.88.1...v3.88.2) (2026-12-14)
 
 
