@@ -109,6 +109,11 @@ resource "proxmox_virtual_environment_firewall_rules" "agent_container" {
   }
 
   rule {
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name, "pkg-cache-egress")
+    comment        = "Package cache endpoints on internal networks"
+  }
+
+  rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].name, "agent-ingress-443")
     comment        = "HTTPS to ingress VIP only"
   }
