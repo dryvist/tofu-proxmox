@@ -104,7 +104,7 @@ locals {
 
     # Additional user-facing app services (clean portless HTTPS routes)
     healthchecks = { backend = "healthchecks", port = local.pipeline_constants.service_ports.healthchecks_web }
-    immich       = { backend = "immich", port = local.pipeline_constants.service_ports.immich_web }
+    immich       = { backend = "immich", port = local.pipeline_constants.service_ports.immich_web, sso = false, ui = true } # native OIDC; its mobile apps can't pass forwardAuth
     zot          = { backend = "registry", port = local.pipeline_constants.service_ports.zot_web }
     autobrr      = { backend = "download-vpn", port = local.pipeline_constants.service_ports.autobrr_web }
     "idrac-kvm"  = { backend = "idrac-kvm", port = local.pipeline_constants.service_ports.idrac_kvm_web, public = false }
