@@ -154,6 +154,38 @@ run "homebox_ingress_uses_service_port_and_default_sso" {
   }
 }
 
+run "immich_ingress_uses_service_port_and_no_sso_gate" {
+  command = plan
+
+  variables {
+    containers = {
+      immich = {
+        vm_id     = 999
+        node_name = "test"
+        vlan      = keys(var.vlan_ids)[0]
+        dhcp      = true
+        tags      = ["docker", "immich"]
+      }
+    }
+    nodes = {
+      test = { role = "test" }
+    }
+  }
+
+  assert {
+    condition     = output.ansible_inventory.constants.service_ports.immich_web == 2283
+    error_message = "Immich service port must be published as 2283"
+  }
+
+  # Immich does native OIDC and its mobile apps cannot complete the Authelia
+  # browser login, so the route must NOT carry the forwardAuth gate (same
+  # treatment as the hass route).
+  assert {
+    condition     = length([for r in output.ansible_inventory.ingress : r if r.name == "immich" && r.owner == "immich" && r.port == 2283 && !r.sso]) == 1
+    error_message = "Immich must publish exactly one ingress row on its service port with SSO off: the app authenticates natively via OIDC and cannot pass the forwardAuth gate."
+  }
+}
+
 run "crawl4ai_ingress_uses_api_port_and_default_sso" {
   command = plan
 

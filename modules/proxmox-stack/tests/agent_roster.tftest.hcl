@@ -380,6 +380,27 @@ run "isolated_hermes_guest_with_another_hermes_profile_is_rejected" {
   expect_failures = [output.agents]
 }
 
+# Identity tags are pattern-derived: hermes-jarvis is enumerated nowhere, yet
+# on a roster-bound container it is a firewall-profile tag like hermes-donna
+# ever was, and an isolated guest keeps only hermes-agent + hermes-isolated.
+run "isolated_hermes_guest_with_an_identity_tag_is_rejected" {
+  command = plan
+
+  variables {
+    containers = {
+      "agent-example-1" = {
+        vm_id = 240, node_name = "node-example", vlan = "apps"
+        tags  = ["hermes-agent", "hermes-isolated", "hermes-jarvis"]
+      }
+    }
+    agents = {
+      "agent-example-1" = { name = "research-scout", display = "Scout", purpose = "Search example records" }
+    }
+  }
+
+  expect_failures = [output.agents]
+}
+
 run "isolated_tag_without_hermes_agent_is_rejected" {
   command = plan
 

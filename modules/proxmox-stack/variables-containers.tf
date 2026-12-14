@@ -210,17 +210,17 @@ variable "containers" {
     error_message = "Every container tagged 'ai-runner' must carry exactly one egress-profile tag from: ai-github, ai-terrakube, ai-full-net, ai-proxied. A missing or misspelled profile tag would leave the agent guest with NO firewall; two would attach conflicting rule sets."
   }
 
-  # Hermes-specific tags rely on hermes-agent to select shared firewall resources.
+  # Identity-tag rule, mirrored from locals-container-tags.tf (validations cannot read locals).
   validation {
     condition = alltrue([
       for k, v in var.containers :
       contains(coalesce(try(v.tags, null), []), "hermes-agent")
-      if length(setintersection(
-        toset(coalesce(try(v.tags, null), [])),
-        toset(["hermes-donna", "hermes-pepper", "hermes-isolated"]),
-      )) > 0
+      if length([
+        for t in coalesce(try(v.tags, null), []) : t
+        if can(regex("^hermes-[a-z][a-z0-9]*$", t)) && !contains(["hermes-agent", "hermes-ui"], t)
+      ]) > 0
     ])
-    error_message = "Every container tagged 'hermes-donna', 'hermes-pepper' or 'hermes-isolated' must also carry the 'hermes-agent' tag to select its firewall resources."
+    error_message = "Every container with a Hermes identity tag (any 'hermes-<word>' tag but the role tags 'hermes-agent'/'hermes-ui') must also carry 'hermes-agent'."
   }
 
   # App-dependency tags on the agent guests. Unlike the two checks above these do
