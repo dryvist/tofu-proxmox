@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.88.2](https://github.com/dryvist/tofu-proxmox/compare/v3.88.1...v3.88.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **firewall:** let agent containers reach the package caches ([#1634](https://github.com/dryvist/tofu-proxmox/issues/1634)) ([ebd0330](https://github.com/dryvist/tofu-proxmox/commit/ebd0330412eabd4a1356a8bb9a453567b951e01c))
+
 ## [3.88.1](https://github.com/dryvist/tofu-proxmox/compare/v3.88.0...v3.88.1) (2026-12-14)
 
 
