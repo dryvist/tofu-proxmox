@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.88.1](https://github.com/dryvist/tofu-proxmox/compare/v3.88.0...v3.88.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **firewall:** shorten the agent ingress security group name to the Proxmox limit ([#1631](https://github.com/dryvist/tofu-proxmox/issues/1631)) ([c8c25ec](https://github.com/dryvist/tofu-proxmox/commit/c8c25ecece1bc357e0ebea81bed12009e29ab756))
+
 ## [3.88.0](https://github.com/dryvist/tofu-proxmox/compare/v3.87.1...v3.88.0) (2026-12-14)
 
 

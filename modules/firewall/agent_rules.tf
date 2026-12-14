@@ -55,7 +55,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_ow
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_ingress_https" {
   for_each = var.manage_shared ? (length(var.agent_containers) > 0 ? { agents = var.agent_ingress_vip } : {}) : {}
 
-  name    = "agent-ingress-https"
+  name    = "agent-ingress-443"
   comment = "Roster agents may reach HTTPS on the ingress VIP only"
 
   rule {
@@ -109,7 +109,7 @@ resource "proxmox_virtual_environment_firewall_rules" "agent_container" {
   }
 
   rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].name, "agent-ingress-https")
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].name, "agent-ingress-443")
     comment        = "HTTPS to ingress VIP only"
   }
 
