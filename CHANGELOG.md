@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.90.0](https://github.com/dryvist/tofu-proxmox/compare/v3.89.0...v3.90.0) (2026-12-17)
+
+
+### Features
+
+* **stack:** separate explicitly assigned apps guests from shared ownership ([#1643](https://github.com/dryvist/tofu-proxmox/issues/1643)) ([a20ff34](https://github.com/dryvist/tofu-proxmox/commit/a20ff34e327a934db41e0aeb6a1a518e736f66bb))
+
 ## [3.89.0](https://github.com/dryvist/tofu-proxmox/compare/v3.88.3...v3.89.0) (2026-12-14)
 
 
