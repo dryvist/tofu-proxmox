@@ -161,7 +161,8 @@ locals {
 module "homelab" {
   source = "./modules/proxmox-stack"
 
-  # Keep legacy and shared ownership while the apps state owns explicit apps guests.
+  # Apps selects ownership for new guests. Existing guests require reviewed state
+  # transfer via Terrakube (AGENTS.md), with zero unexpected destroys or replacements.
   # Pass the complete guest maps so cross-tier addressing and ingress still resolve.
   excluded_guests_tiers = ["apps"]
 

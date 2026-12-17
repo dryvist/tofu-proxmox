@@ -125,6 +125,11 @@ run "defaults_keep_all_fixture_guests_and_shared_resources" {
   }
 
   assert {
+    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,unclassified,vikunja" && join(",", sort(keys(output.ansible_inventory.vms))) == "apps-vm,legacy-vm"
+    error_message = "Default published inventory must retain every fixture container and VM, including unclassified guests."
+  }
+
+  assert {
     condition     = length(proxmox_download_file.debian_cloudimg) == 1
     error_message = "With manage_shared = true, the shared Debian cloud image download must exist."
   }
@@ -143,6 +148,11 @@ run "legacy_scope_excludes_only_apps_and_keeps_shared" {
   }
 
   assert {
+    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,unclassified" && join(",", keys(output.ansible_inventory.vms)) == "legacy-vm" && join(",", keys(output.ansible_inventory.splunk_vm)) == "splunk"
+    error_message = "Legacy published inventory must exclude only apps-owned guest records while preserving unclassified and shared guests."
+  }
+
+  assert {
     condition     = length(proxmox_download_file.debian_cloudimg) == 1 && length(module.splunk_vm) == 1 && length(module.pools) == 1
     error_message = "Excluding apps must preserve shared infrastructure."
   }
@@ -153,8 +163,8 @@ run "legacy_scope_excludes_only_apps_and_keeps_shared" {
   }
 
   assert {
-    condition     = one([for route in local.ingress_base : route.ip if route.name == "vikunja"]) == local.container_address["vikunja"]
-    error_message = "Shared ingress must retain the backend address of an apps-owned guest."
+    condition     = one([for route in output.ansible_inventory.ingress : route.ip if route.name == "vikunja"]) == local.container_address["vikunja"]
+    error_message = "Shared published ingress must retain the backend address of an apps-owned guest."
   }
 }
 
@@ -170,6 +180,11 @@ run "apps_scope_is_exclusive" {
   assert {
     condition     = join(",", keys(output.containers)) == "vikunja" && join(",", keys(output.vms)) == "apps-vm" && keys(proxmox_haresource.containers) == ["vikunja"]
     error_message = "Apps scope must own only explicitly apps-assigned containers, VMs and HA resources."
+  }
+
+  assert {
+    condition     = join(",", keys(output.ansible_inventory.containers)) == "vikunja" && join(",", keys(output.ansible_inventory.vms)) == "apps-vm" && length(output.ansible_inventory.splunk_vm) == 0 && aws_s3_object.ansible_inventory.key == "ansible_inventory/apps.json"
+    error_message = "Apps published inventory must contain only apps-owned guest records and use its dedicated object key."
   }
 
   assert {
