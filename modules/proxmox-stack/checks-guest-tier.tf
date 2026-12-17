@@ -11,9 +11,9 @@ output "guest_tiers" {
   precondition {
     condition = alltrue([
       for g in concat(values(var.containers), values(var.vms)) :
-      g.tier == null || contains(["logging", "media", "ai", "infrastructure", "platform"], g.tier)
+      g.tier == null || contains(["logging", "media", "ai", "apps", "infrastructure", "platform"], g.tier)
     ])
-    error_message = "A guest tier must be one of logging, media, ai, infrastructure or platform."
+    error_message = "A guest tier must be one of logging, media, ai, apps, infrastructure or platform."
   }
 
   # A scoped instance publishes only its own guests, so it must not overwrite

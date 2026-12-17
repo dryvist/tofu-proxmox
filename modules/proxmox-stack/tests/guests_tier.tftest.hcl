@@ -1,6 +1,5 @@
 # Tier ownership changes only the guests whose resources this module creates.
-# The fixture explicitly labels every guest so the null and media filters have
-# a stable, reviewable membership contract.
+# The fixture covers explicit ownership and legacy guests without a tier.
 
 mock_provider "proxmox" {
   mock_data "proxmox_virtual_environment_datastores" {
@@ -89,6 +88,31 @@ variables {
       ha                = true
       ha_affinity_group = "logging"
     }
+    "vikunja" = {
+      vm_id     = 183
+      node_name = "proxmox-1"
+      vlan      = "apps"
+      tier      = "apps"
+      ha        = true
+    }
+    "unclassified" = {
+      vm_id     = 184
+      node_name = "proxmox-1"
+      vlan      = "apps"
+    }
+  }
+  vms = {
+    "apps-vm" = {
+      vm_id     = 185
+      node_name = "proxmox-1"
+      vlan      = "apps"
+      tier      = "apps"
+    }
+    "legacy-vm" = {
+      vm_id     = 186
+      node_name = "proxmox-1"
+      vlan      = "apps"
+    }
   }
 }
 
@@ -96,14 +120,149 @@ run "defaults_keep_all_fixture_guests_and_shared_resources" {
   command = plan
 
   assert {
-    condition     = length(module.containers[0].container_details) == 3
-    error_message = "With guests_tiers = null, all three fixture containers must be created."
+    condition     = length(output.containers) == 5 && length(output.vms) == 2
+    error_message = "Default scope must keep every guest, including apps and unclassified guests."
+  }
+
+  assert {
+    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,unclassified,vikunja" && join(",", sort(keys(output.ansible_inventory.vms))) == "apps-vm,legacy-vm"
+    error_message = "Default published inventory must retain every fixture container and VM, including unclassified guests."
   }
 
   assert {
     condition     = length(proxmox_download_file.debian_cloudimg) == 1
     error_message = "With manage_shared = true, the shared Debian cloud image download must exist."
   }
+}
+
+run "legacy_scope_excludes_only_apps_and_keeps_shared" {
+  command = plan
+
+  variables {
+    excluded_guests_tiers = ["apps"]
+  }
+
+  assert {
+    condition     = join(",", sort(keys(output.containers))) == "logging-a,media-a,media-b,unclassified" && join(",", keys(output.vms)) == "legacy-vm"
+    error_message = "The legacy scope must exclude only explicitly apps-owned containers and VMs."
+  }
+
+  assert {
+    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,unclassified" && join(",", keys(output.ansible_inventory.vms)) == "legacy-vm" && join(",", keys(output.ansible_inventory.splunk_vm)) == "splunk"
+    error_message = "Legacy published inventory must exclude only apps-owned guest records while preserving unclassified and shared guests."
+  }
+
+  assert {
+    condition     = length(proxmox_download_file.debian_cloudimg) == 1 && length(module.splunk_vm) == 1 && length(module.pools) == 1
+    error_message = "Excluding apps must preserve shared infrastructure."
+  }
+
+  assert {
+    condition     = !contains(keys(proxmox_haresource.containers), "vikunja") && contains(keys(local.container_ipv4), "vikunja") && contains(keys(local.vm_ipv4), "apps-vm")
+    error_message = "Apps ownership must be excluded from HA resources while full guest addressing remains available for references."
+  }
+
+  assert {
+    condition     = one([for route in output.ansible_inventory.ingress : route.ip if route.name == "vikunja"]) == local.container_address["vikunja"]
+    error_message = "Shared published ingress must retain the backend address of an apps-owned guest."
+  }
+}
+
+run "apps_scope_is_exclusive" {
+  command = plan
+
+  variables {
+    guests_tiers  = ["apps"]
+    inventory_key = "ansible_inventory/apps.json"
+    manage_shared = false
+  }
+
+  assert {
+    condition     = join(",", keys(output.containers)) == "vikunja" && join(",", keys(output.vms)) == "apps-vm" && keys(proxmox_haresource.containers) == ["vikunja"]
+    error_message = "Apps scope must own only explicitly apps-assigned containers, VMs and HA resources."
+  }
+
+  assert {
+    condition     = join(",", keys(output.ansible_inventory.containers)) == "vikunja" && join(",", keys(output.ansible_inventory.vms)) == "apps-vm" && length(output.ansible_inventory.splunk_vm) == 0 && aws_s3_object.ansible_inventory.key == "ansible_inventory/apps.json"
+    error_message = "Apps published inventory must contain only apps-owned guest records and use its dedicated object key."
+  }
+
+  assert {
+    condition     = length(proxmox_download_file.debian_cloudimg) == 0 && length(module.splunk_vm) == 0 && length(module.pools) == 0
+    error_message = "Apps scope must leave shared infrastructure to its existing owner."
+  }
+}
+
+run "empty_exclusion_keeps_every_guest" {
+  command = plan
+
+  variables {
+    excluded_guests_tiers = []
+  }
+
+  assert {
+    condition     = length(output.containers) == 5 && length(output.vms) == 2
+    error_message = "An empty exclusion list must not remove any guest."
+  }
+}
+
+run "excluding_all_guests_keeps_shared_and_reference_maps" {
+  command = plan
+
+  variables {
+    excluded_guests_tiers = ["apps"]
+    containers = {
+      "apps-only" = {
+        vm_id     = 183
+        node_name = "proxmox-1"
+        vlan      = "apps"
+        tier      = "apps"
+      }
+    }
+    vms = {}
+  }
+
+  assert {
+    condition     = length(module.containers) == 0 && length(output.containers) == 0 && length(output.vms) == 0 && length(module.splunk_vm) == 1 && contains(keys(local.container_ipv4), "apps-only")
+    error_message = "Excluding every guest must leave empty guest outputs while preserving shared resources and reference maps."
+  }
+}
+
+run "invalid_excluded_tier_fails_validation" {
+  command = plan
+
+  variables {
+    excluded_guests_tiers = ["bogus"]
+  }
+
+  expect_failures = [var.excluded_guests_tiers]
+}
+
+run "exclusion_cannot_split_an_ha_group" {
+  command = plan
+
+  variables {
+    excluded_guests_tiers = ["apps"]
+    containers = {
+      "apps-member" = {
+        vm_id             = 183
+        node_name         = "proxmox-1"
+        vlan              = "apps"
+        tier              = "apps"
+        ha                = true
+        ha_affinity_group = "shared"
+      }
+      "legacy-member" = {
+        vm_id             = 184
+        node_name         = "proxmox-1"
+        vlan              = "apps"
+        ha                = true
+        ha_affinity_group = "shared"
+      }
+    }
+  }
+
+  expect_failures = [output.guest_tiers]
 }
 
 run "media_scope_creates_only_media_guests_and_ha" {

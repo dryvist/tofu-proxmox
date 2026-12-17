@@ -161,6 +161,11 @@ locals {
 module "homelab" {
   source = "./modules/proxmox-stack"
 
+  # Apps selects ownership for new guests. Existing guests require reviewed state
+  # transfer via Terrakube (AGENTS.md), with zero unexpected destroys or replacements.
+  # Pass the complete guest maps so cross-tier addressing and ingress still resolve.
+  excluded_guests_tiers = ["apps"]
+
   acme_accounts           = try(local.deployment.acme_accounts, {})
   acme_certificates       = try(local.deployment.acme_certificates, {})
   ansible_cloud_init_file = "${path.root}/${try(local.deployment.ansible_cloud_init_file, "cloud-init/ansible-server-example.yml")}"
