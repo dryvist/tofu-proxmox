@@ -32,8 +32,8 @@ variable "splunk_vm_tier" {
   default     = "platform"
 
   validation {
-    condition     = contains(["logging", "media", "ai", "infrastructure", "platform"], var.splunk_vm_tier)
-    error_message = "splunk_vm_tier must be one of logging, media, ai, infrastructure or platform."
+    condition     = contains(["logging", "media", "ai", "apps", "infrastructure", "platform"], var.splunk_vm_tier)
+    error_message = "splunk_vm_tier must be one of logging, media, ai, apps, infrastructure or platform."
   }
 }
 

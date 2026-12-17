@@ -525,8 +525,8 @@
     },
     "guest_tier": {
       "type": "string",
-      "enum": ["logging", "media", "ai", "infrastructure", "platform"],
-      "description": "The OpenTofu state unit that owns the guest. A data tier (logging, media, ai, infrastructure) matches the guest's pool; platform holds shared and unpooled guests."
+      "enum": ["logging", "media", "ai", "apps", "infrastructure", "platform"],
+      "description": "The OpenTofu state unit that owns the guest. A data tier (logging, media, ai, apps, infrastructure) matches the guest's pool; platform holds shared and unpooled guests."
     },
     "container_input": {
       "type": "object",

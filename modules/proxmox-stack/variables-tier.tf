@@ -1,13 +1,27 @@
 variable "guests_tiers" {
-  description = "Guest tiers owned by this module instance. Null keeps every guest in scope."
+  description = "Guest tiers owned by this module instance, except excluded_guests_tiers. Null includes every tier and unclassified guests."
   type        = list(string)
   default     = null
 
   validation {
     condition = var.guests_tiers == null || alltrue([
-      for t in coalesce(var.guests_tiers, []) : contains(["logging", "media", "ai", "infrastructure", "platform"], t)
+      for t in coalesce(var.guests_tiers, []) : contains(["logging", "media", "ai", "apps", "infrastructure", "platform"], t)
     ])
-    error_message = "guests_tiers must be null or a list of logging, media, ai, infrastructure or platform."
+    error_message = "guests_tiers must be null or a list of logging, media, ai, apps, infrastructure or platform."
+  }
+}
+
+variable "excluded_guests_tiers" {
+  description = "Guest tiers owned by another instance. Exclusion preserves unclassified guests and full guest maps for cross-tier references."
+  type        = list(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for t in var.excluded_guests_tiers : contains(["logging", "media", "ai", "apps", "infrastructure", "platform"], t)
+    ])
+    error_message = "excluded_guests_tiers must be a list of logging, media, ai, apps, infrastructure or platform."
   }
 }
 
@@ -20,11 +34,11 @@ variable "manage_shared" {
 locals {
   tier_containers = {
     for name, container in var.containers : name => container
-    if var.guests_tiers == null ? true : contains(var.guests_tiers, try(container.tier, null) == null ? "" : container.tier)
+    if(var.guests_tiers == null ? true : contains(var.guests_tiers, coalesce(container.tier, "unclassified"))) && !contains(var.excluded_guests_tiers, coalesce(container.tier, "unclassified"))
   }
 
   tier_vms = {
     for name, vm in var.vms : name => vm
-    if var.guests_tiers == null ? true : contains(var.guests_tiers, try(vm.tier, null) == null ? "" : vm.tier)
+    if(var.guests_tiers == null ? true : contains(var.guests_tiers, coalesce(vm.tier, "unclassified"))) && !contains(var.excluded_guests_tiers, coalesce(vm.tier, "unclassified"))
   }
 }
