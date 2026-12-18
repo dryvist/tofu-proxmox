@@ -212,6 +212,7 @@ locals {
   # Keep the role-tagged map above tag-only because it drives the Hermes firewall.
   hermes_agent_route_container_ids = {
     for k in setunion(toset(keys(local.hermes_agent_container_ids)), toset(local.agent_physical_container_keys)) : k => var.containers[k].vm_id
+    if contains(keys(var.containers), k)
   }
 
   # postgres_container_ids + hindsight_container_ids live in
