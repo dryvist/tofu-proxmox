@@ -118,6 +118,11 @@ resource "proxmox_virtual_environment_firewall_rules" "agent_container" {
     comment        = "HTTPS to ingress VIP only"
   }
 
+  rule {
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name, "hermes-webhook-svc")
+    comment        = "Hermes services from internal networks"
+  }
+
   dynamic "rule" {
     for_each = toset(each.value.owns)
     content {
