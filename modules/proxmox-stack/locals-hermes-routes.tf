@@ -2,10 +2,8 @@
 #
 # These rows used to be hand-listed in ingress.tf: a dashboard/webhook/api
 # triplet for hermes-agent plus a separate hand-added row for hermes-donna.
-# Agent #3 meant four more hand edits, and the agent count is expected to keep
-# growing, so the set is derived from local.hermes_agent_container_ids (the
-# hermes-agent tag) instead. Adding an agent to the desired state now publishes
-# its whole route set with no change here.
+# The set is derived from tag-selected containers and physical roster entries,
+# so adding an agent to desired state publishes its whole route set with no edit.
 #
 # Split into its own file so ingress.tf stays under the shared _file-size
 # workflow's 12 KB gate — same reason locals-hermes-ui.tf was split out. Locals
@@ -25,7 +23,7 @@ locals {
   # Agent display name for the board. coalesce, not a try chain: an unset
   # optional attribute is null, which try returns rather than falling through.
   hermes_route_agent_name = {
-    for k, _ in local.hermes_agent_container_ids :
+    for k, _ in local.hermes_agent_route_container_ids :
     k => coalesce(try(var.containers[k].summary, ""), k)
   }
 
@@ -63,7 +61,7 @@ locals {
   # authenticate natively (HMAC signature / bearer token) and cannot complete a
   # browser login.
   hermes_agent_routes = merge([
-    for k, _ in local.hermes_agent_container_ids : {
+    for k, _ in local.hermes_agent_route_container_ids : {
       # Interactive Dashboard — owns the host root.
       (k) = {
         hostname = try(local.hermes_route_hostnames[k], k)
@@ -126,7 +124,7 @@ locals {
   # Only the address is published. Each agent's API_SERVER_KEY is read from the
   # secret store by the consuming role; no credential belongs in this artifact.
   hermes_agents_inventory = {
-    for k, _ in local.hermes_agent_container_ids : k => {
+    for k, _ in local.hermes_agent_route_container_ids : k => {
       api_url    = "http://${local.container_address[k]}:${local.pipeline_constants.service_ports.hermes_api}/v1"
       model_name = k
     }

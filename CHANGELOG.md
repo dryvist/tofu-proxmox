@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.91.0](https://github.com/dryvist/tofu-proxmox/compare/v3.90.0...v3.91.0) (2026-12-18)
+
+
+### Features
+
+* give roster Hermes guests routes and service firewall ([#1646](https://github.com/dryvist/tofu-proxmox/issues/1646)) ([74fbe7d](https://github.com/dryvist/tofu-proxmox/commit/74fbe7d5da2ff6053282d87875a89e5f9af963cc))
+
 ## [3.90.0](https://github.com/dryvist/tofu-proxmox/compare/v3.89.0...v3.90.0) (2026-12-17)
 
 

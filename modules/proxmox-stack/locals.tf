@@ -208,6 +208,13 @@ locals {
     if contains(coalesce(try(v.tags, null), []), local.firewall_container_tags.hermes_agent)
   }
 
+  # Hermes routes and Open WebUI inventory also include physical roster guests.
+  # Keep the role-tagged map above tag-only because it drives the Hermes firewall.
+  hermes_agent_route_container_ids = {
+    for k in setunion(toset(keys(local.hermes_agent_container_ids)), toset(local.agent_physical_container_keys)) : k => var.containers[k].vm_id
+    if contains(keys(var.containers), k)
+  }
+
   # postgres_container_ids + hindsight_container_ids live in
   # locals-memory.tf to keep this file under the 12 KB size gate.
 
