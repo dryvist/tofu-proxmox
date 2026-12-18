@@ -1366,6 +1366,44 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
   }
 }
 
+run "physical_roster_guest_is_in_hermes_route_selection" {
+  command = plan
+
+  variables {
+    containers = {
+      "roster-guest" = {
+        vm_id     = 307
+        node_name = "proxmox-1"
+        hostname  = "roster-guest"
+        vlan      = "ai"
+        dhcp      = true
+        tags      = ["terraform", "container"]
+      }
+    }
+    agents = {
+      "roster-guest" = {
+        name    = "example-roster"
+        display = "Example roster"
+        purpose = "Test roster guest routes"
+      }
+    }
+  }
+
+  assert {
+    condition     = keys(local.hermes_agent_route_container_ids) == ["roster-guest"]
+    error_message = "a physical roster guest without the Hermes role tag must enter the shared Hermes route selection"
+  }
+
+  assert {
+    condition = output.ansible_inventory.hermes_agents["roster-guest"].api_url == format(
+      "http://%s:%s/v1",
+      local.container_address["roster-guest"],
+      local.pipeline_constants.service_ports.hermes_api,
+    )
+    error_message = "a physical roster guest must be published with its derived Hermes API URL"
+  }
+}
+
 # --- openbao ingress failover fallback ---
 
 run "openbao_route_carries_a_failover_fallback_pool" {

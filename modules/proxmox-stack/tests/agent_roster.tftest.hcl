@@ -871,6 +871,11 @@ run "physical_agent_a2a_publishes_endpoint_and_access_lists" {
 
   assert {
     condition = (
+      output.ansible_inventory.hermes_agents["agent-example-1"].api_url == format(
+        "http://%s:%s/v1",
+        local.container_address["agent-example-1"],
+        local.pipeline_constants.service_ports.hermes_api,
+      ) &&
       output.ansible_inventory.agents["research-scout"].a2a_url == format(
         "http://%s:%s/a2a",
         local.container_address["agent-example-1"],
