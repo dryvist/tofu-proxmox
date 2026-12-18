@@ -142,6 +142,17 @@ run "agent_container_resolves_the_placement_node_per_guest" {
     condition     = proxmox_virtual_environment_firewall_options.agent_container["unlisted-agent"].node_name == var.node_name && proxmox_virtual_environment_firewall_rules.agent_container["unlisted-agent"].node_name == var.node_name
     error_message = "An agent container whose VM ID is absent from container_nodes must keep the stack node_name."
   }
+
+  assert {
+    condition = alltrue([
+      for agent in values(proxmox_virtual_environment_firewall_rules.agent_container) :
+      contains([for rule in agent.rule : rule.security_group], proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name)
+      ]) && alltrue([
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].rule :
+      rule.source == join(",", var.internal_networks)
+    ])
+    error_message = "Roster agent rules must attach the shared Hermes service group, whose sources remain scoped to the internal networks."
+  }
 }
 
 run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
