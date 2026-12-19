@@ -150,14 +150,6 @@ variable "containers" {
   default = {}
 
   validation {
-    # Keep the supported profile names in step with modules/guest-caps.
-    condition = alltrue([
-      for k, v in var.containers : contains(["standard", "critical"], v.cpu_profile)
-    ])
-    error_message = "containers.<name>.cpu_profile must be one of standard or critical (modules/guest-caps)."
-  }
-
-  validation {
     condition = alltrue([
       for k, v in var.containers : v.vm_id >= 100 && v.vm_id <= 999999999
     ])

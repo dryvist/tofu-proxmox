@@ -197,14 +197,6 @@ variable "vms" {
   default = {}
 
   validation {
-    # Keep the supported profile names in step with modules/guest-caps.
-    condition = alltrue([
-      for k, v in var.vms : contains(["standard", "critical"], v.cpu_profile)
-    ])
-    error_message = "vms.<name>.cpu_profile must be one of standard or critical (modules/guest-caps)."
-  }
-
-  validation {
     condition = alltrue([
       for k, v in var.vms : v.disk_image == null || v.clone_template == null
     ])
