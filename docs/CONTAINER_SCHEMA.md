@@ -99,17 +99,20 @@ expected_resources = {
 
 ## Resource caps and node headroom
 
-Every guest is capped. An unset cap takes the module default, and `0` (Proxmox's
-"unlimited") is rejected, so no guest is uncapped by omission.
+An unset cap takes the module default, except a container's NIC cap, which is
+opt-in (see below). An explicit `0` (Proxmox's "unlimited") is rejected.
 
 | Field | Default | Applies to |
 | --- | --- | --- |
 | `cpu_limit` | `cpu_cores` | containers, VMs |
 | `cpu_units` | `100` (cgroup v2 weight) | containers, VMs |
-| `network_rate_limit` | `100` MB/s per NIC | containers, VMs |
+| `network_rate_limit` | VMs: `100` MB/s per NIC. Containers: none unless set | containers, VMs |
 | `disk_iops`, `disk_mbps` | `15000` IOPS, `250` MB/s per disk and direction | VMs only |
 
-Proxmox has no IO cap for container volumes, so containers carry none.
+Proxmox has no IO cap for container volumes, so containers carry none. A
+container's NIC cap is opt-in because the provider reboots a running container
+whenever its network interface changes: setting `network_rate_limit` on a
+container restarts it on the next apply.
 
 The defaults live in one place, `modules/guest-caps`. The Splunk guest takes
 them too, but its `disk` attribute is in `ignore_changes`, so its disk caps reach
