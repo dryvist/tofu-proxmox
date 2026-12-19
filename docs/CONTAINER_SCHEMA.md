@@ -99,8 +99,8 @@ expected_resources = {
 
 ## Resource caps and node headroom
 
-An unset cap takes the module default, and `0` (Proxmox's "unlimited") is
-rejected, so no cap is removed by omission.
+An unset cap takes the module default, except a container's NIC cap, which is
+opt-in (see below). An explicit `0` (Proxmox's "unlimited") is rejected.
 
 | Field | Default | Applies to |
 | --- | --- | --- |

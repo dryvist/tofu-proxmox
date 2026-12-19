@@ -1,5 +1,6 @@
-# Every container is capped: an unset cap takes the module default, an explicit
-# cap reaches the resource, and a value that would remove a cap is rejected.
+# Every container is CPU-capped: an unset CPU cap takes the module default. The NIC
+# cap is opt-in: unset leaves the NIC uncapped. An explicit cap reaches the
+# resource, and a value that would remove a cap is rejected.
 #
 # Assertions read the attribute ON THE RESOURCE, not the variable: a test against
 # `var.containers[...]` would still pass with the wiring removed from main.tf.
