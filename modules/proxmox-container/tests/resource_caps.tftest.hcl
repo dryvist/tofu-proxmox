@@ -29,6 +29,28 @@ variables {
       cpu_units          = 800
       network_rate_limit = 20
     }
+    engine = {
+      vm_id                   = 703
+      node_name               = "proxmox-1"
+      hostname                = "engine"
+      template_file_id        = "local:vztmpl/example.tar.zst"
+      cpu_cores               = 4
+      llm_gpu_engine_identity = "llama_cpp"
+    }
+  }
+}
+
+# The GPU engine pair is a separate resource block, so it needs its own wiring.
+run "engine_containers_are_capped" {
+  command = plan
+
+  assert {
+    condition = (
+      proxmox_virtual_environment_container.engine_containers["engine"].cpu[0].limit == 4 &&
+      proxmox_virtual_environment_container.engine_containers["engine"].cpu[0].units == 100 &&
+      proxmox_virtual_environment_container.engine_containers["engine"].network_interface[0].rate_limit == 100
+    )
+    error_message = "An engine container must carry the default CPU limit, weight and NIC rate."
   }
 }
 
