@@ -10,7 +10,7 @@ variable "agents" {
     avatar             = optional(string)
     persona            = optional(string)
     eval               = optional(string)
-    capabilities       = optional(any, {})
+    capabilities       = optional(map(string), {})
     owns               = optional(list(string), [])
     router_key_class   = optional(string, "standard")
     trust_tier         = optional(string)
@@ -85,22 +85,6 @@ variable "agents" {
       ), false)
     ])
     error_message = "Agent group must be assistant, specialist, clerk, or research."
-  }
-
-  validation {
-    condition = alltrue([
-      for agent in values(var.agents) : try(
-        alltrue([
-          for capability in values(agent.capabilities) : (
-            jsonencode(capability) == "true" ||
-            jsonencode(capability) == "false" ||
-            startswith(jsonencode(capability), "\"")
-          )
-        ]),
-        false
-      )
-    ])
-    error_message = "Agent capabilities values must be strings or booleans."
   }
 
   validation {

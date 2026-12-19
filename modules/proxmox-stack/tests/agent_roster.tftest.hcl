@@ -250,10 +250,43 @@ run "agent_profile_fields_are_published_unchanged" {
       output.ansible_inventory.agents["example-profile"].avatar == "avatars/example.png" &&
       output.ansible_inventory.agents["example-profile"].persona == "personas/example-profile" &&
       output.ansible_inventory.agents["example-profile"].eval == "evals/example-profile.yaml" &&
-      output.ansible_inventory.agents["example-profile"].capabilities.operational_profiles == false &&
+      output.ansible_inventory.agents["example-profile"].capabilities.operational_profiles == "false" &&
       output.ansible_inventory.agents["example-profile"].capabilities.response_style == "concise"
     )
-    error_message = "All configured profile metadata must be published with original scalar types and values."
+    error_message = "All configured profile metadata must be published with string capability values."
+  }
+}
+
+run "agents_with_different_capability_keys_are_published" {
+  command = plan
+
+  variables {
+    containers = {
+      "agent-capability-one" = { vm_id = 254, node_name = "node-example", vlan = "apps" }
+      "agent-capability-two" = { vm_id = 255, node_name = "node-example", vlan = "apps" }
+    }
+    agents = {
+      "agent-capability-one" = {
+        name         = "capability-one"
+        display      = "Capability One"
+        purpose      = "Exercise boolean capabilities"
+        capabilities = { operational_profiles = false }
+      }
+      "agent-capability-two" = {
+        name         = "capability-two"
+        display      = "Capability Two"
+        purpose      = "Exercise string capabilities"
+        capabilities = { response_style = "concise" }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      output.ansible_inventory.agents["capability-one"].capabilities == tomap({ operational_profiles = "false" }) &&
+      output.ansible_inventory.agents["capability-two"].capabilities == tomap({ response_style = "concise" })
+    )
+    error_message = "Agents with different capability keys must both publish string capability values."
   }
 }
 
