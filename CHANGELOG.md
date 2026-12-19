@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.96.0](https://github.com/dryvist/tofu-proxmox/compare/v3.95.0...v3.96.0) (2026-12-19)
+
+
+### Features
+
+* **agents:** optional secret_paths on roster entries ([#1667](https://github.com/dryvist/tofu-proxmox/issues/1667)) ([ab277bd](https://github.com/dryvist/tofu-proxmox/commit/ab277bd591efed98b9ca3efe03420e513e3877e5))
+
 ## [3.95.0](https://github.com/dryvist/tofu-proxmox/compare/v3.94.1...v3.95.0) (2026-12-19)
 
 
