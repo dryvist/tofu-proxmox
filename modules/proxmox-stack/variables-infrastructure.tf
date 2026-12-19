@@ -182,6 +182,14 @@ variable "nodes" {
     # Physical RAM minus the host reserve, declared privately in MiB.
     memory_budget_mb = optional(number)
 
+    # Physical size of the node. Declaring it opts the node into the headroom law
+    # (checks-node-headroom.tf): guests fit in 75% of RAM, none exceeds half the
+    # node's cores or RAM. A node that omits it is not checked.
+    capacity = optional(object({
+      cpu_cores = number
+      memory_mb = number
+    }))
+
     # Reviewed SSH host public key ("<type> <base64>") for this node. Published
     # through ansible_inventory so a consumer pins the node's identity from
     # declared state. Declared here for the same reason as nautobot_device_name:
@@ -197,6 +205,16 @@ variable "nodes" {
       )
     ])
     error_message = "nodes[*].memory_budget_mb must be a positive integer in MiB."
+  }
+
+  validation {
+    condition = alltrue([
+      for n in values(var.nodes) : n.capacity == null ? true : (
+        n.capacity.cpu_cores >= 1 && n.capacity.memory_mb >= 1024 &&
+        floor(n.capacity.cpu_cores) == n.capacity.cpu_cores && floor(n.capacity.memory_mb) == n.capacity.memory_mb
+      )
+    ])
+    error_message = "nodes[*].capacity needs whole numbers: cpu_cores >= 1 and memory_mb >= 1024 (MiB)."
   }
 
   validation {

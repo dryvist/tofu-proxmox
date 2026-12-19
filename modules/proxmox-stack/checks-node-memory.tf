@@ -19,12 +19,24 @@ locals {
     ]))
   }
 
+  # The tighter of the declared budget and the 25% host reserve taken from a
+  # declared physical size (checks-node-headroom.tf); null = node not checked.
+  node_memory_budget_mb = {
+    for node, cfg in var.nodes : node => length(local.node_memory_budget_candidates[node]) == 0 ? null : min(local.node_memory_budget_candidates[node]...)
+  }
+  node_memory_budget_candidates = {
+    for node, cfg in var.nodes : node => concat(
+      cfg.memory_budget_mb == null ? [] : [cfg.memory_budget_mb],
+      cfg.capacity == null ? [] : [floor(cfg.capacity.memory_mb * (1 - local.headroom_reserve))],
+    )
+  }
+
   overcommitted_memory_nodes = {
-    for node, cfg in var.nodes : node => {
+    for node, budget in local.node_memory_budget_mb : node => {
       allocated_mb = local.node_memory_allocated_mb[node]
-      budget_mb    = cfg.memory_budget_mb
+      budget_mb    = budget
     }
-    if cfg.memory_budget_mb != null && local.node_memory_allocated_mb[node] > coalesce(cfg.memory_budget_mb, 0)
+    if budget != null && local.node_memory_allocated_mb[node] > coalesce(budget, 0)
   }
 }
 

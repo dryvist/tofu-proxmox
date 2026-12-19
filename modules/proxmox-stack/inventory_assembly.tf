@@ -151,7 +151,7 @@ locals {
     nodes = {
       for node, cfg in var.nodes : node => {
         for key, value in cfg : key => value
-        if key != "memory_budget_mb" || value != null
+        if !contains(["memory_budget_mb", "capacity"], key) || value != null
       }
     }
 
