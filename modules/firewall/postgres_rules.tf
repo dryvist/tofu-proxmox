@@ -11,11 +11,50 @@
 # is outbound-internal only (same as openbao/s3, no outbound_https).
 
 locals {
+  postgres_consumer_clusters = {
+    for cluster, consumers in {
+      for consumer in var.database_consumers : consumer.cluster => consumer...
+      } : cluster => sort(distinct([
+        for consumer in consumers : consumer.source_area
+    ]))
+  }
+
+  postgres_consumer_group_names = {
+    for cluster in keys(local.postgres_consumer_clusters) :
+    cluster => "pg-cons-${substr(sha256(cluster), 0, 12)}"
+  }
+
   postgres_services_rules = concat([
     { proto = "tcp", dport = tostring(local.svc_ports.postgres_default), source = local.internal_src, comment = "Postgres (TCP ${local.svc_ports.postgres_default}) from internal" },
     ], var.prometheus_scraper_trusted_src == "" || !contains(keys(local.svc_ports), "pgbackrest_exporter") ? [] : [
     { proto = "tcp", dport = tostring(local.svc_ports.pgbackrest_exporter), source = var.prometheus_scraper_trusted_src, comment = "pgBackRest exporter scrape from the Prometheus scraper" },
   ])
+}
+
+resource "proxmox_virtual_environment_cluster_firewall_security_group" "postgres_consumer" {
+  for_each = var.manage_shared ? local.postgres_consumer_clusters : {}
+
+  name    = local.postgres_consumer_group_names[each.key]
+  comment = "Postgres consumer sources for ${each.key}"
+
+  lifecycle {
+    precondition {
+      condition     = contains(keys(var.postgres_container_ids), each.key)
+      error_message = "database_consumers.cluster '${each.key}' must match a PostgreSQL guest key."
+    }
+  }
+
+  dynamic "rule" {
+    for_each = each.value
+    content {
+      type    = "in"
+      action  = "ACCEPT"
+      proto   = "tcp"
+      dport   = tostring(local.svc_ports.postgres_default)
+      source  = var.network_cidrs[rule.value]
+      comment = "Postgres TCP/${local.svc_ports.postgres_default} from ${rule.value}"
+    }
+  }
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "postgres_services" {
@@ -69,6 +108,17 @@ resource "proxmox_virtual_environment_firewall_rules" "postgres_container" {
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.postgres_services[0].name, "postgres-svc")
     comment        = "Postgres (TCP/${local.svc_ports.postgres_default})"
+  }
+
+  dynamic "rule" {
+    for_each = contains(keys(local.postgres_consumer_clusters), each.key) ? [each.key] : []
+    content {
+      security_group = try(
+        proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer[rule.value].name,
+        local.postgres_consumer_group_names[rule.value]
+      )
+      comment = "Postgres consumer access (${rule.value})"
+    }
   }
 
   rule {
