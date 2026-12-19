@@ -149,7 +149,7 @@ variable "vms" {
     started = optional(bool, true)
 
     # Boot ORDER override; lower starts first. Unset keeps the VMID-derived
-    # order in modules/proxmox-vm/main.tf, so this is a no-op until a guest
+    # order in modules/proxmox-vm/locals.tf, so this is a no-op until a guest
     # sets it. See docs/CONTAINER_SCHEMA.md.
     startup_order = optional(number)
 
