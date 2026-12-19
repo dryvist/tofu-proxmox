@@ -109,3 +109,75 @@ run "postgres_pgbackrest_exporter_rule_omitted_without_scraper" {
     error_message = "The pgBackRest exporter rule must be absent when no Prometheus scraper source is configured."
   }
 }
+
+run "empty_database_consumers_preserve_the_existing_postgres_rules" {
+  command = plan
+
+  variables {
+    manage_shared          = true
+    database_consumers     = []
+    postgres_container_ids = { "postgres-apps" = 602000 }
+  }
+
+  assert {
+    condition = (
+      local.postgres_services_rules == concat(
+        [{
+          proto   = "tcp"
+          dport   = tostring(var.pipeline_constants.service_ports.postgres_default)
+          source  = join(",", var.internal_networks)
+          comment = "Postgres (TCP ${var.pipeline_constants.service_ports.postgres_default}) from internal"
+        }],
+        [{
+          proto   = "tcp"
+          dport   = tostring(var.pipeline_constants.service_ports.pgbackrest_exporter)
+          source  = var.prometheus_scraper_trusted_src
+          comment = "pgBackRest exporter scrape from the Prometheus scraper"
+        }]
+      ) &&
+      length(proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer) == 0 &&
+      [for rule in proxmox_virtual_environment_firewall_rules.postgres_container["postgres-apps"].rule : rule.comment] == [
+        "Internal access (SSH, ICMP)",
+        "Postgres (TCP/${local.svc_ports.postgres_default})",
+        "Outbound to internal only",
+      ]
+    )
+    error_message = "An empty database consumer list must keep the existing PostgreSQL allow rules and guest attachments unchanged."
+  }
+}
+
+run "database_consumer_adds_one_area_rule_to_its_cluster_only" {
+  command = plan
+
+  variables {
+    manage_shared = true
+    database_consumers = [{
+      name        = "synthetic_app"
+      cluster     = "postgres-apps"
+      source_area = "synthetic_area"
+    }]
+    network_cidrs = {
+      synthetic_area = "198.18.40.0/24"
+    }
+    postgres_container_ids = {
+      "postgres-apps" = 602000
+      "postgres"      = 303000
+    }
+  }
+
+  assert {
+    condition = (
+      length(proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer) == 1 &&
+      length(proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer["postgres-apps"].rule) == 1 &&
+      proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer["postgres-apps"].rule[0].type == "in" &&
+      proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer["postgres-apps"].rule[0].action == "ACCEPT" &&
+      proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer["postgres-apps"].rule[0].proto == "tcp" &&
+      proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer["postgres-apps"].rule[0].dport == tostring(local.svc_ports.postgres_default) &&
+      proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer["postgres-apps"].rule[0].source == "198.18.40.0/24" &&
+      strcontains(proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer["postgres-apps"].rule[0].comment, "synthetic_area") &&
+      length([for rule in proxmox_virtual_environment_firewall_rules.postgres_container["postgres-apps"].rule : rule if rule.comment == "Postgres consumer access (postgres-apps)"]) == 1 &&
+      length([for rule in proxmox_virtual_environment_firewall_rules.postgres_container["postgres"].rule : rule if startswith(rule.comment, "Postgres consumer access")]) == 0
+    )
+    error_message = "A database consumer must add exactly one TCP/5432 area rule and attach it only to its named PostgreSQL cluster guest."
+  }
+}

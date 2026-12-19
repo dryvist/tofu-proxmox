@@ -168,6 +168,7 @@ module "homelab" {
 
   acme_accounts           = try(local.deployment.acme_accounts, {})
   acme_certificates       = try(local.deployment.acme_certificates, {})
+  database_consumers      = var.database_consumers
   ansible_cloud_init_file = "${path.root}/${try(local.deployment.ansible_cloud_init_file, "cloud-init/ansible-server-example.yml")}"
   bridge                  = try(local.deployment.bridge, "vmbr0")
   containers              = local.containers
