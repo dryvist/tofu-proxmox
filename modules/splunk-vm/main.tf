@@ -176,7 +176,7 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
     # Mirrors the container NIC pattern (vlan_id = vlan_ids[guest.vlan]); without
     # this the VM sits on vmbr0's untagged native instead of its own VLAN.
     vlan_id    = var.vlan_id
-    rate_limit = local.guest_caps.network_rate_limit
+    rate_limit = coalesce(var.network_rate_limit, 0)
   }
 
   clone {

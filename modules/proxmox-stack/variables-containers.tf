@@ -4,13 +4,18 @@ variable "containers" {
   description = "Map of containers to create"
   type = map(object({
     vm_id = number
-    # Omit to get the generated name (<app>-<vm_id>); a declared value is kept as-is.
+    # Omit to get the generated name (<app>-<vm_id>, local.guest_hostname_containers
+    # in locals-guest-naming.tf); a declared value is kept as-is until its
+    # rename wave. See docs/GUEST_NAMING.md.
     hostname    = optional(string)
     description = optional(string)
-    summary     = optional(string)
-    tags        = optional(list(string), ["terraform", "container"])
-    pool_id     = optional(string)
-    tier        = optional(string)
+
+    # One-line board subtitle; description is placement rationale, too long for a link.
+    summary = optional(string)
+
+    tags    = optional(list(string), ["terraform", "container"])
+    pool_id = optional(string)
+    tier    = optional(string)
 
     # Service VLAN name (required), a key in network_cidrs. IP =
     # cidrhost(network_cidrs[vlan], vm_id) unless ip_config.ipv4_address pins one
@@ -18,6 +23,10 @@ variable "containers" {
     # vlan_ids yields an UNTAGGED NIC (native VLAN, e.g. mgmt_native).
     vlan = string
 
+    # DNS-first addressing: the guest takes its address by DHCP and is
+    # referenced by FQDN everywhere; the default for ordinary guests. Set
+    # false ONLY for network/critical guests, which pin ip_config.ipv4_address.
+    # See docs/CONTAINER_SCHEMA.md.
     dhcp = optional(bool, false)
 
     # Node placement is REQUIRED; the former silent fallback to var.proxmox_node
