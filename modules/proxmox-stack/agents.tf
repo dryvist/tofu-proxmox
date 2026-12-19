@@ -95,10 +95,17 @@ locals {
       {
         display          = agent.display
         purpose          = agent.purpose
+        packs            = agent.packs
+        domains          = agent.domains
+        capabilities     = agent.capabilities
         owns             = agent.owns
         router_key_class = agent.router_key_class
         trust_tier       = agent.trust_tier == null ? "untrusted" : agent.trust_tier
       },
+      agent.group == null ? {} : { group = agent.group },
+      agent.avatar == null ? {} : { avatar = agent.avatar },
+      agent.persona == null ? {} : { persona = agent.persona },
+      agent.eval == null ? {} : { eval = agent.eval },
       agent.name == null ? {} : {
         container = input_key
         hostname  = try(local.guest_hostname_containers[input_key], "")
