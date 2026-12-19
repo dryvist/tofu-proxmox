@@ -97,6 +97,39 @@ expected_resources = {
 }
 ```
 
+## Resource caps and node headroom
+
+Every guest is capped. An unset cap takes the module default, and `0` (Proxmox's
+"unlimited") is rejected, so no guest is uncapped by omission.
+
+| Field | Default | Applies to |
+| --- | --- | --- |
+| `cpu_limit` | `cpu_cores` | containers, VMs |
+| `cpu_units` | `100` (cgroup v2 weight) | containers, VMs |
+| `network_rate_limit` | `100` MB/s per NIC | containers, VMs |
+| `disk_iops`, `disk_mbps` | `15000` IOPS, `250` MB/s per disk and direction | VMs only |
+
+Proxmox has no IO cap for container volumes, so containers carry none.
+
+The defaults live in one place, `modules/guest-caps`. The Splunk guest takes
+them too, but its `disk` attribute is in `ignore_changes`, so its disk caps reach
+a recreated guest only; the live guest's disks take them by a supervised
+`qm set`.
+
+The node headroom law has two plan-time preconditions. Under it, a node keeps
+25% of its RAM free and no guest takes more than half of its cores or RAM.
+
+- `memory_budget_mb` is the RAM the node's guests may declare in total. Set it
+  to 75% of the node's RAM to keep the 25% reserve (`checks-node-memory.tf`).
+- `guest_max = { cpu_cores, memory_mb }` is the largest single guest the node
+  accepts. Set it to half the node's cores and RAM. A guest's `cpu_limit` (or,
+  unset, its `cpu_cores`) and `memory_dedicated` must fit
+  (`checks-node-headroom.tf`).
+
+A node that declares neither is not judged, so nodes join one at a time as their
+guests are sized to fit. CPU headroom is read back from monitoring after an
+apply; the plan does not sum cores.
+
 ## `mount_points` — additional volumes
 
 Mount points (additional volumes mounted into the container)
@@ -150,7 +183,7 @@ If omitted, `migrate` defaults to `true` when `ha_replication_target` is set and
 ## `startup_order` — boot ordering
 
 Unset, boot order is derived from the VMID in
-`modules/proxmox-container/main.tf` (and `modules/proxmox-vm/main.tf`, which
+`modules/proxmox-container/main.tf` (and `modules/proxmox-vm/locals.tf`, which
 carries the identical field for VMs): a guest below 1000 uses its VMID
 directly, everything else uses the VMID's thousands prefix. That encodes tier
 only by accident of the numbering scheme, so a legacy three-digit guest sorts

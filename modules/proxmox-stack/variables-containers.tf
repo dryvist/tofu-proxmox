@@ -17,11 +17,10 @@ variable "containers" {
     pool_id = optional(string)
     tier    = optional(string)
 
-    # Service VLAN name (required). Selects the guest's subnet + 802.1Q tag:
-    # IP = cidrhost(network_cidrs[vlan], vm_id) (unless ip_config.ipv4_address
-    # pins a static address, or dhcp = true); NIC vlan_id = vlan_ids[vlan].
-    # Must be a key in network_cidrs; a key ABSENT from vlan_ids yields an
-    # UNTAGGED NIC (native VLAN, e.g. mgmt_native).
+    # Service VLAN name (required), a key in network_cidrs. IP =
+    # cidrhost(network_cidrs[vlan], vm_id) unless ip_config.ipv4_address pins one
+    # or dhcp = true; NIC vlan_id = vlan_ids[vlan], and a key ABSENT from
+    # vlan_ids yields an UNTAGGED NIC (native VLAN, e.g. mgmt_native).
     vlan = string
 
     # DNS-first addressing: the guest takes its address by DHCP and is
@@ -41,6 +40,10 @@ variable "containers" {
     cpu_cores        = optional(number, 2)
     memory_dedicated = optional(number, 512)
     memory_swap      = optional(number)
+    # Caps; unset takes the proxmox-container module defaults.
+    cpu_limit          = optional(number)
+    cpu_units          = optional(number)
+    network_rate_limit = optional(number)
 
     # Storage
     root_disk = optional(object({
@@ -130,10 +133,8 @@ variable "containers" {
     # A guest whose loss stops other services; needs a replica (checks-critical-replica.tf).
     critical = optional(bool, false)
 
-    # Ansible connection method published in ansible_inventory
-    # (inventory_publish.tf). Every container defaults to the pct transport; a
-    # no-op until an sshd-ready container is flipped to "ssh" after SSH-CA trust
-    # is verified. Mirrors var.vms[k].ansible_connection (variables-vms.tf).
+    # Ansible transport published in ansible_inventory (inventory_publish.tf);
+    # flip to "ssh" only after SSH-CA trust is verified.
     ansible_connection = optional(string, "community.proxmox.proxmox_pct_remote")
 
     # LXC features: nesting=true for Docker in an unprivileged LXC; setting any

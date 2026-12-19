@@ -26,6 +26,11 @@ variable "containers" {
     cpu_cores        = optional(number, 1)
     memory_dedicated = optional(number, 512)
     memory_swap      = optional(number)
+    # Caps. Null takes the module default (cpu_limit = cpu_cores, cpu_units = 100,
+    # network_rate_limit = 100 MB/s); 0 means "unlimited" to Proxmox and is rejected.
+    cpu_limit          = optional(number)
+    cpu_units          = optional(number)
+    network_rate_limit = optional(number)
 
     # Storage
     root_disk = optional(object({
@@ -123,6 +128,28 @@ variable "containers" {
     }), { nesting = true, keyctl = false, fuse = false, mount = [] })
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for k, v in var.containers : v.cpu_limit == null || (v.cpu_limit > 0 && v.cpu_limit <= v.cpu_cores)
+    ])
+    error_message = "containers.<name>.cpu_limit must be above 0 and at most cpu_cores; 0 would remove the cap."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.containers :
+      v.cpu_units == null || (floor(v.cpu_units) == v.cpu_units && v.cpu_units >= 1 && v.cpu_units <= 10000)
+    ])
+    error_message = "containers.<name>.cpu_units must be a whole number from 1 to 10000 (Proxmox CPU weight under cgroup v2)."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.containers : v.network_rate_limit == null || v.network_rate_limit > 0
+    ])
+    error_message = "containers.<name>.network_rate_limit must be above 0 MB/s; 0 would remove the cap."
+  }
 }
 
 variable "domain" {

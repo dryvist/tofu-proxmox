@@ -18,6 +18,16 @@
 # The tag only ever ADDS `nesting`: any explicitly-declared feature still applies
 # (logical OR), so a non-docker container is unaffected.
 locals {
+  # Every guest is capped: an unset field takes the shared default
+  # (modules/guest-caps), so no guest can be uncapped by omission.
+  guest_caps = {
+    for k, c in var.containers : k => {
+      cpu_limit          = coalesce(c.cpu_limit, c.cpu_cores)
+      cpu_units          = coalesce(c.cpu_units, module.caps.defaults.cpu_units)
+      network_rate_limit = coalesce(c.network_rate_limit, module.caps.defaults.network_rate_limit)
+    }
+  }
+
   container_migrate = {
     for k, c in var.containers : k => coalesce(c.migrate, c.ha_replication_target != null)
   }

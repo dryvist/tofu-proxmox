@@ -45,11 +45,15 @@ variable "vms" {
     # Resource configuration
     cpu_cores = optional(number, 4)
     cpu_type  = optional(string, "x86-64-v2-AES")
-    # CPU weight relative to the other guests on the node; validated and
-    # applied by the proxmox-vm module. Unset keeps the provider default.
-    cpu_units        = optional(number)
-    memory_dedicated = optional(number, 2048)
-    memory_floating  = optional(number)
+    # CPU weight and caps; validated and applied by the proxmox-vm module.
+    # Unset takes the module defaults, so no guest is uncapped.
+    cpu_units          = optional(number)
+    cpu_limit          = optional(number)
+    network_rate_limit = optional(number)
+    disk_iops          = optional(number)
+    disk_mbps          = optional(number)
+    memory_dedicated   = optional(number, 2048)
+    memory_floating    = optional(number)
     # See the extended rationale on this field in the proxmox-vm module
     # variables: default false, opt in per-guest to make a later
     # memory_dedicated raise reboot-free.

@@ -20,10 +20,17 @@ variable "vms" {
     # VMs inherit all host CPU features. Not portable across different CPUs.
     cpu_type = optional(string, "host")
     # Proxmox CPU weight relative to the other guests on the node (cgroup v2
-    # range 1-10000); unset keeps the provider-computed default.
-    cpu_units        = optional(number)
-    memory_dedicated = optional(number, 1024)
-    memory_floating  = optional(number)
+    # range 1-10000); unset takes the module default of 100.
+    cpu_units = optional(number)
+    # Caps. Null takes the module default (cpu_limit = cpu_cores, 100 MB/s per NIC,
+    # 15000 IOPS and 250 MB/s per disk and direction). 0 means "unlimited" to
+    # Proxmox and is rejected.
+    cpu_limit          = optional(number)
+    network_rate_limit = optional(number)
+    disk_iops          = optional(number)
+    disk_mbps          = optional(number)
+    memory_dedicated   = optional(number, 1024)
+    memory_floating    = optional(number)
     # Enables reboot-free memory raises: PVE only skips the reboot on a
     # memory_dedicated increase when "memory" is in the hotplug set AND NUMA
     # is on (memory hotplug's own prerequisite). Defaults false so no
@@ -162,6 +169,21 @@ variable "vms" {
 
   # VGA type is validated against allowed types
   # Allowed values: std, cirrus, vmware, qxl
+
+  validation {
+    condition = alltrue([
+      for k, v in var.vms : v.cpu_limit == null || (v.cpu_limit > 0 && v.cpu_limit <= v.cpu_cores)
+    ])
+    error_message = "vms.<name>.cpu_limit must be above 0 and at most cpu_cores; 0 would remove the cap."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.vms :
+      alltrue([for cap in [v.network_rate_limit, v.disk_iops, v.disk_mbps] : cap == null || cap > 0])
+    ])
+    error_message = "vms.<name>.network_rate_limit, disk_iops and disk_mbps must be above 0; 0 would remove the cap."
+  }
 
   validation {
     condition = alltrue([

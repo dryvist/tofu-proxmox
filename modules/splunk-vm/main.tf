@@ -90,6 +90,8 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
   cpu {
     cores      = var.cpu_cores
     type       = var.cpu_type
+    limit      = var.cpu_cores
+    units      = local.guest_caps.cpu_units
     hotplugged = 0
   }
 
@@ -107,6 +109,12 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
     iothread     = true
     ssd          = false
     discard      = "ignore"
+    speed {
+      iops_read  = local.guest_caps.disk_iops
+      iops_write = local.guest_caps.disk_iops
+      read       = local.guest_caps.disk_mbps
+      write      = local.guest_caps.disk_mbps
+    }
   }
 
   # Data disk for Splunk index storage (mounted at /opt/splunk)
@@ -120,6 +128,12 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
       iothread     = true
       ssd          = false
       discard      = "ignore"
+      speed {
+        iops_read  = local.guest_caps.disk_iops
+        iops_write = local.guest_caps.disk_iops
+        read       = local.guest_caps.disk_mbps
+        write      = local.guest_caps.disk_mbps
+      }
     }
   }
 
@@ -145,6 +159,12 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
       iothread     = disk.value.iothread
       ssd          = disk.value.ssd
       discard      = disk.value.discard
+      speed {
+        iops_read  = local.guest_caps.disk_iops
+        iops_write = local.guest_caps.disk_iops
+        read       = local.guest_caps.disk_mbps
+        write      = local.guest_caps.disk_mbps
+      }
     }
   }
 
@@ -155,7 +175,8 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
     # 802.1Q tag onto the service VLAN (siem). Null/0 = untagged native.
     # Mirrors the container NIC pattern (vlan_id = vlan_ids[guest.vlan]); without
     # this the VM sits on vmbr0's untagged native instead of its own VLAN.
-    vlan_id = var.vlan_id
+    vlan_id    = var.vlan_id
+    rate_limit = local.guest_caps.network_rate_limit
   }
 
   clone {
@@ -242,6 +263,9 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
       # the whole `disk` attribute ignored is therefore the only safe state today.
       # CONSEQUENCE: while `disk` stays ignored, the var.tiered_disks blocks above
       # produce NO plan diff and will NOT attach on apply.
+      # The same holds for the `speed` caps on every disk block: they reach a
+      # recreated guest only. The live guest's disks take them by a supervised
+      # `qm set`.
       # Attaching them requires reconciling the live disks into state and then
       # removing this entry under a reviewed apply, so bpg matches existing disks
       # by interface. That is a human-supervised procedure, documented privately.
