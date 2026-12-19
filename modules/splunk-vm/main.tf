@@ -263,6 +263,9 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
       # the whole `disk` attribute ignored is therefore the only safe state today.
       # CONSEQUENCE: while `disk` stays ignored, the var.tiered_disks blocks above
       # produce NO plan diff and will NOT attach on apply.
+      # The same holds for the `speed` caps on every disk block: they reach a
+      # recreated guest only. The live guest's disks take them by a supervised
+      # `qm set`.
       # Attaching them requires reconciling the live disks into state and then
       # removing this entry under a reviewed apply, so bpg matches existing disks
       # by interface. That is a human-supervised procedure, documented privately.

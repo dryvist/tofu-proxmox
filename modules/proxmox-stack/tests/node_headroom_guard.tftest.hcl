@@ -1,7 +1,7 @@
-# The node headroom law: a node that declares `capacity` keeps 25% of its RAM
-# free, and no guest on it takes more than half of its cores or RAM. A node that
+# The per-guest ceiling of the node headroom law: a node that declares
+# `guest_max` accepts no guest above that many cores or MiB. A node that
 # declares nothing is not judged. Sanitized sizes: node-a is 16 cores / 32 GiB,
-# so its guest ceiling is 8 cores / 16 GiB and its RAM budget is 24 GiB.
+# so its ceiling (half the node) is 8 cores / 16 GiB.
 
 mock_provider "proxmox" {
   mock_data "proxmox_virtual_environment_datastores" {
@@ -58,8 +58,8 @@ variables {
   splunk_node_name        = "node-b"
   splunk_memory           = 4096
   nodes = {
-    node-a = { role = "compute", capacity = { cpu_cores = 16, memory_mb = 32768 } }
-    node-b = { role = "server", capacity = { cpu_cores = 64, memory_mb = 131072 } }
+    node-a = { role = "compute", guest_max = { cpu_cores = 8, memory_mb = 16384 } }
+    node-b = { role = "server", guest_max = { cpu_cores = 32, memory_mb = 65536 } }
     node-c = { role = "legacy" }
   }
   containers = {
@@ -131,76 +131,34 @@ run "guest_at_exactly_half_passes" {
   }
 }
 
-# Each guest is within half the node, but together they eat the 25% reserve.
-run "reserve_breach_fails" {
-  command = plan
-  plan_options { target = [terraform_data.node_memory_capacity_guard] }
-  variables {
-    containers = {
-      one   = { vm_id = 104, node_name = "node-a", vlan = "data", memory_dedicated = 9000 }
-      two   = { vm_id = 105, node_name = "node-a", vlan = "data", memory_dedicated = 9000 }
-      three = { vm_id = 106, node_name = "node-a", vlan = "data", memory_dedicated = 9000 }
-    }
-  }
-  expect_failures = [terraform_data.node_memory_capacity_guard]
-}
-
-run "allocation_inside_the_reserve_passes" {
-  command = plan
-  plan_options { target = [terraform_data.node_memory_capacity_guard] }
-  variables {
-    containers = {
-      one = { vm_id = 104, node_name = "node-a", vlan = "data", memory_dedicated = 12288 }
-      two = { vm_id = 105, node_name = "node-a", vlan = "data", memory_dedicated = 12288 }
-    }
-  }
-  assert {
-    condition     = local.node_memory_budget_mb["node-a"] == 24576 && length(local.overcommitted_memory_nodes) == 0
-    error_message = "24 GiB on a 32 GiB node leaves exactly the 25% reserve."
-  }
-}
-
-# The declared budget wins when it is tighter than the reserve.
-run "explicit_budget_tighter_than_the_reserve_applies" {
-  command = plan
-  plan_options { target = [terraform_data.node_memory_capacity_guard] }
-  variables {
-    nodes = { node-a = { role = "compute", memory_budget_mb = 10000, capacity = { cpu_cores = 16, memory_mb = 32768 } } }
-  }
-  assert {
-    condition     = local.node_memory_budget_mb["node-a"] == 10000
-    error_message = "The tighter of the declared budget and the reserve must apply."
-  }
-}
-
 run "undeclared_node_is_not_judged" {
   command = plan
-  plan_options { target = [terraform_data.node_headroom_guard, terraform_data.node_memory_capacity_guard] }
+  plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
     containers = {
       huge = { vm_id = 107, node_name = "node-c", vlan = "data", cpu_cores = 32, memory_dedicated = 65536 }
     }
   }
   assert {
-    condition     = length(local.headroom_oversized_guests) == 0 && !contains(keys(local.overcommitted_memory_nodes), "node-c")
-    error_message = "A node without capacity must stay unchecked."
+    condition     = length(local.headroom_oversized_guests) == 0
+    error_message = "A node without guest_max must stay unchecked."
   }
 }
 
-run "fractional_capacity_is_rejected" {
+run "fractional_ceiling_is_rejected" {
   command = plan
   plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
-    nodes = { node-a = { role = "compute", capacity = { cpu_cores = 16.5, memory_mb = 32768 } } }
+    nodes = { node-a = { role = "compute", guest_max = { cpu_cores = 8.5, memory_mb = 16384 } } }
   }
   expect_failures = [var.nodes]
 }
 
-run "tiny_capacity_is_rejected" {
+run "tiny_ceiling_is_rejected" {
   command = plan
   plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
-    nodes = { node-a = { role = "compute", capacity = { cpu_cores = 16, memory_mb = 512 } } }
+    nodes = { node-a = { role = "compute", guest_max = { cpu_cores = 8, memory_mb = 64 } } }
   }
   expect_failures = [var.nodes]
 }

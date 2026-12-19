@@ -1,13 +1,17 @@
-# Every guest is capped: an unset field takes the default, so no guest can be
-# uncapped by omission. Keep the defaults equal to modules/proxmox-container/locals.tf.
+# Every guest is capped: an unset field takes the shared default
+# (modules/guest-caps), so no guest can be uncapped by omission.
+module "caps" {
+  source = "../guest-caps"
+}
+
 locals {
   guest_caps = {
     for k, v in var.vms : k => {
       cpu_limit          = coalesce(v.cpu_limit, v.cpu_cores)
-      cpu_units          = coalesce(v.cpu_units, 100)
-      network_rate_limit = coalesce(v.network_rate_limit, 100)
-      disk_iops          = coalesce(v.disk_iops, 15000)
-      disk_mbps          = coalesce(v.disk_mbps, 250)
+      cpu_units          = coalesce(v.cpu_units, module.caps.defaults.cpu_units)
+      network_rate_limit = coalesce(v.network_rate_limit, module.caps.defaults.network_rate_limit)
+      disk_iops          = coalesce(v.disk_iops, module.caps.defaults.disk_iops)
+      disk_mbps          = coalesce(v.disk_mbps, module.caps.defaults.disk_mbps)
     }
   }
 

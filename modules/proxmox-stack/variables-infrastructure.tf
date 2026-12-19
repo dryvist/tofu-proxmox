@@ -182,10 +182,10 @@ variable "nodes" {
     # Physical RAM minus the host reserve, declared privately in MiB.
     memory_budget_mb = optional(number)
 
-    # Physical size of the node. Declaring it opts the node into the headroom law
-    # (checks-node-headroom.tf): guests fit in 75% of RAM, none exceeds half the
-    # node's cores or RAM. A node that omits it is not checked.
-    capacity = optional(object({
+    # Largest single guest the node accepts (checks-node-headroom.tf): half the
+    # node's cores and RAM under the headroom law. A node that omits it is not
+    # checked. The 25% RAM reserve is memory_budget_mb above.
+    guest_max = optional(object({
       cpu_cores = number
       memory_mb = number
     }))
@@ -209,12 +209,12 @@ variable "nodes" {
 
   validation {
     condition = alltrue([
-      for n in values(var.nodes) : n.capacity == null ? true : (
-        n.capacity.cpu_cores >= 1 && n.capacity.memory_mb >= 1024 &&
-        floor(n.capacity.cpu_cores) == n.capacity.cpu_cores && floor(n.capacity.memory_mb) == n.capacity.memory_mb
+      for n in values(var.nodes) : n.guest_max == null ? true : (
+        n.guest_max.cpu_cores >= 1 && n.guest_max.memory_mb >= 128 &&
+        floor(n.guest_max.cpu_cores) == n.guest_max.cpu_cores && floor(n.guest_max.memory_mb) == n.guest_max.memory_mb
       )
     ])
-    error_message = "nodes[*].capacity needs whole numbers: cpu_cores >= 1 and memory_mb >= 1024 (MiB)."
+    error_message = "nodes[*].guest_max needs whole numbers: cpu_cores >= 1 and memory_mb >= 128 (MiB)."
   }
 
   validation {

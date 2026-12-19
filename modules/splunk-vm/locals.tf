@@ -1,10 +1,9 @@
-# The Splunk guest is capped like every other guest. Keep these equal to the
-# defaults in modules/proxmox-vm/locals.tf.
+# The Splunk guest takes the shared cap defaults (modules/guest-caps), like every
+# other guest.
+module "caps" {
+  source = "../guest-caps"
+}
+
 locals {
-  guest_caps = {
-    cpu_units          = 100
-    network_rate_limit = 100
-    disk_iops          = 15000
-    disk_mbps          = 250
-  }
+  guest_caps = module.caps.defaults
 }

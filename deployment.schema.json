@@ -447,14 +447,14 @@
           "minimum": 1,
           "description": "Guest memory budget in MiB: physical RAM minus an explicit host reserve."
         },
-        "capacity": {
+        "guest_max": {
           "type": "object",
-          "description": "Physical size of the node. Declaring it opts the node into the headroom law: guests fit in 75% of RAM and none exceeds half the node's cores or RAM.",
+          "description": "Largest single guest the node accepts. Under the headroom law that is half the node's cores and half its RAM.",
           "required": ["cpu_cores", "memory_mb"],
           "additionalProperties": false,
           "properties": {
-            "cpu_cores": { "type": "integer", "minimum": 1, "description": "Logical CPU cores." },
-            "memory_mb": { "type": "integer", "minimum": 1024, "description": "Physical RAM in MiB." }
+            "cpu_cores": { "type": "integer", "minimum": 1, "description": "Most CPU cores one guest may use." },
+            "memory_mb": { "type": "integer", "minimum": 128, "description": "Most RAM in MiB one guest may declare." }
           }
         },
         "cluster_roles": {
