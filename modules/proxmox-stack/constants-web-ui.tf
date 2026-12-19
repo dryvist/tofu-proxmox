@@ -15,6 +15,7 @@ locals {
     homebox_web       = 7745
     zammad_web        = 8080 # nginx in-guest, own container IP (independent of nautobot's 8080); Traefik-fronted
     homeassistant_web = 8123
+    bambuddy_web      = 8000
     openproject_web   = 80
     prometheus_web    = 9090
     youtrack_web      = 8080

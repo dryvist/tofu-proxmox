@@ -542,6 +542,15 @@ run "admin_ingress_rows_keep_the_previous_private_set" {
     )
     error_message = "Home Assistant must keep both unauthenticated aliases on one backend, with only hass on dashboards."
   }
+
+  assert {
+    condition = length([
+      for route in local.ingress : route
+      if route.name == "bambuddy" && route.owner == "homeassistant" &&
+      route.port == local.pipeline_constants.service_ports.bambuddy_web && route.port == 8000 && route.sso
+    ]) == 1
+    error_message = "Bambuddy must publish one SSO-gated ingress route on the Home Assistant backend at port 8000."
+  }
 }
 
 run "access_off_needs_the_apps_own_login" {
