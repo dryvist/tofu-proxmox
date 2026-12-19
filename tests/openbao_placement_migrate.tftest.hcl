@@ -2,12 +2,19 @@
 # container for target-aware migration resolution.
 mock_provider "aws" {}
 
+mock_provider "vault" {}
+
+variables {
+  deployment_backend = "s3"
+}
+
 run "generated_peer_migration_preserves_explicit_values_and_target" {
   command = plan
 
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
