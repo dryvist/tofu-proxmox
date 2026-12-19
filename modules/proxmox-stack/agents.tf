@@ -106,6 +106,14 @@ locals {
       agent.native_binding_ref == null ? {} : {
         native_binding_ref = agent.native_binding_ref
       },
+      agent.secret_paths == null ? {} : {
+        secret_paths = [
+          for p in agent.secret_paths : merge(
+            { zone = p.zone, service = p.service, instance = p.instance, access = p.access },
+            p.optional == null ? {} : { optional = p.optional }
+          )
+        ]
+      },
       agent.name == null || agent.specializations != null ? {
         specializations = agent.specializations == null ? [] : agent.specializations
       } : {},

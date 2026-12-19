@@ -142,6 +142,49 @@ run "agent_roster_projects_two_agents" {
   }
 }
 
+run "agent_secret_paths_are_only_published_to_the_declaring_agent" {
+  command = plan
+
+  variables {
+    containers = {
+      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-2" = { vm_id = 241, node_name = "node-example", vlan = "apps" }
+    }
+    agents = {
+      "agent-example-1" = {
+        name         = "example-one"
+        display      = "Example One"
+        purpose      = "Search example records"
+        secret_paths = [
+          { zone = "ext-saas", service = "notion", instance = "example-agent", access = "ro" }
+        ]
+      }
+      "agent-example-2" = {
+        name    = "example-two"
+        display = "Example Two"
+        purpose = "Answer example requests"
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      length(output.ansible_inventory.agents["example-one"].secret_paths) == 1 &&
+      output.ansible_inventory.agents["example-one"].secret_paths[0].zone == "ext-saas" &&
+      output.ansible_inventory.agents["example-one"].secret_paths[0].service == "notion" &&
+      output.ansible_inventory.agents["example-one"].secret_paths[0].instance == "example-agent" &&
+      output.ansible_inventory.agents["example-one"].secret_paths[0].access == "ro" &&
+      sort(keys(output.ansible_inventory.agents["example-one"].secret_paths[0])) == tolist(["access", "instance", "service", "zone"])
+    )
+    error_message = "The roster must publish exactly the declared secret path without an unset optional flag."
+  }
+
+  assert {
+    condition     = !contains(keys(output.ansible_inventory.agents["example-two"]), "secret_paths")
+    error_message = "Agents without secret_paths must not receive that roster field."
+  }
+}
+
 run "logical_owner_is_published_without_physical_identity" {
   command = plan
 
@@ -663,6 +706,26 @@ run "agent_trust_tier_must_be_valid" {
   variables {
     agents = {
       "agent-example-1" = { name = "research-scout", display = "Scout", purpose = "Search records", trust_tier = "bogus" }
+    }
+  }
+
+  expect_failures = [var.agents]
+}
+
+run "agent_secret_paths_access_must_be_valid" {
+  command = plan
+
+  variables {
+    agents = {
+      "example-owner" = {
+        display            = "Example Owner"
+        purpose            = "Exercise secret path access validation"
+        trust_tier         = "trusted"
+        native_binding_ref = "tests/runtime/example-owner"
+        secret_paths = [
+          { zone = "ext-saas", service = "notion", instance = "example-agent", access = "read" }
+        ]
+      }
     }
   }
 
