@@ -5,12 +5,19 @@
 
 mock_provider "aws" {}
 
+mock_provider "vault" {}
+
+variables {
+  deployment_backend = "s3"
+}
+
 run "integer_peers_keep_ordinal_identity" {
   command = plan
 
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -65,6 +72,7 @@ run "object_peer_takes_app_vm_id_name" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -114,6 +122,7 @@ run "object_peer_explicit_hostname_wins" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -164,6 +173,7 @@ run "object_peer_at_vm_id_base_fails" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -206,6 +216,7 @@ run "object_peer_octet_below_2_fails" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -249,6 +260,7 @@ run "object_peer_octet_above_254_fails" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }

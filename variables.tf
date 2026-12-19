@@ -63,8 +63,31 @@ variable "deployment_key" {
   default     = "deployment.json"
 }
 
+variable "deployment_backend" {
+  description = "Where the stored desired-state document is read from when no local file exists: \"kv\" (OpenBao KV) or \"s3\" (the object store)."
+  type        = string
+  default     = "kv"
+
+  validation {
+    condition     = contains(["kv", "s3"], var.deployment_backend)
+    error_message = "deployment_backend must be \"kv\" or \"s3\"."
+  }
+}
+
+variable "deployment_kv_mount" {
+  description = "OpenBao KV v2 mount holding the desired-state document"
+  type        = string
+  default     = "config"
+}
+
+variable "deployment_kv_path" {
+  description = "Path of the desired-state document in the KV mount; its `json` field holds the document"
+  type        = string
+  default     = "iac/deployment"
+}
+
 variable "deployment_file" {
-  description = "Root-relative path to a local desired-state file, checked before the RustFS fallback. Overridable so tftest can point it at a fixture without a real deployment.json in the working directory."
+  description = "Root-relative path to a local desired-state file, checked before the stored copy. Overridable so tftest can point it at a fixture without a real deployment.json in the working directory."
   type        = string
   default     = "deployment.json"
 }

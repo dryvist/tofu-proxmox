@@ -1,9 +1,18 @@
-# Covers both desired-state sources plus the guards that gate them. Scoped
+# Covers the desired-state sources (local file, OpenBao KV, object store) plus the
+# guards that gate them. Scoped
 # to plan_options.target in every run, else a plan of the whole root also
 # has to satisfy imports.tf's unconditional `import` blocks and
 # module.homelab's own arguments, unrelated to this file.
 
 mock_provider "aws" {}
+
+mock_provider "vault" {}
+
+# Every run below that overrides the object-store source needs that backend; the
+# KV runs select theirs.
+variables {
+  deployment_backend = "s3"
+}
 
 run "file_absent_falls_back_to_s3" {
   command = plan
@@ -11,6 +20,7 @@ run "file_absent_falls_back_to_s3" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -52,6 +62,98 @@ run "file_absent_falls_back_to_s3" {
   }
 }
 
+run "kv_backend_reads_the_document_and_stamps_its_revision" {
+  command = plan
+
+  variables {
+    deployment_backend = "kv"
+  }
+
+  plan_options {
+    target = [
+      data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
+      output.deployment_validated,
+    ]
+  }
+
+  override_data {
+    target = data.vault_kv_secret_v2.deployment
+    values = {
+      data = {
+        json = <<-JSON
+          {
+            "containers": {"c1": {"vm_id": 100, "hostname": "c1", "vlan": "lan_main", "node_name": "n1"}},
+            "nodes": {"n1": {"role": "node-1", "cluster_roles": ["storage"]}},
+            "pools": {"p1": {}},
+            "proxmox_node": "n1",
+            "proxmox_user": "terraform@pve",
+            "domain": "kv-source.example",
+            "network_cidrs": {"ai": "198.18.0.0/24", "siem": "203.0.113.0/24", "lan_main": "192.0.2.0/24"},
+            "vm_ssh_public_key": "ssh-ed25519 AAAAtest fixture"
+          }
+        JSON
+      }
+      created_time = "2026-12-19T07:08:49.369391473Z"
+    }
+  }
+
+  assert {
+    condition     = length(data.vault_kv_secret_v2.deployment) == 1 && length(data.aws_s3_object.deployment) == 0
+    error_message = "with the kv backend and no local file, only the KV document must be planned."
+  }
+
+  assert {
+    condition     = local.deployment.domain == "kv-source.example"
+    error_message = "the KV document's json field should have reached local.deployment through the shared precondition path."
+  }
+
+  assert {
+    condition     = local.desired_state_etag == "kv:2026-12-19T07:08:49.369391473Z"
+    error_message = "desired_state_etag should name the KV document's current revision time on this path."
+  }
+}
+
+run "file_present_skips_kv" {
+  command = plan
+
+  variables {
+    deployment_backend = "kv"
+    deployment_file    = "tests/fixtures/deployment.json.example"
+  }
+
+  plan_options {
+    target = [
+      data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
+      output.deployment_validated,
+    ]
+  }
+
+  assert {
+    condition     = length(data.vault_kv_secret_v2.deployment) == 0
+    error_message = "with a local deployment.json, the KV document must not be read."
+  }
+}
+
+run "an_unknown_backend_is_rejected" {
+  command = plan
+
+  variables {
+    deployment_backend = "rustfs"
+  }
+
+  plan_options {
+    target = [
+      data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
+      output.deployment_validated,
+    ]
+  }
+
+  expect_failures = [var.deployment_backend]
+}
+
 run "file_present_skips_s3" {
   command = plan
 
@@ -62,6 +164,7 @@ run "file_present_skips_s3" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -92,6 +195,7 @@ run "file_present_empty_containers_fails_the_guard" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -104,7 +208,7 @@ run "file_present_empty_containers_fails_the_guard" {
 # Per-node services enter the same complete container map passed to the stack.
 run "generated_services_join_budgeted_containers" {
   command = plan
-  plan_options { target = [data.aws_s3_object.deployment, output.deployment_validated] }
+  plan_options { target = [data.aws_s3_object.deployment, data.vault_kv_secret_v2.deployment, output.deployment_validated] }
   override_data {
     target = data.aws_s3_object.deployment
     values = {

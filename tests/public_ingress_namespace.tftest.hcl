@@ -6,6 +6,10 @@ mock_provider "vault" {
 
 mock_provider "aws" {}
 
+variables {
+  deployment_backend = "s3"
+}
+
 mock_provider "proxmox" {}
 
 run "ingress_namespace_is_required_when_public_ingress_is_enabled" {
@@ -21,6 +25,7 @@ run "ingress_namespace_is_required_when_public_ingress_is_enabled" {
     # evaluating namespace validation before any ingress provider operations.
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -39,6 +44,7 @@ run "ingress_namespace_accepts_fixture_value" {
   plan_options {
     target = [
       data.aws_s3_object.deployment,
+      data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
