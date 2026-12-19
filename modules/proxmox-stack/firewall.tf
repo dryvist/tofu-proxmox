@@ -1,7 +1,5 @@
-# Firewall module call — extracted from main.tf into its own file so main.tf
-# stays under the shared _file-size workflow's 12 KB gate. This block grows
-# with every new service (each adds a *_container_ids pass), so it lives here
-# rather than crowding main.tf (same split rationale as the locals-*.tf files).
+# Firewall module call, kept separate from main.tf because each service adds
+# guest-ID inputs and the shared file-size gate is 12 KB.
 
 # The Prometheus scraper's own address — derived once from the inventory
 # (the prometheus-tagged container), never a literal, and reused by every
@@ -129,6 +127,7 @@ module "firewall" {
 
   # Postgres + Nautobot + Vikunja + Homebox containers — 5432 / 8080 / 3456 / 7745 from internal
   postgres_container_ids    = local.postgres_container_ids
+  database_consumers        = var.database_consumers
   nautobot_container_ids    = local.nautobot_container_ids
   vikunja_container_ids     = local.vikunja_container_ids
   homebox_container_ids     = local.homebox_container_ids
