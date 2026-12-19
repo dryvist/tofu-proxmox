@@ -1,6 +1,6 @@
-# The Splunk guest is capped like every other guest: CPU limit and weight, one
-# rate on the NIC, and an IOPS and bandwidth ceiling on every disk. Assertions
-# read the attributes ON THE RESOURCE, so removing the wiring from main.tf fails.
+# The Splunk guest's CPU and disks take the shared caps. Its NIC cap is opt-in:
+# unset leaves the NIC uncapped. Assertions read the attributes ON THE RESOURCE,
+# so removing the wiring from main.tf fails.
 
 mock_provider "proxmox" {
   mock_resource "proxmox_virtual_environment_file" {
@@ -23,7 +23,7 @@ variables {
   }
 }
 
-run "cpu_nic_and_every_disk_are_capped" {
+run "cpu_and_every_disk_are_capped_nic_is_uncapped_by_default" {
   command = plan
 
   assert {
@@ -35,8 +35,8 @@ run "cpu_nic_and_every_disk_are_capped" {
   }
 
   assert {
-    condition     = proxmox_virtual_environment_vm.splunk_vm.network_device[0].rate_limit == 100
-    error_message = "The NIC must carry the 100 MB/s rate cap."
+    condition     = proxmox_virtual_environment_vm.splunk_vm.network_device[0].rate_limit == 0
+    error_message = "A Splunk VM without network_rate_limit must leave its NIC uncapped."
   }
 
   assert {
@@ -46,5 +46,18 @@ run "cpu_nic_and_every_disk_are_capped" {
       d.speed[0].read == 250 && d.speed[0].write == 250
     ])
     error_message = "The boot, data and tiered disks must each carry the IOPS and MB/s caps."
+  }
+}
+
+run "explicit_network_rate_limit_reaches_the_nic" {
+  command = plan
+
+  variables {
+    network_rate_limit = 50
+  }
+
+  assert {
+    condition     = proxmox_virtual_environment_vm.splunk_vm.network_device[0].rate_limit == 50
+    error_message = "The configured network_rate_limit must reach the VM NIC."
   }
 }

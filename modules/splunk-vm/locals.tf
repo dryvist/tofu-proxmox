@@ -1,5 +1,5 @@
-# The Splunk guest takes the shared cap defaults (modules/guest-caps), like every
-# other guest.
+# The Splunk guest's CPU and disk caps take the shared defaults
+# (modules/guest-caps); its NIC cap is opt-in.
 module "caps" {
   source = "../guest-caps"
 }
