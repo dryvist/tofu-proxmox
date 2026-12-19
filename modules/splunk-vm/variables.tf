@@ -161,6 +161,17 @@ variable "cpu_type" {
   default     = "host"
 }
 
+variable "network_rate_limit" {
+  description = "MB/s cap on the VM's NIC. Null leaves the NIC uncapped (Proxmox 0); setting it caps the NIC."
+  type        = number
+  default     = null
+
+  validation {
+    condition     = var.network_rate_limit == null || var.network_rate_limit > 0
+    error_message = "network_rate_limit must be above 0 MB/s; 0 would remove the cap."
+  }
+}
+
 variable "migrate" {
   description = "Whether a node_name change migrates the Splunk VM or destroys and recreates it. Must be true before any relocation — a recreate would destroy the index volumes."
   type        = bool
