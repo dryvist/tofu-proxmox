@@ -90,6 +90,18 @@ run "guest_over_half_the_ram_fails" {
   expect_failures = [terraform_data.node_headroom_guard]
 }
 
+# A VM keyed "splunk" is judged beside the standalone Splunk guest, not replaced by it.
+run "vm_named_splunk_is_still_judged" {
+  command = plan
+  plan_options { target = [terraform_data.node_headroom_guard] }
+  variables {
+    vms = {
+      splunk = { vm_id = 104, node_name = "node-a", vlan = "data", cpu_cores = 4, memory_dedicated = 20480 }
+    }
+  }
+  expect_failures = [terraform_data.node_headroom_guard]
+}
+
 # The ceiling is the guest's CPU cap, not its core count.
 run "cpu_limit_below_the_ceiling_passes" {
   command = plan
