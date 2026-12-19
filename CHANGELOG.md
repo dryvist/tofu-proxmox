@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.97.1](https://github.com/dryvist/tofu-proxmox/compare/v3.97.0...v3.97.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **splunk-vm:** make the NIC rate cap opt-in ([#1674](https://github.com/dryvist/tofu-proxmox/issues/1674)) ([841da94](https://github.com/dryvist/tofu-proxmox/commit/841da942755fc78819932a7ff68b6728f4ceff0f))
+
 ## [3.97.0](https://github.com/dryvist/tofu-proxmox/compare/v3.96.0...v3.97.0) (2026-12-19)
 
 

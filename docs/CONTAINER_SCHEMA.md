@@ -106,13 +106,14 @@ opt-in (see below). An explicit `0` (Proxmox's "unlimited") is rejected.
 | --- | --- | --- |
 | `cpu_limit` | `cpu_cores` | containers, VMs |
 | `cpu_units` | `100` (cgroup v2 weight) | containers, VMs |
-| `network_rate_limit` | VMs: `100` MB/s per NIC. Containers: none unless set | containers, VMs |
+| `network_rate_limit` | VMs from `proxmox-vm`: `100` MB/s per NIC. Splunk VM and containers: none unless set | containers, VMs |
 | `disk_iops`, `disk_mbps` | `15000` IOPS, `250` MB/s per disk and direction | VMs only |
 
 Proxmox has no IO cap for container volumes, so containers carry none. A
 container's NIC cap is opt-in because the provider reboots a running container
 whenever its network interface changes: setting `network_rate_limit` on a
-container restarts it on the next apply.
+container restarts it on the next apply. The Splunk VM's NIC cap is opt-in too;
+VMs from the `proxmox-vm` module keep the 100 MB/s default.
 
 The defaults live in one place, `modules/guest-caps`. The Splunk guest takes
 them too, but its `disk` attribute is in `ignore_changes`, so its disk caps reach
