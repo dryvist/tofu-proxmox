@@ -97,6 +97,29 @@ expected_resources = {
 }
 ```
 
+## Resource caps and node headroom
+
+Every guest is capped. An unset cap takes the module default, and `0` (Proxmox's
+"unlimited") is rejected, so no guest is uncapped by omission.
+
+| Field | Default | Applies to |
+| --- | --- | --- |
+| `cpu_limit` | `cpu_cores` | containers, VMs |
+| `cpu_units` | `100` (cgroup v2 weight) | containers, VMs |
+| `network_rate_limit` | `100` MB/s per NIC | containers, VMs |
+| `disk_iops`, `disk_mbps` | `15000` IOPS, `250` MB/s per disk and direction | VMs only |
+
+Proxmox has no IO cap for container volumes, so containers carry none.
+
+A node that declares `capacity = { cpu_cores, memory_mb }` opts into the
+headroom law: the sum of its guests' `memory_dedicated` stays within 75% of
+`memory_mb`, and no guest's `cpu_limit` or `memory_dedicated` exceeds half of the
+node's cores or RAM. Both are plan-time preconditions
+(`checks-node-memory.tf`, `checks-node-headroom.tf`). A node without `capacity`
+is not judged, so nodes join one at a time as their guests are sized to fit.
+CPU headroom is read back from monitoring after an apply; the plan does not sum
+cores.
+
 ## `mount_points` — additional volumes
 
 Mount points (additional volumes mounted into the container)
