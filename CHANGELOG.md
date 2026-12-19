@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.95.0](https://github.com/dryvist/tofu-proxmox/compare/v3.94.1...v3.95.0) (2026-12-19)
+
+
+### Features
+
+* **ingress:** publish Bambuddy behind single sign-on ([#1664](https://github.com/dryvist/tofu-proxmox/issues/1664)) ([82d3734](https://github.com/dryvist/tofu-proxmox/commit/82d37341a866e2f1b2160ab48dcbfe805075bfdb))
+
 ## [3.94.1](https://github.com/dryvist/tofu-proxmox/compare/v3.94.0...v3.94.1) (2026-12-19)
 
 
