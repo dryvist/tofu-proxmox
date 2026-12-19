@@ -52,10 +52,10 @@ resource "proxmox_virtual_environment_vm" "vms" {
   # CPU configuration: "host" by default for single-node homelab stability
   # Exposes all host CPU features with zero emulation overhead
   cpu {
-    cores = each.value.cpu_cores
-    type  = each.value.cpu_type
-    # Unset (null) is the same as omitting it: the guest keeps its weight.
-    units      = each.value.cpu_units
+    cores      = each.value.cpu_cores
+    type       = each.value.cpu_type
+    limit      = local.guest_caps[each.key].cpu_limit
+    units      = local.guest_caps[each.key].cpu_units
     hotplugged = 0
     numa       = each.value.memory_hotplug # NUMA is memory hotplug's prerequisite
   }
@@ -90,6 +90,12 @@ resource "proxmox_virtual_environment_vm" "vms" {
     ssd         = coalesce(each.value.boot_disk.ssd, false)
     discard     = coalesce(each.value.boot_disk.discard, "ignore")
     replicate   = coalesce(each.value.boot_disk.replicate, true)
+    speed {
+      iops_read  = local.guest_caps[each.key].disk_iops
+      iops_write = local.guest_caps[each.key].disk_iops
+      read       = local.guest_caps[each.key].disk_mbps
+      write      = local.guest_caps[each.key].disk_mbps
+    }
     # Referencing the download resource's attribute (not a literal string)
     # gives Terraform an implicit dependency edge, same as
     # base_templates.tf's debian_cloudimg import.
@@ -107,6 +113,12 @@ resource "proxmox_virtual_environment_vm" "vms" {
       ssd          = disk.value.ssd != null ? disk.value.ssd : false
       discard      = coalesce(disk.value.discard, "ignore")
       replicate    = disk.value.replicate != null ? disk.value.replicate : true
+      speed {
+        iops_read  = local.guest_caps[each.key].disk_iops
+        iops_write = local.guest_caps[each.key].disk_iops
+        read       = local.guest_caps[each.key].disk_mbps
+        write      = local.guest_caps[each.key].disk_mbps
+      }
     }
   }
 
@@ -118,6 +130,7 @@ resource "proxmox_virtual_environment_vm" "vms" {
       vlan_id     = network_device.value.vlan_id
       firewall    = network_device.value.firewall != null ? network_device.value.firewall : false
       mac_address = network_device.value.mac_address
+      rate_limit  = local.guest_caps[each.key].network_rate_limit
     }
   }
 

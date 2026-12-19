@@ -18,6 +18,16 @@
 # The tag only ever ADDS `nesting`: any explicitly-declared feature still applies
 # (logical OR), so a non-docker container is unaffected.
 locals {
+  # Every guest is capped: an unset field takes the default, so no guest can be
+  # uncapped by omission. Keep the defaults equal to modules/proxmox-vm/locals.tf.
+  guest_caps = {
+    for k, c in var.containers : k => {
+      cpu_limit          = coalesce(c.cpu_limit, c.cpu_cores)
+      cpu_units          = coalesce(c.cpu_units, 100)
+      network_rate_limit = coalesce(c.network_rate_limit, 100)
+    }
+  }
+
   container_migrate = {
     for k, c in var.containers : k => coalesce(c.migrate, c.ha_replication_target != null)
   }
