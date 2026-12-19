@@ -14,8 +14,8 @@ locals {
   postgres_consumer_clusters = {
     for cluster, consumers in {
       for consumer in var.database_consumers : consumer.cluster => consumer...
-    } : cluster => sort(distinct([
-      for consumer in consumers : consumer.source_area
+      } : cluster => sort(distinct([
+        for consumer in consumers : consumer.source_area
     ]))
   }
 
@@ -117,7 +117,7 @@ resource "proxmox_virtual_environment_firewall_rules" "postgres_container" {
         proxmox_virtual_environment_cluster_firewall_security_group.postgres_consumer[rule.value].name,
         local.postgres_consumer_group_names[rule.value]
       )
-      comment        = "Postgres consumer access (${rule.value})"
+      comment = "Postgres consumer access (${rule.value})"
     }
   }
 
