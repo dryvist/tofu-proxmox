@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.94.0](https://github.com/dryvist/tofu-proxmox/compare/v3.93.0...v3.94.0) (2026-12-19)
+
+
+### Features
+
+* **deployment:** read the desired-state document from OpenBao KV ([#1658](https://github.com/dryvist/tofu-proxmox/issues/1658)) ([6c642f7](https://github.com/dryvist/tofu-proxmox/commit/6c642f7586f0580dd69950d6b7aba880436a0d23))
+
 ## [3.93.0](https://github.com/dryvist/tofu-proxmox/compare/v3.92.0...v3.93.0) (2026-12-19)
 
 
