@@ -12,6 +12,13 @@ variable "agents" {
       name        = string
       description = string
     })))
+    secret_paths = optional(list(object({
+      zone     = string
+      service  = string
+      instance = string
+      access   = string
+      optional = optional(bool)
+    })))
     slack = optional(object({
       home_channel     = optional(string)
       requests_channel = optional(string)
@@ -42,6 +49,24 @@ variable "agents" {
       agent.a2a == null ? true : startswith(agent.a2a.path, "/")
     ])
     error_message = "Agent A2A paths must start with '/'."
+  }
+
+  validation {
+    condition = alltrue([
+      for agent in values(var.agents) :
+      agent.secret_paths == null ? true : try(
+        alltrue([
+          for path in agent.secret_paths : (
+            contains(["ro", "rw", "admin"], path.access) &&
+            can(regex("^[a-z0-9][a-z0-9-]*$", path.zone)) &&
+            can(regex("^[a-z0-9][a-z0-9-]*$", path.service)) &&
+            can(regex("^[a-z0-9][a-z0-9-]*$", path.instance))
+          )
+        ]),
+        false
+      )
+    ])
+    error_message = "Agent secret_paths entries must use lowercase kebab-case zone, service, and instance values, and access must be one of ro, rw, or admin."
   }
 
   validation {
