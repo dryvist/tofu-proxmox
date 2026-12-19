@@ -26,8 +26,9 @@ variable "containers" {
     cpu_cores        = optional(number, 1)
     memory_dedicated = optional(number, 512)
     memory_swap      = optional(number)
-    # Caps. Null takes the module default (cpu_limit = cpu_cores, cpu_units = 100,
-    # network_rate_limit = 100 MB/s); 0 means "unlimited" to Proxmox and is rejected.
+    # Caps. Null takes the module default for cpu_limit (= cpu_cores) and cpu_units
+    # (100). network_rate_limit (MB/s per NIC) is opt-in: null leaves the NIC
+    # uncapped, and setting it reboots a running container. An explicit 0 is rejected.
     cpu_limit          = optional(number)
     cpu_units          = optional(number)
     network_rate_limit = optional(number)
