@@ -43,8 +43,9 @@ variable "vms" {
     dhcp = optional(bool, false)
 
     # Resource configuration
-    cpu_cores = optional(number, 4)
-    cpu_type  = optional(string, "x86-64-v2-AES")
+    cpu_cores   = optional(number, 4)
+    cpu_profile = optional(string, "standard")
+    cpu_type    = optional(string, "x86-64-v2-AES")
     # CPU weight and caps; validated and applied by the proxmox-vm module.
     # Unset takes the module defaults, so no guest is uncapped.
     cpu_units          = optional(number)
@@ -194,6 +195,14 @@ variable "vms" {
     cloud_init_user_data = optional(string)
   }))
   default = {}
+
+  validation {
+    # Keep the supported profile names in step with modules/guest-caps.
+    condition = alltrue([
+      for k, v in var.vms : contains(["standard", "critical"], v.cpu_profile)
+    ])
+    error_message = "vms.<name>.cpu_profile must be one of standard or critical (modules/guest-caps)."
+  }
 
   validation {
     condition = alltrue([

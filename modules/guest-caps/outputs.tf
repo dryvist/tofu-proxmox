@@ -12,3 +12,16 @@ output "defaults" {
     disk_mbps          = 250
   }
 }
+
+output "cpu_profiles" {
+  description = "CPU scheduling profiles: cpu_units sets relative weight on a busy node, and min_cores is the minimum container core count."
+  value = {
+    standard = { cpu_units = 100, min_cores = 1 }
+    critical = { cpu_units = 200, min_cores = 2 }
+  }
+}
+
+output "critical_max_weight_share" {
+  description = "Maximum share of a node's CPU weight that critical guests may hold, counted separately for containers and VMs."
+  value       = 0.5
+}

@@ -11,6 +11,7 @@ resource "proxmox_virtual_environment_vm" "vms" {
 
   tags = concat(
     each.value.tags,
+    each.value.cpu_profile == "critical" ? ["cpu-critical"] : [],
     [var.environment]
   )
 

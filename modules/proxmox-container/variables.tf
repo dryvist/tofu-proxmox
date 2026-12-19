@@ -24,11 +24,13 @@ variable "containers" {
 
     # Resource configuration
     cpu_cores        = optional(number, 1)
+    cpu_profile      = optional(string, "standard")
     memory_dedicated = optional(number, 512)
     memory_swap      = optional(number)
-    # Caps. Null takes the module default for cpu_limit (= cpu_cores) and cpu_units
-    # (100). network_rate_limit (MB/s per NIC) is opt-in: null leaves the NIC
-    # uncapped, and setting it reboots a running container. An explicit 0 is rejected.
+    # Null cpu_limit resolves to the profile-adjusted core count; null cpu_units
+    # takes the cpu_profile weight from modules/guest-caps. network_rate_limit
+    # (MB/s per NIC) is opt-in: null leaves the NIC uncapped, and setting it
+    # reboots a running container. An explicit 0 is rejected.
     cpu_limit          = optional(number)
     cpu_units          = optional(number)
     network_rate_limit = optional(number)
@@ -129,6 +131,14 @@ variable "containers" {
     }), { nesting = true, keyctl = false, fuse = false, mount = [] })
   }))
   default = {}
+
+  validation {
+    # Keep the supported profile names in step with modules/guest-caps.
+    condition = alltrue([
+      for k, v in var.containers : contains(["standard", "critical"], v.cpu_profile)
+    ])
+    error_message = "containers.<name>.cpu_profile must be one of standard or critical (modules/guest-caps)."
+  }
 
   validation {
     condition = alltrue([

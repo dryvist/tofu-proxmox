@@ -74,6 +74,33 @@ run "unset_caps_take_the_defaults" {
   }
 }
 
+run "critical_profile_raises_a_one_core_container" {
+  command = plan
+
+  variables {
+    containers = {
+      critical = {
+        vm_id            = 704
+        node_name        = "proxmox-1"
+        hostname         = "critical"
+        template_file_id = "local:vztmpl/example.tar.zst"
+        cpu_cores        = 1
+        cpu_profile      = "critical"
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      proxmox_virtual_environment_container.containers["critical"].cpu[0].cores == 2 &&
+      proxmox_virtual_environment_container.containers["critical"].cpu[0].limit == 2 &&
+      proxmox_virtual_environment_container.containers["critical"].cpu[0].units == 200 &&
+      contains(proxmox_virtual_environment_container.containers["critical"].tags, "cpu-critical")
+    )
+    error_message = "A one-core critical container must plan two cores, a two-core limit, weight 200, and the cpu-critical tag."
+  }
+}
+
 run "explicit_caps_reach_the_resource" {
   command = plan
 

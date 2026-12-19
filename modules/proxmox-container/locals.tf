@@ -24,8 +24,9 @@ locals {
   # next apply. 0 is Proxmox's "unlimited".
   guest_caps = {
     for k, c in var.containers : k => {
-      cpu_limit          = coalesce(c.cpu_limit, c.cpu_cores)
-      cpu_units          = coalesce(c.cpu_units, module.caps.defaults.cpu_units)
+      cores              = max(c.cpu_cores, module.caps.cpu_profiles[c.cpu_profile].min_cores)
+      cpu_limit          = coalesce(c.cpu_limit, max(c.cpu_cores, module.caps.cpu_profiles[c.cpu_profile].min_cores))
+      cpu_units          = coalesce(c.cpu_units, module.caps.cpu_profiles[c.cpu_profile].cpu_units)
       network_rate_limit = coalesce(c.network_rate_limit, 0)
     }
   }

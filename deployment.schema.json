@@ -303,7 +303,8 @@
         "required": ["tier"],
         "additionalProperties": true,
         "properties": {
-          "tier": { "$ref": "#/definitions/guest_tier" }
+          "tier": { "$ref": "#/definitions/guest_tier" },
+          "cpu_profile": { "type": "string", "enum": ["standard", "critical"] }
         }
       }
     },
@@ -566,6 +567,7 @@
       "additionalProperties": true,
       "properties": {
         "cpu_vendor": { "type": "string", "enum": ["amd", "intel"] },
+        "cpu_profile": { "type": "string", "enum": ["standard", "critical"] },
         "tier": { "$ref": "#/definitions/guest_tier" },
         "vm_id": {
           "type": "integer",

@@ -38,6 +38,7 @@ variable "containers" {
 
     # Resource configuration
     cpu_cores        = optional(number, 2)
+    cpu_profile      = optional(string, "standard")
     memory_dedicated = optional(number, 512)
     memory_swap      = optional(number)
     # Caps; unset takes the proxmox-container module defaults.
@@ -147,6 +148,14 @@ variable "containers" {
     }), { nesting = false, keyctl = false, fuse = false, mount = [] })
   }))
   default = {}
+
+  validation {
+    # Keep the supported profile names in step with modules/guest-caps.
+    condition = alltrue([
+      for k, v in var.containers : contains(["standard", "critical"], v.cpu_profile)
+    ])
+    error_message = "containers.<name>.cpu_profile must be one of standard or critical (modules/guest-caps)."
+  }
 
   validation {
     condition = alltrue([

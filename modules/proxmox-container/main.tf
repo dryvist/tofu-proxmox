@@ -22,6 +22,7 @@ resource "proxmox_virtual_environment_container" "containers" {
   # Tags with environment, in the deduped+sorted form Proxmox stores
   tags = sort(distinct(concat(
     each.value.tags,
+    each.value.cpu_profile == "critical" ? ["cpu-critical"] : [],
     [var.environment]
   )))
 
@@ -109,7 +110,7 @@ resource "proxmox_virtual_environment_container" "containers" {
 
   # CPU configuration
   cpu {
-    cores = each.value.cpu_cores
+    cores = local.guest_caps[each.key].cores
     limit = local.guest_caps[each.key].cpu_limit
     units = local.guest_caps[each.key].cpu_units
   }

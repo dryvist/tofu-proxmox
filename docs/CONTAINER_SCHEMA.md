@@ -104,8 +104,9 @@ opt-in (see below). An explicit `0` (Proxmox's "unlimited") is rejected.
 
 | Field | Default | Applies to |
 | --- | --- | --- |
-| `cpu_limit` | `cpu_cores` | containers, VMs |
-| `cpu_units` | `100` (cgroup v2 weight) | containers, VMs |
+| `cpu_profile` | `standard` (weight `100`); `critical` (weight `200`, containers at least 2 cores) | containers, VMs |
+| `cpu_limit` | Profile-adjusted core count (containers); `cpu_cores` (VMs) | containers, VMs |
+| `cpu_units` | Profile weight (cgroup v2) | containers, VMs |
 | `network_rate_limit` | VMs: `100` MB/s per NIC. Containers: none unless set | containers, VMs |
 | `disk_iops`, `disk_mbps` | `15000` IOPS, `250` MB/s per disk and direction | VMs only |
 
@@ -118,6 +119,12 @@ The defaults live in one place, `modules/guest-caps`. The Splunk guest takes
 them too, but its `disk` attribute is in `ignore_changes`, so its disk caps reach
 a recreated guest only; the live guest's disks take them by a supervised
 `qm set`.
+
+`cpu_profile = "standard"` sets weight `100`; `cpu_profile = "critical"` sets
+weight `200` and gives containers at least 2 cores. The plan-time CPU profile
+guard limits critical guests to 50% of a node's CPU weight, counted separately
+for containers and VMs. This is separate from `critical = true`, which means a
+container needs a failover replica.
 
 The node headroom law has two plan-time preconditions. Under it, a node keeps
 25% of its RAM free and no guest takes more than half of its cores or RAM.
