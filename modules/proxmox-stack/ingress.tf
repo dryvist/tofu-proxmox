@@ -45,7 +45,7 @@ locals {
     # hass is Home Assistant's primary name; homeassistant remains an alias.
     hass          = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = true } # companion apps auth natively
     homeassistant = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = false }
-    bambuddy      = { backend = "homeassistant", port = local.pipeline_constants.service_ports.bambuddy_web, ui = true }
+    bambuddy      = { hostname = "3d", backend = "homeassistant", port = local.pipeline_constants.service_ports.bambuddy_web, ui = true }
     openproject   = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
     prometheus    = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
     # llm is fronted as a load-balanced router pool (llm_router_backends below).
