@@ -45,10 +45,9 @@ locals {
     # hass is Home Assistant's primary name; homeassistant remains an alias.
     hass          = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = true } # companion apps auth natively
     homeassistant = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = false }
-    # Bambuddy shares the Home Assistant container.
-    bambuddy    = { backend = "homeassistant", port = local.pipeline_constants.service_ports.bambuddy_web, ui = true }
-    openproject = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
-    prometheus  = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
+    bambuddy      = { backend = "homeassistant", port = local.pipeline_constants.service_ports.bambuddy_web, ui = true }
+    openproject   = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
+    prometheus    = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
     # llm is fronted as a load-balanced router pool (llm_router_backends below).
     chat   = { backend = "open-webui", port = local.pipeline_constants.service_ports.open_webui_web, title = "Open WebUI (all agents)" }
     qdrant = { backend = "qdrant", port = local.pipeline_constants.vector_db_ports.qdrant_http, sso = false, ui = true } # vector API for agents/MCP
