@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.92.0](https://github.com/dryvist/tofu-proxmox/compare/v3.91.0...v3.92.0) (2026-12-19)
+
+
+### Features
+
+* **tofu:** allow catalog database consumers through PostgreSQL firewall ([#1649](https://github.com/dryvist/tofu-proxmox/issues/1649)) ([0923062](https://github.com/dryvist/tofu-proxmox/commit/0923062cd3f6e6c0cc4eff1e1fbcc7fc77bedb76))
+
 ## [3.91.0](https://github.com/dryvist/tofu-proxmox/compare/v3.90.0...v3.91.0) (2026-12-18)
 
 
