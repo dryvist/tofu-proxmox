@@ -3,7 +3,7 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.125.2"
+      version = "0.126.0"
     }
   }
 }
@@ -110,6 +110,8 @@ resource "proxmox_virtual_environment_container" "containers" {
   # CPU configuration
   cpu {
     cores = each.value.cpu_cores
+    limit = local.guest_caps[each.key].cpu_limit
+    units = local.guest_caps[each.key].cpu_units
   }
 
   # Memory configuration.
@@ -176,6 +178,7 @@ resource "proxmox_virtual_environment_container" "containers" {
       # provider keep its auto-generated MAC (no churn on existing containers).
       mac_address  = network_interface.value.mac_address
       host_managed = network_interface.value.host_managed
+      rate_limit   = local.guest_caps[each.key].network_rate_limit
     }
   }
 
