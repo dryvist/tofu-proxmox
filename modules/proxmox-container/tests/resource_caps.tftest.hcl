@@ -1,5 +1,6 @@
-# Every container is capped: an unset cap takes the module default, an explicit
-# cap reaches the resource, and a value that would remove a cap is rejected.
+# Every container is CPU-capped: an unset CPU cap takes the module default. The NIC
+# cap is opt-in: unset leaves the NIC uncapped. An explicit cap reaches the
+# resource, and a value that would remove a cap is rejected.
 #
 # Assertions read the attribute ON THE RESOURCE, not the variable: a test against
 # `var.containers[...]` would still pass with the wiring removed from main.tf.
@@ -48,9 +49,9 @@ run "engine_containers_are_capped" {
     condition = (
       proxmox_virtual_environment_container.engine_containers["engine"].cpu[0].limit == 4 &&
       proxmox_virtual_environment_container.engine_containers["engine"].cpu[0].units == 100 &&
-      proxmox_virtual_environment_container.engine_containers["engine"].network_interface[0].rate_limit == 100
+      proxmox_virtual_environment_container.engine_containers["engine"].network_interface[0].rate_limit == 0
     )
-    error_message = "An engine container must carry the default CPU limit, weight and NIC rate."
+    error_message = "An engine container must carry the default CPU limit and weight, and no NIC cap."
   }
 }
 
@@ -68,8 +69,8 @@ run "unset_caps_take_the_defaults" {
   }
 
   assert {
-    condition     = proxmox_virtual_environment_container.containers["plain"].network_interface[0].rate_limit == 100
-    error_message = "A container without network_rate_limit must take the default NIC cap of 100 MB/s."
+    condition     = proxmox_virtual_environment_container.containers["plain"].network_interface[0].rate_limit == 0
+    error_message = "A container without network_rate_limit must leave its NIC uncapped, so a plan never reboots it."
   }
 }
 

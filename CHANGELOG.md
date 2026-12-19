@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.94.1](https://github.com/dryvist/tofu-proxmox/compare/v3.94.0...v3.94.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **proxmox-container:** make the container NIC rate cap opt-in ([#1659](https://github.com/dryvist/tofu-proxmox/issues/1659)) ([25a321b](https://github.com/dryvist/tofu-proxmox/commit/25a321ba2c9a88629ef3cbb14f18a76edff3a0c2))
+
 ## [3.94.0](https://github.com/dryvist/tofu-proxmox/compare/v3.93.0...v3.94.0) (2026-12-19)
 
 
