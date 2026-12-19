@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.93.0](https://github.com/dryvist/tofu-proxmox/compare/v3.92.0...v3.93.0) (2026-12-19)
+
+
+### Features
+
+* **guests:** cap every guest and enforce node headroom ([#1653](https://github.com/dryvist/tofu-proxmox/issues/1653)) ([7ca16f7](https://github.com/dryvist/tofu-proxmox/commit/7ca16f733533423013ee5182d42896655f1b1b45))
+
 ## [3.92.0](https://github.com/dryvist/tofu-proxmox/compare/v3.91.0...v3.92.0) (2026-12-19)
 
 
