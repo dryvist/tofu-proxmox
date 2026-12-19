@@ -152,9 +152,9 @@ run "agent_secret_paths_are_only_published_to_the_declaring_agent" {
     }
     agents = {
       "agent-example-1" = {
-        name         = "example-one"
-        display      = "Example One"
-        purpose      = "Search example records"
+        name    = "example-one"
+        display = "Example One"
+        purpose = "Search example records"
         secret_paths = [
           { zone = "ext-saas", service = "notion", instance = "example-agent", access = "ro" }
         ]
