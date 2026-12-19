@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.97.0](https://github.com/dryvist/tofu-proxmox/compare/v3.96.0...v3.97.0) (2026-12-19)
+
+
+### Features
+
+* **ingress:** publish Bambuddy under the short 3d hostname ([#1670](https://github.com/dryvist/tofu-proxmox/issues/1670)) ([5cde19a](https://github.com/dryvist/tofu-proxmox/commit/5cde19ab90b26cc6edd1ab37638764659c6b110f))
+
 ## [3.96.0](https://github.com/dryvist/tofu-proxmox/compare/v3.95.0...v3.96.0) (2026-12-19)
 
 
