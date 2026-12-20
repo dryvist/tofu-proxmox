@@ -92,3 +92,32 @@ run "critical_containers_at_sixty_percent_fail" {
   }
   expect_failures = [terraform_data.cpu_profile_guard]
 }
+
+run "critical_vms_at_fifty_percent_pass" {
+  command = plan
+  plan_options { target = [terraform_data.cpu_profile_guard] }
+  variables {
+    vms = {
+      critical = { vm_id = 105, node_name = "node-a", vlan = "data", cpu_profile = "critical" }
+      standard  = { vm_id = 106, node_name = "node-a", vlan = "data", cpu_units = 200 }
+    }
+  }
+
+  assert {
+    condition     = length(local.cpu_profile_violations) == 0
+    error_message = "Critical VMs at half of their node's CPU weight must pass the guard."
+  }
+}
+
+run "critical_vms_above_fifty_percent_fail" {
+  command = plan
+  plan_options { target = [terraform_data.cpu_profile_guard] }
+  variables {
+    vms = {
+      critical = { vm_id = 107, node_name = "node-a", vlan = "data", cpu_profile = "critical" }
+      standard  = { vm_id = 108, node_name = "node-a", vlan = "data", cpu_units = 100 }
+    }
+  }
+
+  expect_failures = [terraform_data.cpu_profile_guard]
+}
