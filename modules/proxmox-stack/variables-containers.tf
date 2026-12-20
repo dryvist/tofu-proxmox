@@ -55,6 +55,8 @@ variable "containers" {
     # Additional volumes: omit size for host-directory bind mounts; set it to
     # allocate a managed volume. backup defaults true (the provider defaults false).
     # See docs/CONTAINER_SCHEMA.md.
+    # Stateful guests require at least one such mount point.
+    stateful = optional(bool, false)
     mount_points = optional(list(object({
       volume = string
       size   = optional(string)
@@ -168,6 +170,16 @@ variable "containers" {
       for k, v in var.containers : v.memory_dedicated >= 64 && v.memory_dedicated <= 65536
     ])
     error_message = "Container memory must be between 64 MB and 64 GB."
+  }
+
+  validation {
+    condition = alltrue([
+      for container in values(var.containers) : !container.stateful || length(container.mount_points) > 0
+    ])
+    error_message = format(
+      "Stateful containers must declare at least one mount point separate from the root disk. Missing mounts: %s.",
+      join(", ", [for name, container in var.containers : name if container.stateful && length(container.mount_points) == 0]),
+    )
   }
 
   validation {

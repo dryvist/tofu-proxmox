@@ -89,6 +89,8 @@ variable "vms" {
       discard      = optional(string, "ignore")
       replicate    = optional(bool, true)
     })), [])
+    # Requires separate data storage when true; this flag does not alter the VM resource.
+    stateful = optional(bool, false)
 
     # Network configuration
     network_interfaces = optional(list(object({
@@ -201,6 +203,16 @@ variable "vms" {
       for k, v in var.vms : v.disk_image == null || v.clone_template == null
     ])
     error_message = "vms.<name>.disk_image and clone_template are mutually exclusive — a VM either clones a template or imports a vendor disk image, never both."
+  }
+
+  validation {
+    condition = alltrue([
+      for vm in values(var.vms) : !vm.stateful || length(vm.additional_disks) > 0
+    ])
+    error_message = format(
+      "Stateful VMs must declare at least one additional disk separate from the OS disk. Missing disks: %s.",
+      join(", ", [for name, vm in var.vms : name if vm.stateful && length(vm.additional_disks) == 0]),
+    )
   }
 
   validation {
