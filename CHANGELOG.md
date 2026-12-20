@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.99.0](https://github.com/dryvist/tofu-proxmox/compare/v3.98.0...v3.99.0) (2026-12-20)
+
+
+### Features
+
+* **guest-caps:** add a reusable critical CPU profile ([#1673](https://github.com/dryvist/tofu-proxmox/issues/1673)) ([5c34d65](https://github.com/dryvist/tofu-proxmox/commit/5c34d65deaa649235fa62dcc11383c8fa372cc2f))
+
 ## [3.98.0](https://github.com/dryvist/tofu-proxmox/compare/v3.97.1...v3.98.0) (2026-12-20)
 
 
