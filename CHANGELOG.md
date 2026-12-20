@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.100.0](https://github.com/dryvist/tofu-proxmox/compare/v3.99.0...v3.100.0) (2026-12-20)
+
+
+### Features
+
+* guard stateful guests with storage declarations ([#1683](https://github.com/dryvist/tofu-proxmox/issues/1683)) ([7cf46ab](https://github.com/dryvist/tofu-proxmox/commit/7cf46ab241e3a0bf9503e66e107ae2e4f21bebe5))
+
 ## [3.99.0](https://github.com/dryvist/tofu-proxmox/compare/v3.98.0...v3.99.0) (2026-12-20)
 
 
