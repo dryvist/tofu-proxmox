@@ -136,10 +136,14 @@ run "retained_reference_is_staged_and_exported_by_volid" {
   }
 
   assert {
-    condition = output.oci_template_volids["youtrack"].versioned == {
-      "2026.2.19728" = "local:vztmpl/youtrack-oci-2026.2.19728.tar"
-      "2026.3.22141" = "local:vztmpl/youtrack-oci-2026.3.22141.tar"
-    }
+    condition = (
+      toset(keys(output.oci_template_volids["youtrack"].versioned)) == toset([
+        "2026.2.19728",
+        "2026.3.22141",
+      ]) &&
+      output.oci_template_volids["youtrack"].versioned["2026.2.19728"] == "local:vztmpl/youtrack-oci-2026.2.19728.tar" &&
+      output.oci_template_volids["youtrack"].versioned["2026.3.22141"] == "local:vztmpl/youtrack-oci-2026.3.22141.tar"
+    )
     error_message = "The output must expose exact versioned OCI template volume IDs by tag."
   }
 
@@ -223,7 +227,7 @@ run "versioned_volids_are_empty_when_shared_resources_are_disabled" {
   }
 
   assert {
-    condition     = output.oci_template_volids["youtrack"].versioned == {}
+    condition     = length(output.oci_template_volids["youtrack"].versioned) == 0
     error_message = "Versioned OCI volume IDs must be empty when shared resource management is disabled."
   }
 }
