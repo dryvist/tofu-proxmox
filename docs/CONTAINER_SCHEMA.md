@@ -141,21 +141,7 @@ A node that declares neither is not judged, so nodes join one at a time as their
 guests are sized to fit. CPU headroom is read back from monitoring after an
 apply; the plan does not sum cores.
 
-## `mount_points` — additional volumes
-
-Mount points (additional volumes mounted into the container)
-Omit `size` for host-directory bind-mounts (volume = host path such as
-"/example-pool/media"); set it to allocate a new managed volume.
-`backup` defaults to TRUE here, inverting the provider's default. A volume
-mount point is where a container's data lives, so false silently produces
-a rootfs-only backup and a vzdump job that reports success having captured
-none of it. Set false only for contents that are reproducible or backed up
-by their own writer, and say which in a comment there.
-
-NOTE: `mount_point` is in this module's ignore_changes (see
-modules/proxmox-container/main.tf), so mounts are effectively set-once.
-This default governs newly created containers; an existing one needs the
-flag set out of band, landing in its pending config until it next stops.
+See [container storage and stateful data](CONTAINER_STORAGE.md) for the `mount_points` and `stateful` requirements.
 
 ## `cpu_vendor` — placement guard
 

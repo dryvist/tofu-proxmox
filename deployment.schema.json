@@ -341,7 +341,12 @@
         "additionalProperties": true,
         "properties": {
           "tier": { "$ref": "#/definitions/guest_tier" },
-          "cpu_profile": { "type": "string", "enum": ["standard", "critical"] }
+          "cpu_profile": { "type": "string", "enum": ["standard", "critical"] },
+          "stateful": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the VM holds growing data. When true, declare at least one additional disk separate from the OS disk."
+          }
         }
       }
     },
@@ -605,6 +610,11 @@
       "properties": {
         "cpu_vendor": { "type": "string", "enum": ["amd", "intel"] },
         "cpu_profile": { "type": "string", "enum": ["standard", "critical"] },
+        "stateful": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the container holds growing data. When true, declare at least one mount point separate from the root disk."
+        },
         "tier": { "$ref": "#/definitions/guest_tier" },
         "vm_id": {
           "type": "integer",

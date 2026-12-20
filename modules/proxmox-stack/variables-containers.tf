@@ -54,7 +54,8 @@ variable "containers" {
 
     # Additional volumes: omit size for host-directory bind mounts; set it to
     # allocate a managed volume. backup defaults true (the provider defaults false).
-    # See docs/CONTAINER_SCHEMA.md.
+    # See docs/CONTAINER_STORAGE.md.
+    stateful = optional(bool, false)
     mount_points = optional(list(object({
       volume = string
       size   = optional(string)

@@ -36,6 +36,8 @@ variable "containers" {
     network_rate_limit = optional(number)
 
     # Storage
+    # Requires a mount point when true; this flag does not alter the container resource.
+    stateful = optional(bool, false)
     root_disk = optional(object({
       datastore_id = optional(string)
       size         = optional(number, 8)
@@ -138,6 +140,16 @@ variable "containers" {
       for k, v in var.containers : contains(["standard", "critical"], v.cpu_profile)
     ])
     error_message = "containers.<name>.cpu_profile must be one of standard or critical (modules/guest-caps)."
+  }
+
+  validation {
+    condition = alltrue([
+      for container in values(var.containers) : !container.stateful || length(container.mount_points) > 0
+    ])
+    error_message = format(
+      "Stateful containers must declare at least one mount point separate from the root disk. Missing mounts: %s.",
+      join(", ", [for name, container in var.containers : name if container.stateful && length(container.mount_points) == 0]),
+    )
   }
 
   validation {

@@ -407,6 +407,7 @@
     "_splunk_cluster_comment": "Splunk-native HA cluster (Phase 3) \u2014 replaces the single all-in-one splunk VM (splunk_vm_id above; disable-never-delete, kept as a distributed search peer during migration). Five full Splunk Enterprise VMs, native install driven by the ansible-splunk splunk.splunk role (docs/SPLUNK_CLUSTER_DESIGN.md there). Topology: a 2-peer indexer cluster (RF=2/SF=2, the supported minimum), two INDEPENDENT search heads (not an SHC \u2014 an SHC requires 3 members, one more than affordable here), and one lightweight management VM carrying cluster manager + license master + monitoring console + a third unclustered search head. Placement: one indexer + one search head per node across proxmox-1 and proxmox-4 (mgmt on proxmox-4); the remaining nodes are hands-off or unused. DHCP/DNS-first (dhcp:true, no host octet): each guest is reached by {name}.{domain}; the deterministic-MAC DHCP reservation + Technitium A-record own the address. Positional VMID decode (see docs/INFRASTRUCTURE_NUMBERING.md): 4211I0 = tier 4 (observability/security, VLAN 40 'siem') \u00b7 sub 2 (SIEM data plane, same plane as the cribl pipeline that feeds it) \u00b7 crit 1 (core) \u00b7 OS 1 (VM/qemu) \u00b7 instance I \u00b7 env 0. Ports (Splunk web 8000 / HEC 8088 / mgmt 8089 / S2S 9997 / replication 9887 / clustering 8080) are already opened cluster-internally by the splunk security group (modules/firewall/security_groups.tf) for any guest carrying the 'splunk' tag \u2014 no firewall change is needed. HARD DEPENDENCY: nodes.proxmox-4.commissioned is false above; commission and power on proxmox-4 before applying, or the three proxmox-4 guests cannot be created.",
     "splunk-idx-10": {
       "tier": "logging",
+      "stateful": true,
       "vm_id": 421100,
       "dhcp": true,
       "vlan": "siem",
@@ -443,6 +444,7 @@
     },
     "splunk-idx-40": {
       "tier": "logging",
+      "stateful": true,
       "vm_id": 421110,
       "dhcp": true,
       "vlan": "siem",
@@ -567,6 +569,7 @@
     "_pbs_comment": "Proxmox Backup Server appliance: app-consistent, deduplicated full-guest backups of stateful guests - the layer raw ZFS snapshots cannot give a VM mid-write. Clone of template_id 9000; the pbs role in ansible-proxmox-apps installs the packages and creates the datastore on the additional disk. Placed on the node whose registered dual-parity bulk pool is commissioned for backups plus replica targets: the datastore's durability constraint picks the node, not preference. protection=true so no accidental destroy of the backup tier. Add a remote+sync job to a second PBS on the max-storage node once it is commissioned.",
     "pbs": {
       "tier": "platform",
+      "stateful": true,
       "vm_id": 240,
       "dhcp": true,
       "vlan": "nonprod",
@@ -732,6 +735,7 @@
     "_ipam_dcim_comment": "Shared Postgres (data VLAN) + native Nautobot IPAM/DCIM (apps VLAN). Both DHCP/DNS-first (a plain pool lease, no declared address); VMIDs follow the tier-positional scheme (3=data, 6=apps). Native installs \u2014 no `features.nesting` (not Docker-in-LXC). Postgres carries a persistent /var/lib/postgresql data mount (survives rebuilds); Nautobot a /opt/nautobot mount and colocated Redis. Postgres has NO Traefik ingress (in-cluster 5432 only); Nautobot's web UI (8080) is fronted by Traefik. Illustrative placeholders only \u2014 the live values live in the gitignored deployment.json.",
     "postgres": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 303000,
       "dhcp": true,
       "vlan": "data",
@@ -761,6 +765,7 @@
     },
     "postgres-apps": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 602000,
       "dhcp": true,
       "vlan": "apps",
@@ -790,6 +795,7 @@
     },
     "nautobot": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 605000,
       "dhcp": true,
       "vlan": "apps",
@@ -818,6 +824,7 @@
     },
     "vikunja": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 605010,
       "dhcp": true,
       "vlan": "apps",
@@ -847,6 +854,7 @@
     },
     "youtrack": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 605080,
       "dhcp": true,
       "vlan": "apps",
@@ -1076,6 +1084,7 @@
     },
     "authelia": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 100050,
       "vlan": "mgmt",
       "ip_config": {
@@ -1107,6 +1116,7 @@
     },
     "zammad-20": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 605020,
       "dhcp": true,
       "vlan": "apps",
@@ -1135,6 +1145,7 @@
     },
     "zammad-30": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 605030,
       "dhcp": true,
       "vlan": "apps",
@@ -1606,6 +1617,7 @@
     "_ai_orchestration_comment": "AI orchestration tier (AI/ML tier 5). n8n/Dify/LangFlow are Docker-in-LXC visual builders; LangGraph is a Docker-in-LXC zero-cloud `langgraph dev` (in-memory) server + self-hosted Agent Chat UI; agent-exec is a plain Python LXC running CrewAI + LangChain code with OpenLLMetry. VMIDs follow the 6-digit positional convention (docs vmid-network-tiers); the values here are illustrative. They sit on the 'ai' VLAN (tier 5) and 'siem' VLAN (tier 4) \u2014 the committed end-state of the vlan_ids map \u2014 addressed DNS-first (dhcp, pool lease). Each tool's model provider + vector store is configured per its own install standard; Dify keeps its bundled vector store rather than the shared qdrant. Docker guests carry only nesting (the API token cannot set keyctl/fuse on unprivileged LXC; ansible-proxmox adds those via root@pam, same as the media guests). Firewall: ai-orch-svc (UI ports) + native OTLP egress to Cribl Edge; Langfuse adds langfuse-svc (3000). Node placement is set in the live (private) deployment input; the example omits node_name and uses the default.",
     "n8n": {
       "tier": "ai",
+      "stateful": true,
       "vm_id": 505030,
       "node_name": "proxmox-1",
       "dhcp": true,
@@ -1666,6 +1678,7 @@
     },
     "dify": {
       "tier": "ai",
+      "stateful": true,
       "vm_id": 505010,
       "node_name": "proxmox-1",
       "dhcp": true,
@@ -1898,6 +1911,7 @@
     },
     "langfuse": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 405000,
       "node_name": "proxmox-3",
       "dhcp": true,
@@ -1931,6 +1945,7 @@
     },
     "clickhouse": {
       "tier": "infrastructure",
+      "stateful": true,
       "vm_id": 406000,
       "node_name": "proxmox-3",
       "dhcp": true,
@@ -2143,6 +2158,7 @@
     "_herdr_comment": "herdr \u2014 the agent multiplexer the coding agents run inside. Two guests, because the dashboard should not be able to take down the runtime holding live agent panes. The Slack bridge gets no guest of its own: it is a herdr plugin that reads the runtime's local control socket, so it runs as a companion unit there \u2014 giving it a guest is what made a socket forward look necessary. Both are NixOS (ct_template + os_type=unmanaged), converged by nixos-rebuild --target-host from the Ansible controller; nix never runs on the guest. Only `herdr` carries state or credentials, so only `herdr` is HA-enrolled and backed up. ha_affinity_group is left unset here: with a single HA member there is nothing to keep apart, and an anti-affinity rule over one resource constrains nothing. Set it on every member in the same change that adds a second herdr runtime.",
     "herdr": {
       "tier": "ai",
+      "stateful": true,
       "vm_id": 515100,
       "node_name": "proxmox-1",
       "dhcp": true,

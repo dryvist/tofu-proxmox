@@ -89,6 +89,8 @@ variable "vms" {
       discard      = optional(string, "ignore")
       replicate    = optional(bool, true)
     })), [])
+    # Requires separate data storage when true; this flag does not alter the VM resource.
+    stateful = optional(bool, false)
 
     # Network configuration
     network_interfaces = optional(list(object({
