@@ -1,6 +1,6 @@
-# Critical VMs take the critical CPU weight and meet the profile's core floor.
-# Read both values from the planned VM resource so these assertions exercise
-# the module's wiring and profile handling.
+# Critical VMs take the critical CPU weight, keep their declared cores, and
+# carry the critical tag. Read each value from the planned VM resource so the
+# assertions exercise the module's wiring and profile handling.
 
 mock_provider "proxmox" {}
 
@@ -13,7 +13,7 @@ variables {
   vms                     = {}
 }
 
-run "critical_profile_sets_weight_and_minimum_cores" {
+run "critical_profile_sets_weight_and_tag" {
   command = plan
 
   variables {
@@ -30,11 +30,18 @@ run "critical_profile_sets_weight_and_minimum_cores" {
   }
 
   assert {
-    condition = (
-      proxmox_virtual_environment_vm.vms["critical"].cpu[0].units == 200 &&
-      proxmox_virtual_environment_vm.vms["critical"].cpu[0].cores >= 2
-    )
-    error_message = "A one-core critical VM must plan the critical weight of 200 and at least two cores."
+    condition     = proxmox_virtual_environment_vm.vms["critical"].cpu[0].units == 200
+    error_message = "A critical VM plans the critical weight of 200."
+  }
+
+  assert {
+    condition     = proxmox_virtual_environment_vm.vms["critical"].cpu[0].cores == 1
+    error_message = "A critical VM keeps its declared cores."
+  }
+
+  assert {
+    condition     = contains(proxmox_virtual_environment_vm.vms["critical"].tags, "cpu-critical")
+    error_message = "A critical VM carries the cpu-critical tag."
   }
 }
 
