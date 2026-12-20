@@ -32,6 +32,10 @@ output "container_network_info" {
   description = "Container network interface information"
   value       = module.homelab.container_network_info
 }
+output "oci_template_volids" {
+  description = "Stable and versioned OCI template volume IDs for app upgrades"
+  value       = module.homelab.oci_template_volids
+}
 output "acme_certificates" {
   description = "ACME certificates information"
   value       = module.homelab.acme_certificates

@@ -47,8 +47,7 @@ resource "proxmox_download_file" "nixos_ct_template" {
 # a relocated HA guest must find its template on the node it lands on.
 locals {
   oci_ct_templates = {
-    # Stable file name: a version bump changes the tarball, not the guest's
-    # ct_template, so the guest declaration does not change with the pin.
+    # Existing containers use this archive until the OCI upgrade procedure switches them.
     "youtrack-oci.tar" = var.youtrack_oci_reference
   }
 
@@ -68,6 +67,31 @@ locals {
       }
     } if node.commissioned
   ]...)
+
+  oci_ct_template_references = {
+    for file, reference in local.oci_ct_templates : trimsuffix(trimsuffix(file, ".tar"), "-oci") => reference
+  }
+
+  oci_ct_template_versioned_references = {
+    for app, reference in local.oci_ct_template_references : app => {
+      for tag in distinct(concat(
+        [regex("[^:]+$", reference)],
+        lookup(var.oci_retained_references, app, [])
+      )) : tag => replace(reference, "/:[^:]+$/", ":${tag}")
+    }
+  }
+
+  oci_ct_template_versioned_pulls = merge(flatten([
+    for node_name, node in var.nodes : [
+      for app, references in local.oci_ct_template_versioned_references : {
+        for tag, reference in references : "${node_name}/${app}-oci-${replace(tag, "/[^A-Za-z0-9._-]/", "-")}.tar" => {
+          node_name = node_name
+          file_name = "${app}-oci-${replace(tag, "/[^A-Za-z0-9._-]/", "-")}.tar"
+          reference = reference
+        }
+      } if node.commissioned
+    ]
+  ])...)
 }
 
 resource "proxmox_oci_image" "oci_ct_template" {
@@ -80,6 +104,22 @@ resource "proxmox_oci_image" "oci_ct_template" {
 
   # Unlike the NixOS template, this one is pinned in code, so a copy whose size
   # no longer matches the reference is replaced, not adopted.
+  overwrite      = true
+  upload_timeout = 1800
+
+  lifecycle {
+    ignore_changes = [reference]
+  }
+}
+
+resource "proxmox_oci_image" "oci_ct_template_versioned" {
+  for_each = var.manage_shared ? local.oci_ct_template_versioned_pulls : {}
+
+  node_name    = each.value.node_name
+  datastore_id = var.datastore_iso
+  reference    = each.value.reference
+  file_name    = each.value.file_name
+
   overwrite      = true
   upload_timeout = 1800
 }
