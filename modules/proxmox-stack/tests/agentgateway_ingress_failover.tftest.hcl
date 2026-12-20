@@ -15,6 +15,7 @@ mock_provider "tls" {}
 mock_provider "random" {}
 mock_provider "aws" {}
 mock_provider "null" {}
+mock_provider "vault" {}
 
 override_module {
   target = module.storage
@@ -309,7 +310,7 @@ run "selected_key_without_tag_fails_closed" {
 
 run "blank_selected_address_fails_inventory_publication_guard" {
   command         = plan
-  expect_failures = [aws_s3_object.ansible_inventory]
+  expect_failures = [vault_kv_secret_v2.ansible_inventory]
 
   variables {
     containers = {
@@ -396,7 +397,7 @@ run "next_ai_drawio_is_tag_derived_web_only_and_authelia_gated" {
 
 run "next_ai_drawio_ineligible_tag_fails_inventory_publication_guard" {
   command         = plan
-  expect_failures = [aws_s3_object.ansible_inventory]
+  expect_failures = [vault_kv_secret_v2.ansible_inventory]
 
   variables {
     containers = {
@@ -412,7 +413,7 @@ run "next_ai_drawio_ineligible_tag_fails_inventory_publication_guard" {
 
 run "second_next_ai_drawio_tag_fails_inventory_publication_guard" {
   command         = plan
-  expect_failures = [aws_s3_object.ansible_inventory]
+  expect_failures = [vault_kv_secret_v2.ansible_inventory]
 
   variables {
     containers = {

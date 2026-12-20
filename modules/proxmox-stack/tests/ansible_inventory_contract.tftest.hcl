@@ -22,6 +22,7 @@ mock_provider "random" {}
 # mock it so tests need no AWS credentials in CI or locally.
 mock_provider "aws" {}
 mock_provider "null" {}
+mock_provider "vault" {}
 
 override_module {
   target = module.storage
@@ -575,7 +576,7 @@ run "ansible_inventory_container_invalid_ansible_connection_rejected" {
   }
 
   expect_failures = [
-    aws_s3_object.ansible_inventory,
+    vault_kv_secret_v2.ansible_inventory,
   ]
 }
 

@@ -197,7 +197,7 @@ module "homelab" {
   # than substituting a default. See modules/proxmox-stack/variables-serving.tf.
   llm_large_serving_host = try(local.deployment.llm_large_serving_host, "")
   llm_large_serving_ip   = try(local.deployment.llm_large_serving_ip, "")
-  # CPU LLM pool scaler identity — paths/tags derived in constants-llm-cpu-scaler.tf.
+  # CPU LLM pool scaler; see constants-llm-cpu-scaler.tf.
   llm_cpu_scaler  = try(local.deployment.llm_cpu_scaler, {})
   network_cidrs   = local.deployment.network_cidrs
   network_domains = try(local.deployment.network_domains, {})
@@ -261,8 +261,10 @@ module "homelab" {
 
   ssh_ca_trust_rollout_enabled = var.ssh_ca_trust_rollout_enabled
 
-  inventory_bucket = var.inventory_bucket
-  inventory_key    = var.inventory_key
+  inventory_bucket   = var.inventory_bucket
+  inventory_key      = var.inventory_key
+  inventory_kv_mount = var.inventory_kv_mount
+  inventory_kv_name  = var.inventory_kv_name
 
   desired_state_etag = local.desired_state_etag
 }
