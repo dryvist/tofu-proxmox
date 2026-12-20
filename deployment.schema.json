@@ -246,6 +246,11 @@
             "enum": ["all", "standard", "zdr", "local", "public"],
             "default": "standard"
           },
+          "webapp_enabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "Route this physical Hermes agent's host root to Hermes Webapp instead of Hermes Dashboard."
+          },
           "trust_tier": {
             "type": "string",
             "enum": ["trusted", "untrusted"],
