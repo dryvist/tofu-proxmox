@@ -106,9 +106,9 @@ output "oci_template_volids" {
   value = {
     for app, references in local.oci_ct_template_versioned_references : app => {
       current = "${var.datastore_iso}:vztmpl/${app}-oci.tar"
-      versioned = {
+      versioned = var.manage_shared ? {
         for tag in keys(references) : tag => "${var.datastore_iso}:vztmpl/${app}-oci-${replace(tag, "/[^A-Za-z0-9._-]/", "-")}.tar"
-      }
+      } : {}
     }
   }
 }
