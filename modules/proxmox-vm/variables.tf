@@ -15,12 +15,13 @@ variable "vms" {
     ha_replication_target = optional(string)
 
     # Resource configuration
-    cpu_cores = optional(number, 2)
+    cpu_cores   = optional(number, 2)
+    cpu_profile = optional(string, "standard")
     # cpu_type: "host" for single-node homelab stability (zero CPU emulation overhead)
     # VMs inherit all host CPU features. Not portable across different CPUs.
     cpu_type = optional(string, "host")
-    # Proxmox CPU weight relative to the other guests on the node (cgroup v2
-    # range 1-10000); unset takes the module default of 100.
+    # Proxmox CPU weight relative to other guests on a busy node (cgroup v2
+    # range 1-10000); unset takes the cpu_profile weight from modules/guest-caps.
     cpu_units = optional(number)
     # Caps. Null takes the module default (cpu_limit = cpu_cores, 100 MB/s per NIC,
     # 15000 IOPS and 250 MB/s per disk and direction). 0 means "unlimited" to
@@ -166,6 +167,14 @@ variable "vms" {
 
   }))
   default = {}
+
+  validation {
+    # Keep the supported profile names in step with modules/guest-caps.
+    condition = alltrue([
+      for k, v in var.vms : contains(["standard", "critical"], v.cpu_profile)
+    ])
+    error_message = "vms.<name>.cpu_profile must be one of standard or critical (modules/guest-caps)."
+  }
 
   # VGA type is validated against allowed types
   # Allowed values: std, cirrus, vmware, qxl

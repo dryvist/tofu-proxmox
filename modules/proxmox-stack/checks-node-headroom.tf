@@ -14,7 +14,7 @@
 # A precondition, never a `check` block: a failed check only warns.
 locals {
   headroom_guests = merge(
-    { for k, g in var.containers : "ct:${k}" => { node = g.node_name, cores = coalesce(g.cpu_limit, g.cpu_cores), mb = g.memory_dedicated } },
+    { for k, g in var.containers : "ct:${k}" => { node = g.node_name, cores = max(coalesce(g.cpu_limit, g.cpu_cores), module.caps.cpu_profiles[g.cpu_profile].min_cores), mb = g.memory_dedicated } },
     { for k, g in var.vms : "vm:${k}" => { node = g.node_name, cores = coalesce(g.cpu_limit, g.cpu_cores), mb = g.memory_dedicated } },
     { "splunk_vm" = { node = var.splunk_node_name, cores = var.splunk_cpu_cores, mb = var.splunk_memory } },
   )

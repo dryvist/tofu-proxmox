@@ -38,6 +38,7 @@ variable "containers" {
 
     # Resource configuration
     cpu_cores        = optional(number, 2)
+    cpu_profile      = optional(string, "standard")
     memory_dedicated = optional(number, 512)
     memory_swap      = optional(number)
     # Caps; unset takes the proxmox-container module defaults.
