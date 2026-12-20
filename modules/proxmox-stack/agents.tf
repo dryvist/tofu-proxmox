@@ -95,13 +95,13 @@ locals {
       {
         display          = agent.display
         purpose          = agent.purpose
-        packs            = agent.packs
-        domains          = agent.domains
-        capabilities     = agent.capabilities
         owns             = agent.owns
         router_key_class = agent.router_key_class
         trust_tier       = agent.trust_tier == null ? "untrusted" : agent.trust_tier
       },
+      length(agent.packs) == 0 ? {} : { packs = agent.packs },
+      length(agent.domains) == 0 ? {} : { domains = agent.domains },
+      length(agent.capabilities) == 0 ? {} : { capabilities = agent.capabilities },
       agent.group == null ? {} : { group = agent.group },
       agent.avatar == null ? {} : { avatar = agent.avatar },
       agent.persona == null ? {} : { persona = agent.persona },

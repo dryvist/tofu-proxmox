@@ -119,7 +119,7 @@ run "agent_roster_projects_two_agents" {
       length(output.ansible_inventory.agents["research-scout"].owns) == 0 &&
       output.ansible_inventory.agents["research-scout"].router_key_class == "standard" &&
       output.ansible_inventory.agents["research-scout"].trust_tier == "untrusted" &&
-      sort(keys(output.ansible_inventory.agents["research-scout"])) == tolist(["capabilities", "container", "display", "domains", "hostname", "owns", "packs", "purpose", "router_key_class", "trust_tier"])
+      sort(keys(output.ansible_inventory.agents["research-scout"])) == tolist(["container", "display", "hostname", "owns", "purpose", "router_key_class", "trust_tier"])
     )
     error_message = "The roster entry must include its container, hostname, required fields, and defaults without Slack."
   }
@@ -133,7 +133,7 @@ run "agent_roster_projects_two_agents" {
       output.ansible_inventory.agents["support-guide"].owns == tolist(["splunk"]) &&
       output.ansible_inventory.agents["support-guide"].router_key_class == "zdr" &&
       output.ansible_inventory.agents["support-guide"].trust_tier == "trusted" &&
-      sort(keys(output.ansible_inventory.agents["support-guide"])) == tolist(["capabilities", "container", "display", "domains", "hostname", "owns", "packs", "purpose", "router_key_class", "slack", "trust_tier"]) &&
+      sort(keys(output.ansible_inventory.agents["support-guide"])) == tolist(["container", "display", "hostname", "owns", "purpose", "router_key_class", "slack", "trust_tier"]) &&
       output.ansible_inventory.agents["support-guide"].slack.home_channel == "agent-home-example" &&
       output.ansible_inventory.agents["support-guide"].slack.requests_channel == "agent-requests-example" &&
       output.ansible_inventory.agents["support-guide"].slack.profile_channels == tomap({ "example-profile" = "C0EXAMPLE1" })
@@ -203,15 +203,15 @@ run "agent_profile_fields_default_when_omitted" {
 
   assert {
     condition = (
-      length(output.ansible_inventory.agents["example-defaults"].packs) == 0 &&
-      length(output.ansible_inventory.agents["example-defaults"].domains) == 0 &&
-      length(output.ansible_inventory.agents["example-defaults"].capabilities) == 0 &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "packs") &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "domains") &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "capabilities") &&
       !contains(keys(output.ansible_inventory.agents["example-defaults"]), "group") &&
       !contains(keys(output.ansible_inventory.agents["example-defaults"]), "avatar") &&
       !contains(keys(output.ansible_inventory.agents["example-defaults"]), "persona") &&
       !contains(keys(output.ansible_inventory.agents["example-defaults"]), "eval")
     )
-    error_message = "Omitted profile fields must receive null, empty-list, or empty-map defaults and publish only their non-null defaults."
+    error_message = "Omitted profile fields must not be published."
   }
 }
 
@@ -342,7 +342,7 @@ run "logical_owner_without_specializations_publishes_an_empty_array" {
     condition = (
       length(output.ansible_inventory.agents["example-owner"].specializations) == 0 &&
       sort(keys(output.ansible_inventory.agents["example-owner"])) == tolist([
-        "capabilities", "display", "domains", "native_binding_ref", "owns", "packs", "purpose", "router_key_class", "specializations", "trust_tier"
+        "display", "native_binding_ref", "owns", "purpose", "router_key_class", "specializations", "trust_tier"
       ])
     )
     error_message = "Logical owners must always publish a specializations array, using an empty list when none is supplied."

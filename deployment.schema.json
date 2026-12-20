@@ -227,9 +227,9 @@
             "type": "object",
             "default": {},
             "additionalProperties": {
-              "type": ["boolean", "string"]
+              "type": "string"
             },
-            "description": "Per-agent capability flags as booleans or strings."
+            "description": "Per-agent capability flags as strings."
           },
           "owns": {
             "type": "array",
