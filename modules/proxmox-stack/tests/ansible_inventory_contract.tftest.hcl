@@ -21,8 +21,8 @@ mock_provider "random" {}
 # aws is only used by the S3 inventory publish (inventory_publish.tf);
 # mock it so tests need no AWS credentials in CI or locally.
 mock_provider "aws" {}
-mock_provider "vault" {}
 mock_provider "null" {}
+mock_provider "vault" {}
 
 override_module {
   target = module.storage

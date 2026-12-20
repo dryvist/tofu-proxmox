@@ -14,8 +14,8 @@ mock_provider "proxmox" {
 mock_provider "tls" {}
 mock_provider "random" {}
 mock_provider "aws" {}
-mock_provider "vault" {}
 mock_provider "null" {}
+mock_provider "vault" {}
 
 override_module {
   target = module.storage

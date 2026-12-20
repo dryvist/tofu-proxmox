@@ -4,5 +4,3 @@ b0bb9f0debaf6a8de00ffb05b562dcd3e6ff5fbb:tests/openbao_placement_migrate.tftest.
 07428fa7aaac9ae5acd881da7ed4c04005a33799:modules/proxmox-stack/tests/ingress_vlan_legs.tftest.hcl:dryvist-mac-address:33
 # Synthetic test-fixture MAC in an already-pushed commit; the file now uses a documentation MAC.
 189e0296a837d1fef259d76e28e39988dbad65e7:modules/proxmox-stack/tests/oci_template_versioning.tftest.hcl:dryvist-mac-address:33
-# Synthetic test-fixture MAC in an already-pushed commit; the file now uses a documentation MAC.
-37f18f22cc4c62e9f2b5d88733fdb68945a3bb7e:modules/proxmox-stack/tests/inventory_openbao_publish.tftest.hcl:dryvist-mac-address:34
