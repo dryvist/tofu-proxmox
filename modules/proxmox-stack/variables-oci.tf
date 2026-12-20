@@ -15,3 +15,18 @@ variable "youtrack_oci_reference" {
     error_message = "youtrack_oci_reference must be a YYYY.N.BUILD version tag, e.g. jetbrains/youtrack:2026.2.19728."
   }
 }
+
+variable "oci_retained_references" {
+  description = "Additional OCI image tags to stage for rollback, keyed by app."
+  type        = map(list(string))
+  default     = {}
+
+  validation {
+    condition = alltrue([
+      for app, tags in var.oci_retained_references : contains(keys(local.oci_ct_template_references), app) && alltrue([
+        for tag in tags : can(regex("^[0-9]{4}\\.[0-9]+\\.[0-9]+$", tag))
+      ])
+    ])
+    error_message = "oci_retained_references maps an OCI app name to YYYY.N.BUILD tags."
+  }
+}

@@ -100,3 +100,15 @@ output "ingress_dropped_routes" {
   description = "Ingress route names dropped because their backend container is not in var.containers."
   value       = local.ingress_dropped_routes
 }
+
+output "oci_template_volids" {
+  description = "Stable and versioned OCI template volume IDs for app upgrades."
+  value = {
+    for app, references in local.oci_ct_template_versioned_references : app => {
+      current = "${var.datastore_iso}:vztmpl/${app}-oci.tar"
+      versioned = var.manage_shared ? {
+        for tag in keys(references) : tag => "${var.datastore_iso}:vztmpl/${app}-oci-${replace(tag, "/[^A-Za-z0-9._-]/", "-")}.tar"
+      } : {}
+    }
+  }
+}
