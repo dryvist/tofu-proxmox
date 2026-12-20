@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.98.0](https://github.com/dryvist/tofu-proxmox/compare/v3.97.1...v3.98.0) (2026-12-20)
+
+
+### Features
+
+* **roster:** add agent profile fields ([#1677](https://github.com/dryvist/tofu-proxmox/issues/1677)) ([2d78313](https://github.com/dryvist/tofu-proxmox/commit/2d783135eb5bedbe9fa225f1169e8e6473594031))
+
 ## [3.97.1](https://github.com/dryvist/tofu-proxmox/compare/v3.97.0...v3.97.1) (2026-12-19)
 
 
