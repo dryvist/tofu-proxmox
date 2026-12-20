@@ -1287,11 +1287,11 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
   }
 
   # Every hermes-agent guest gets its full route set generated, so adding an
-  # agent never needs an ingress.tf edit. Five routes each: dashboard, webhook,
-  # job API, and the two co-located third-party UIs.
+  # agent never needs an ingress.tf edit. Three routes each: dashboard,
+  # webhook, and job API.
   assert {
-    condition     = length(local.hermes_agent_routes) == 15
-    error_message = "each hermes-agent guest must generate five routes (dashboard, webhooks, api, webui, studio)"
+    condition     = length(local.hermes_agent_routes) == 9
+    error_message = "each hermes-agent guest must generate three routes (dashboard, webhooks, api)"
   }
 
   # hermes-agent's dashboard keeps the hostname `hermes`, NOT its container key.
@@ -1327,10 +1327,8 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
   assert {
     condition = alltrue([
       try(local.hermes_agent_routes["hermes-agent"].sso, true),
-      try(local.hermes_agent_routes["hermes-agent-webui"].sso, true),
-      try(local.hermes_agent_routes["hermes-agent-studio"].sso, true),
     ])
-    error_message = "hermes browser surfaces (dashboard, webui, studio) must stay SSO-gated"
+    error_message = "the default Hermes Dashboard root route must stay SSO-gated"
   }
 
   assert {
@@ -1364,6 +1362,13 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
     ])
     error_message = "each published hermes api_url must end in /v1 or Open WebUI lists no models"
   }
+
+  assert {
+    condition = alltrue([
+      for a in values(local.hermes_agents_inventory) : a.webapp_enabled == false
+    ])
+    error_message = "Hermes Webapp must default off for every roster and tagged agent"
+  }
 }
 
 run "physical_roster_guest_is_in_hermes_route_selection" {
@@ -1395,12 +1400,68 @@ run "physical_roster_guest_is_in_hermes_route_selection" {
   }
 
   assert {
+    condition = (
+      local.hermes_agent_routes["roster-guest"].port == local.pipeline_constants.service_ports.hermes_dashboard &&
+      try(local.hermes_agent_routes["roster-guest"].sso, true)
+    )
+    error_message = "a physical roster agent must keep the legacy dashboard route and SSO gate by default"
+  }
+
+  assert {
     condition = output.ansible_inventory.hermes_agents["roster-guest"].api_url == format(
       "http://%s:%s/v1",
       local.container_address["roster-guest"],
       local.pipeline_constants.service_ports.hermes_api,
     )
     error_message = "a physical roster guest must be published with its derived Hermes API URL"
+  }
+
+  assert {
+    condition     = output.ansible_inventory.hermes_agents["roster-guest"].webapp_enabled == false
+    error_message = "a physical roster agent must publish the default webapp_enabled=false value"
+  }
+}
+
+run "physical_roster_agent_can_opt_into_hermes_webapp" {
+  command = plan
+
+  variables {
+    containers = {
+      "roster-guest" = {
+        vm_id     = 307
+        node_name = "proxmox-1"
+        hostname  = "roster-guest"
+        vlan      = "ai"
+        dhcp      = true
+        tags      = ["terraform", "container"]
+      }
+    }
+    agents = {
+      "roster-guest" = {
+        name           = "example-roster"
+        display        = "Example roster"
+        purpose        = "Test roster guest routes"
+        webapp_enabled = true
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      local.hermes_agent_routes["roster-guest"].port == local.pipeline_constants.service_ports.hermes_webapp &&
+      local.hermes_agent_routes["roster-guest"].sso == false
+    )
+    error_message = "an opted-in physical roster agent must route its host root to Hermes Webapp without forward-auth"
+  }
+
+  assert {
+    condition     = output.ansible_inventory.hermes_agents["roster-guest"].webapp_enabled == true
+    error_message = "the physical roster webapp_enabled flag must be exported with the Hermes agent inventory"
+  }
+
+  assert {
+    condition     = local.hermes_webapp_container_ids == { "roster-guest" = 307 }
+    error_message = "only an opted-in physical roster agent may enter the Hermes Webapp firewall selection"
   }
 }
 

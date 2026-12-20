@@ -20,10 +20,8 @@
 #   - hermes_api       : inbound job-submission API (Traefik-fronted
 #                        hermes-api.<domain>), from internal only — bearer-authed
 #                        `api_server` platform (POST /v1/runs, /api/jobs).
-#   - hermes_webui /   : the two most popular third-party Hermes UIs. Both load
-#     hermes_studio      the agent locally (in-process / loopback bridge), so
-#                        they cannot be split into their own guest and run ON
-#                        this one. Traefik-fronted, internal only.
+#   - hermes_webapp    : Hermes Webapp, reached only from the Traefik ingress
+#                        hosts; its native OIDC flow serves web and mobile.
 #
 # Guests selected by hermes-pepper or hermes-isolated use ai_proxied_egress instead of both broad
 # outbound groups, retaining the same inbound groups and default DROP policies.
@@ -42,15 +40,13 @@ locals {
     { proto = "tcp", dport = tostring(local.svc_ports.hermes_dashboard), source = local.internal_src, comment = "Hermes Dashboard (TCP ${local.svc_ports.hermes_dashboard}) from internal" },
     { proto = "tcp", dport = tostring(local.svc_ports.hermes_api), source = local.internal_src, comment = "Hermes job-submission API (TCP ${local.svc_ports.hermes_api}) from internal" },
     { proto = "tcp", dport = tostring(local.svc_ports.hermes_a2a), source = local.internal_src, comment = "Hermes A2A listener (TCP ${local.svc_ports.hermes_a2a}) from internal; bearer-authenticated, agentgateway-fronted" },
-    { proto = "tcp", dport = tostring(local.svc_ports.hermes_webui), source = local.internal_src, comment = "hermes-webui (TCP ${local.svc_ports.hermes_webui}) from internal" },
-    { proto = "tcp", dport = tostring(local.svc_ports.hermes_studio), source = local.internal_src, comment = "hermes-studio (TCP ${local.svc_ports.hermes_studio}) from internal" },
   ]
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "hermes_webhook_services" {
   count   = var.manage_shared ? 1 : 0
   name    = "hermes-webhook-svc"
-  comment = "Hermes agent services (dashboard ${local.svc_ports.hermes_dashboard}, webhook ${local.svc_ports.hermes_webhook}, job API ${local.svc_ports.hermes_api}, A2A ${local.svc_ports.hermes_a2a}, webui ${local.svc_ports.hermes_webui}, studio ${local.svc_ports.hermes_studio}) from internal networks — Traefik-fronted"
+  comment = "Hermes agent services (dashboard ${local.svc_ports.hermes_dashboard}, webhook ${local.svc_ports.hermes_webhook}, job API ${local.svc_ports.hermes_api}, A2A ${local.svc_ports.hermes_a2a}) from internal networks — Traefik-fronted"
 
   dynamic "rule" {
     for_each = local.hermes_webhook_services_rules
@@ -61,6 +57,28 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "hermes_w
       dport   = rule.value.dport
       source  = rule.value.source
       comment = rule.value.comment
+    }
+  }
+}
+
+resource "proxmox_virtual_environment_cluster_firewall_security_group" "hermes_webapp_services" {
+  count   = var.manage_shared && length(var.hermes_webapp_container_ids) > 0 ? 1 : 0
+  name    = "hermes-webapp-svc"
+  comment = "Hermes Webapp from Traefik ingress hosts only"
+
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = tostring(local.svc_ports.hermes_webapp)
+    source  = var.hermes_webapp_ingress_src
+    comment = "Hermes Webapp from Traefik ingress hosts only"
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.hermes_webapp_ingress_src != ""
+      error_message = "Enabled Hermes Webapp guests require configured Traefik ingress source addresses."
     }
   }
 }
@@ -129,6 +147,14 @@ resource "proxmox_virtual_environment_firewall_rules" "hermes_agent_container" {
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name, "hermes-webhook-svc")
     comment        = "Inbound webhook receiver (Traefik-fronted) from internal"
+  }
+
+  dynamic "rule" {
+    for_each = contains(values(var.hermes_webapp_container_ids), each.value) ? ["hermes-webapp"] : []
+    content {
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.hermes_webapp_services[0].name, "hermes-webapp-svc")
+      comment        = "Hermes Webapp from Traefik ingress hosts only"
+    }
   }
 
   depends_on = [proxmox_virtual_environment_firewall_options.hermes_agent_container]

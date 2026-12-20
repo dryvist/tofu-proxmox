@@ -249,6 +249,18 @@ variable "agent_ingress_vip" {
   default     = ""
 }
 
+variable "hermes_webapp_ingress_src" {
+  description = "Comma-separated Traefik ingress host addresses allowed to reach Hermes Webapp on agent guests."
+  type        = string
+  default     = ""
+}
+
+variable "hermes_webapp_container_ids" {
+  description = "Enabled Hermes Webapp agent guests keyed by container name."
+  type        = map(number)
+  default     = {}
+}
+
 variable "squid_proxy_container_ids" {
   description = "Map of Squid forward-proxy LXC names to IDs (tag-driven: squid). The agent plane's audited egress chokepoint — inbound proxy port from the ai VLAN only, plus outbound 80/443 to any (narrowed by the in-guest domain allowlist)."
   type        = map(number)

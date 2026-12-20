@@ -104,6 +104,7 @@ Full runbook (access model, credential lifecycle, token scoping):
 | Doc | Purpose |
 | --- | --- |
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Pipeline architecture and IP derivation |
+| [docs/DASHBOARDS.md](./docs/DASHBOARDS.md) | Ingress routes and dashboard inventory contract |
 | [docs/INVENTORY_PUBLISHING.md](./docs/INVENTORY_PUBLISHING.md) | Native RustFS inventory contract |
 | [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) | Operational recovery guidance |
 

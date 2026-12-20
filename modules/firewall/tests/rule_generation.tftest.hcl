@@ -97,18 +97,14 @@ variables {
       hermes_api       = 8642
       hermes_a2a       = 9901
       hermes_dashboard = 8080
+      hermes_webapp    = 9120
       # hermes-ui companion web apps (referenced by hermes_ui_services_rules)
       hermes_ui_workspace       = 3000
       hermes_ui_mission_control = 3001
-      hermes_ui_paperclip       = 3100
       # herdr-remote relay + dashboard (referenced by herdr_client_services_rules)
       herdr_relay_ws = 8375
       # Orca server on the herdr runtime (referenced by herdr_runtime_services_rules)
       orca_server = 6768
-      # The two third-party Hermes UIs co-located on each agent guest
-      # (referenced by hermes_webhook_services_rules)
-      hermes_webui  = 8787
-      hermes_studio = 8648
       # AI orchestration + observability (referenced by ai_orchestration rules)
       n8n_web                   = 5678
       crawl4ai_api              = 11235
@@ -729,16 +725,18 @@ run "hermes_ui_services_rules_track_constants_ports" {
   }
 
   # The hermes-ui services group is always created (no for_each), so every
-  # plan evaluates this list: all three apps' host ports must track the
-  # shared port map.
+  # plan evaluates this list: both apps' host ports must track the shared map.
   assert {
-    condition     = length(local.hermes_ui_services_rules) == 3
-    error_message = "hermes_ui_services_rules must be exactly 3 (workspace, mission-control, fleet board), got ${length(local.hermes_ui_services_rules)}"
+    condition     = length(local.hermes_ui_services_rules) == 2
+    error_message = "hermes_ui_services_rules must be exactly 2 (workspace, mission-control), got ${length(local.hermes_ui_services_rules)}"
   }
 
   assert {
-    condition     = local.hermes_ui_services_rules[2].dport == tostring(var.pipeline_constants.service_ports.hermes_ui_paperclip)
-    error_message = "hermes_ui_services_rules[2].dport must track service_ports.hermes_ui_paperclip, got '${local.hermes_ui_services_rules[2].dport}'"
+    condition = [for rule in local.hermes_ui_services_rules : rule.dport] == [
+      tostring(var.pipeline_constants.service_ports.hermes_ui_workspace),
+      tostring(var.pipeline_constants.service_ports.hermes_ui_mission_control),
+    ]
+    error_message = "Hermes Workspace and Mission Control firewall ports must track their shared service constants."
   }
 
   assert {
@@ -746,15 +744,81 @@ run "hermes_ui_services_rules_track_constants_ports" {
     error_message = "every hermes-ui services rule must be internal-only (source == internal_src)"
   }
 
-  # The group resource itself must carry the fleet board rule: a rule whose
-  # dport equals the fixture's hermes_ui_paperclip port and whose source is
-  # the internal source.
+  assert {
+    condition = alltrue([
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.hermes_ui_services[0].rule :
+      rule.source == local.internal_src
+    ])
+    error_message = "Hermes Workspace and Mission Control firewall rules must remain sourced from the internal network."
+  }
+}
+
+run "hermes_webapp_is_restricted_to_traefik_ingress" {
+  command = plan
+
+  variables {
+    internal_networks         = ["192.168.0.0/16"]
+    hermes_webapp_ingress_src = "192.0.2.10,192.0.2.11"
+    hermes_agent_container_ids = {
+      "enabled-hermes-agent"  = 304
+      "disabled-hermes-agent" = 306
+    }
+    hermes_webapp_container_ids = {
+      "enabled-hermes-agent" = 304
+      "roster-container"     = 305
+    }
+    agent_containers = {
+      "roster-agent" = { vm_id = 305, owns = [] }
+    }
+    agent_ingress_vip = "192.0.2.9"
+  }
+
   assert {
     condition = one([
-      for rule in proxmox_virtual_environment_cluster_firewall_security_group.hermes_ui_services[0].rule :
-      rule if rule.dport == tostring(var.pipeline_constants.service_ports.hermes_ui_paperclip)
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.hermes_webapp_services[0].rule :
+      rule if rule.dport == tostring(var.pipeline_constants.service_ports.hermes_webapp)
+    ]).source == var.hermes_webapp_ingress_src
+    error_message = "Hermes Webapp must accept traffic only from the configured Traefik ingress hosts."
+  }
+
+  assert {
+    condition = length([
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].rule :
+      rule if rule.dport == tostring(var.pipeline_constants.service_ports.hermes_webapp)
+    ]) == 0
+    error_message = "The shared internal Hermes group must not open the Webapp port."
+  }
+
+  assert {
+    condition = one([
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].rule :
+      rule if rule.dport == tostring(var.pipeline_constants.service_ports.hermes_dashboard)
     ]).source == local.internal_src
-    error_message = "the hermes-ui services group must hold a fleet board rule (dport = service_ports.hermes_ui_paperclip) sourced from the internal network"
+    error_message = "The legacy Hermes Dashboard rule must remain available from the internal network."
+  }
+
+  assert {
+    condition = contains(
+      [for rule in proxmox_virtual_environment_firewall_rules.hermes_agent_container["enabled-hermes-agent"].rule : rule.security_group],
+      proxmox_virtual_environment_cluster_firewall_security_group.hermes_webapp_services[0].name
+    )
+    error_message = "an opted-in tagged Hermes guest must attach the Hermes Webapp firewall group"
+  }
+
+  assert {
+    condition = !contains(
+      [for rule in proxmox_virtual_environment_firewall_rules.hermes_agent_container["disabled-hermes-agent"].rule : rule.security_group],
+      proxmox_virtual_environment_cluster_firewall_security_group.hermes_webapp_services[0].name
+    )
+    error_message = "a non-opted-in tagged Hermes guest must not attach the Hermes Webapp firewall group"
+  }
+
+  assert {
+    condition = contains(
+      [for rule in proxmox_virtual_environment_firewall_rules.agent_container["roster-agent"].rule : rule.security_group],
+      proxmox_virtual_environment_cluster_firewall_security_group.hermes_webapp_services[0].name
+    )
+    error_message = "an opted-in physical roster guest must attach the Hermes Webapp firewall group"
   }
 }
 
