@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.102.0](https://github.com/dryvist/tofu-proxmox/compare/v3.101.0...v3.102.0) (2026-12-20)
+
+
+### Features
+
+* **tofu-proxmox:** publish inventory to OpenBao KV ([#1684](https://github.com/dryvist/tofu-proxmox/issues/1684)) ([951bffa](https://github.com/dryvist/tofu-proxmox/commit/951bffa82fb6a6f69c6558ebaca64f3e70f6e71f))
+
 ## [3.101.0](https://github.com/dryvist/tofu-proxmox/compare/v3.100.0...v3.101.0) (2026-12-20)
 
 
