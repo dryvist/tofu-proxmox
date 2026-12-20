@@ -740,6 +740,21 @@ run "ansible_inventory_ingress_route_table" {
     error_message = "Hatchet web ingress must publish its service port with browser SSO"
   }
 
+  # The hermes-ui companion guest's two apps must each be fronted on their own
+  # port from the shared port map, and both keep the default SSO gate (sso
+  # omitted in the table rows) — the browser surfaces are the only ones behind
+  # the Authelia forward-auth gate.
+  assert {
+    condition = length([
+      for r in output.ansible_inventory.ingress :
+      r if (
+        (r.name == "hermes-ui" && r.owner == "hermes-ui" && r.port == local.pipeline_constants.service_ports.hermes_ui_workspace && r.sso) ||
+        (r.name == "mission-control" && r.owner == "hermes-ui" && r.port == local.pipeline_constants.service_ports.hermes_ui_mission_control && r.sso)
+      )
+    ]) == 2
+    error_message = "hermes-ui must front both its apps at the shared port-map ports with the default SSO gate"
+  }
+
   # Every published ingress row carries an explicit sso flag (the forwardAuth
   # gate contract — the ansible consumer treats a missing flag as ungated, so
   # an absent key would silently drop a route out of the SSO gate).
