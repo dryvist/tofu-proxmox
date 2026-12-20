@@ -120,6 +120,18 @@ variable "inventory_key" {
   default     = "ansible_inventory.json"
 }
 
+variable "inventory_kv_mount" {
+  description = "OpenBao KV mount receiving the published Ansible inventory"
+  type        = string
+  default     = "config"
+}
+
+variable "inventory_kv_name" {
+  description = "OpenBao KV v2 secret name receiving the published Ansible inventory"
+  type        = string
+  default     = "iac/proxmox"
+}
+
 variable "desired_state_etag" {
   description = "ETag of the desired-state object this inventory is rendered from. Published into the inventory so a consumer can tell whether the artifact it holds was built from the CURRENT desired state — an apply is the only thing that refreshes it. Empty disables the downstream check rather than failing it, so a store that returns no ETag degrades to today's behaviour."
   type        = string

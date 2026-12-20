@@ -117,3 +117,15 @@ variable "inventory_key" {
   type        = string
   default     = "ansible_inventory.json"
 }
+
+variable "inventory_kv_mount" {
+  description = "OpenBao KV mount receiving the published Ansible inventory"
+  type        = string
+  default     = "config"
+}
+
+variable "inventory_kv_name" {
+  description = "OpenBao KV v2 secret name receiving the published Ansible inventory"
+  type        = string
+  default     = "iac/proxmox"
+}

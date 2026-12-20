@@ -49,8 +49,10 @@ Plans, applies, imports, and state ops run in the private Terrakube
 workspace, on OpenBao workload identity (the sole machine-secret path).
 Every workspace sets `allowRemoteApply = false`, so a CLI `tofu apply` is
 refused; an apply is a workspace-locked **Terrakube job**, and the AI agent
-runs it end to end on the `tofu login` token in
-`~/.terraform.d/credentials.tfrc.json`:
+runs it end to end. Agents never run or request a browser `tofu login`: they
+use the Terrakube team token from the secret store, and every plan, apply and
+state read runs through Terrakube. Procedure: the operator's `secrets` skill,
+section Terrakube (agents).
 
 1. `tofu plan` from a clean worktree at the committed branch: this is the
    reference plan.
