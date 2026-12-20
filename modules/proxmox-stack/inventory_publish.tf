@@ -1,30 +1,18 @@
-# Native publish of the Ansible inventory to the homelab RustFS service.
+# Native publish of the Ansible inventory to OpenBao KV.
 #
-# `tofu apply` is the publish boundary: the aws_s3_object below uploads the
-# inventory whenever its content changes — no shell script, no `aws` CLI. Any
-# consumer (CI via OIDC, cloud agents, ansible) fetches this object with scoped
-# read creds, with no checkout and no terraform toolchain.
-#
-# The AWS provider uses the same ambient credential chain as the S3 *state*
-# backend (native root configuration) — no static keys here.
+# `tofu apply` is the publish boundary: this resource stores the inventory in
+# OpenBao KV alongside the existing RustFS object.
+resource "vault_kv_secret_v2" "ansible_inventory" {
+  mount     = var.inventory_kv_mount
+  name      = var.inventory_kv_name
+  data_json = jsonencode({ json = jsonencode(local.ansible_inventory) })
 
-# The inherited AWS provider targets homelab RustFS with ephemeral OpenBao
-# credentials configured by the Terrakube root workspace.
-# Publish point. The object updates only when the inventory content changes, and
-# only when this resource is in scope — a `-target` apply that excludes it does
-# not republish a partial inventory.
-resource "aws_s3_object" "ansible_inventory" {
-  bucket       = var.inventory_bucket
-  key          = var.inventory_key
-  content      = jsonencode(local.ansible_inventory)
-  content_type = "application/json"
-
-  # Publish gate: a malformed inventory must fail the apply BEFORE this object is
+  # Publish gate: a malformed inventory must fail the apply BEFORE this secret is
   # written. There is no after-hook schema check anymore (scripts/sync-inventory.sh
   # was retired with Terragrunt); these preconditions are the only gate, encoding
   # the same required-key contract as the ansible-proxmox-apps JSON schema
   # (tests/inventory_load/tofu_inventory.schema.json) directly in HCL so they run
-  # at plan/apply time, before any S3 write.
+  # at plan/apply time, before either publish write.
   #
   # NOTE: `domain` is deliberately NOT asserted here. An empty domain is a
   # supported state in this module — locals.tf falls back to a bare hostname when
