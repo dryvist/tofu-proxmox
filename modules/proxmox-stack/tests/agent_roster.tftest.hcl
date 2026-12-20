@@ -185,6 +185,107 @@ run "agent_secret_paths_are_only_published_to_the_declaring_agent" {
   }
 }
 
+run "agent_profile_fields_default_when_omitted" {
+  command = plan
+
+  variables {
+    containers = {
+      "agent-profile-defaults" = { vm_id = 242, node_name = "node-example", vlan = "apps" }
+    }
+    agents = {
+      "agent-profile-defaults" = {
+        name    = "example-defaults"
+        display = "Example Defaults"
+        purpose = "Exercise profile field defaults"
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "packs") &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "domains") &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "capabilities") &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "group") &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "avatar") &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "persona") &&
+      !contains(keys(output.ansible_inventory.agents["example-defaults"]), "eval")
+    )
+    error_message = "Omitted profile fields must not be published."
+  }
+}
+
+run "agent_profile_fields_are_published_unchanged" {
+  command = plan
+
+  variables {
+    containers = {
+      "agent-profile-fields" = { vm_id = 243, node_name = "node-example", vlan = "apps" }
+    }
+    agents = {
+      "agent-profile-fields" = {
+        name         = "example-profile"
+        display      = "Example Profile"
+        purpose      = "Exercise profile field projection"
+        group        = "assistant"
+        packs        = ["notion", "dev-sandbox"]
+        domains      = ["splunk", "cribl"]
+        avatar       = "avatars/example.png"
+        persona      = "personas/example-profile"
+        eval         = "evals/example-profile.yaml"
+        capabilities = { operational_profiles = false, response_style = "concise" }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      output.ansible_inventory.agents["example-profile"].group == "assistant" &&
+      output.ansible_inventory.agents["example-profile"].packs == tolist(["notion", "dev-sandbox"]) &&
+      output.ansible_inventory.agents["example-profile"].domains == tolist(["splunk", "cribl"]) &&
+      output.ansible_inventory.agents["example-profile"].avatar == "avatars/example.png" &&
+      output.ansible_inventory.agents["example-profile"].persona == "personas/example-profile" &&
+      output.ansible_inventory.agents["example-profile"].eval == "evals/example-profile.yaml" &&
+      output.ansible_inventory.agents["example-profile"].capabilities.operational_profiles == "false" &&
+      output.ansible_inventory.agents["example-profile"].capabilities.response_style == "concise"
+    )
+    error_message = "All configured profile metadata must be published with string capability values."
+  }
+}
+
+run "agents_with_different_capability_keys_are_published" {
+  command = plan
+
+  variables {
+    containers = {
+      "agent-capability-one" = { vm_id = 244, node_name = "node-example", vlan = "apps" }
+      "agent-capability-two" = { vm_id = 245, node_name = "node-example", vlan = "apps" }
+    }
+    agents = {
+      "agent-capability-one" = {
+        name         = "capability-one"
+        display      = "Capability One"
+        purpose      = "Exercise boolean capabilities"
+        capabilities = { operational_profiles = false }
+      }
+      "agent-capability-two" = {
+        name         = "capability-two"
+        display      = "Capability Two"
+        purpose      = "Exercise string capabilities"
+        capabilities = { response_style = "concise" }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      output.ansible_inventory.agents["capability-one"].capabilities == tomap({ operational_profiles = "false" }) &&
+      output.ansible_inventory.agents["capability-two"].capabilities == tomap({ response_style = "concise" })
+    )
+    error_message = "Agents with different capability keys must both publish string capability values."
+  }
+}
+
 run "logical_owner_is_published_without_physical_identity" {
   command = plan
 

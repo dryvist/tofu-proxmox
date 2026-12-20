@@ -99,6 +99,13 @@ locals {
         router_key_class = agent.router_key_class
         trust_tier       = agent.trust_tier == null ? "untrusted" : agent.trust_tier
       },
+      length(agent.packs) == 0 ? {} : { packs = agent.packs },
+      length(agent.domains) == 0 ? {} : { domains = agent.domains },
+      length(agent.capabilities) == 0 ? {} : { capabilities = agent.capabilities },
+      agent.group == null ? {} : { group = agent.group },
+      agent.avatar == null ? {} : { avatar = agent.avatar },
+      agent.persona == null ? {} : { persona = agent.persona },
+      agent.eval == null ? {} : { eval = agent.eval },
       agent.name == null ? {} : {
         container = input_key
         hostname  = try(local.guest_hostname_containers[input_key], "")

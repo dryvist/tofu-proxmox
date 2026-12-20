@@ -194,6 +194,43 @@
             "type": "string",
             "minLength": 1
           },
+          "group": {
+            "type": "string",
+            "enum": ["assistant", "specialist", "clerk", "research"],
+            "description": "Optional Hermes agent group."
+          },
+          "packs": {
+            "type": "array",
+            "default": [],
+            "items": { "type": "string" },
+            "description": "Feature bundles to enable for the agent."
+          },
+          "domains": {
+            "type": "array",
+            "default": [],
+            "items": { "type": "string" },
+            "description": "Topics the agent answers."
+          },
+          "avatar": {
+            "type": "string",
+            "description": "Repository-relative image path for the agent avatar."
+          },
+          "persona": {
+            "type": "string",
+            "description": "Prompts repository path of the agent persona directory."
+          },
+          "eval": {
+            "type": "string",
+            "description": "Prompts repository path of the agent evaluation config."
+          },
+          "capabilities": {
+            "type": "object",
+            "default": {},
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-agent capability flags as strings."
+          },
           "owns": {
             "type": "array",
             "default": [],
