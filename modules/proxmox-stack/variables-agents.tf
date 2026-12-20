@@ -4,6 +4,13 @@ variable "agents" {
     name               = optional(string)
     display            = string
     purpose            = string
+    group              = optional(string)
+    packs              = optional(list(string), [])
+    domains            = optional(list(string), [])
+    avatar             = optional(string)
+    persona            = optional(string)
+    eval               = optional(string)
+    capabilities       = optional(map(string), {})
     owns               = optional(list(string), [])
     router_key_class   = optional(string, "standard")
     trust_tier         = optional(string)
@@ -67,6 +74,17 @@ variable "agents" {
       )
     ])
     error_message = "Agent secret_paths entries must use lowercase kebab-case zone, service, and instance values, and access must be one of ro, rw, or admin."
+  }
+
+  validation {
+    condition = alltrue([
+      for agent in values(var.agents) :
+      agent.group == null ? true : try(contains(
+        jsondecode(file("${path.module}/../../deployment.schema.json")).properties.agents.additionalProperties.properties.group.enum,
+        agent.group
+      ), false)
+    ])
+    error_message = "Agent group must be assistant, specialist, clerk, or research."
   }
 
   validation {
