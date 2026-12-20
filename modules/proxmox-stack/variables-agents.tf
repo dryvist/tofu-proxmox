@@ -10,7 +10,7 @@ variable "agents" {
     avatar             = optional(string)
     persona            = optional(string)
     eval               = optional(string)
-    capabilities       = optional(map(any), {})
+    capabilities       = optional(map(string), {})
     owns               = optional(list(string), [])
     router_key_class   = optional(string, "standard")
     trust_tier         = optional(string)

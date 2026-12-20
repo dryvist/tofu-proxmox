@@ -93,14 +93,11 @@ locals {
   _agents_grouped = {
     for input_key, agent in var.agents : local.agent_owner_keys[input_key] => merge(
       {
-        display      = agent.display
-        purpose      = agent.purpose
-        packs        = agent.packs
-        domains      = agent.domains
-        capabilities = {
-          for key, value in agent.capabilities : key => tostring(value)
-          if value != null
-        }
+        display          = agent.display
+        purpose          = agent.purpose
+        packs            = agent.packs
+        domains          = agent.domains
+        capabilities     = agent.capabilities
         owns             = agent.owns
         router_key_class = agent.router_key_class
         trust_tier       = agent.trust_tier == null ? "untrusted" : agent.trust_tier
