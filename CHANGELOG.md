@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.103.0](https://github.com/dryvist/tofu-proxmox/compare/v3.102.0...v3.103.0) (2026-12-20)
+
+
+### Features
+
+* **hermes:** per-agent Webapp root route; drop webui, studio, Paperclip ([#1690](https://github.com/dryvist/tofu-proxmox/issues/1690)) ([b50439e](https://github.com/dryvist/tofu-proxmox/commit/b50439e41ded2e3b52f800140f9171f57d320c11))
+
 ## [3.102.0](https://github.com/dryvist/tofu-proxmox/compare/v3.101.0...v3.102.0) (2026-12-20)
 
 
