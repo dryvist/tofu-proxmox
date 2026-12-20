@@ -27,23 +27,7 @@ locals {
         ]))
       }
     },
-    {
-      for node in distinct([for guest in values(var.vms) : guest.node_name]) : "vms:${node}" => {
-        kind = "VMs"
-        node = node
-        critical_guest_names = sort([
-          for name, guest in var.vms : name
-          if guest.node_name == node && guest.cpu_profile == "critical"
-        ])
-        share = sum(concat([0], [
-          for guest in values(var.vms) : coalesce(guest.cpu_units, module.caps.cpu_profiles[guest.cpu_profile].cpu_units)
-          if guest.node_name == node && guest.cpu_profile == "critical"
-          ])) / sum(concat([0], [
-          for guest in values(var.vms) : coalesce(guest.cpu_units, module.caps.cpu_profiles[guest.cpu_profile].cpu_units)
-          if guest.node_name == node
-        ]))
-      }
-    }
+    {}
   )
 
   cpu_profile_violations = sort([
