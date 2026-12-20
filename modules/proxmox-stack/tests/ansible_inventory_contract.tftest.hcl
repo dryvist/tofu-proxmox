@@ -747,7 +747,7 @@ run "ansible_inventory_ingress_route_table" {
   assert {
     condition = length([
       for r in output.ansible_inventory.ingress :
-      r if (
+      r if(
         (r.name == "hermes-ui" && r.owner == "hermes-ui" && r.port == local.pipeline_constants.service_ports.hermes_ui_workspace && r.sso) ||
         (r.name == "mission-control" && r.owner == "hermes-ui" && r.port == local.pipeline_constants.service_ports.hermes_ui_mission_control && r.sso)
       )
