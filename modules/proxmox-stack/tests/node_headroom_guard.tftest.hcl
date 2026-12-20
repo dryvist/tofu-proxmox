@@ -162,3 +162,27 @@ run "tiny_ceiling_is_rejected" {
   }
   expect_failures = [var.nodes]
 }
+
+run "critical_one_core_container_exceeds_one_core_headroom_floor" {
+  command = plan
+  plan_options { target = [terraform_data.node_headroom_guard] }
+  variables {
+    nodes = {
+      node-a = { role = "compute", guest_max = { cpu_cores = 1, memory_mb = 16384 } }
+      node-b = { role = "server", guest_max = { cpu_cores = 32, memory_mb = 65536 } }
+      node-c = { role = "legacy" }
+    }
+    containers = {
+      critical = {
+        vm_id            = 108
+        node_name        = "node-a"
+        vlan             = "data"
+        cpu_cores        = 1
+        cpu_profile      = "critical"
+        memory_dedicated = 4096
+      }
+    }
+  }
+
+  expect_failures = [terraform_data.node_headroom_guard]
+}
