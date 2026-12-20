@@ -61,7 +61,7 @@ variables {
   vm_ssh_public_key       = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyData test@example.test"
   proxmox_user            = "root"
   proxmox_ssh_private_key = "-----BEGIN OPENSSH PRIVATE KEY-----\ntest\n-----END OPENSSH PRIVATE KEY-----"
-  network_cidrs           = { for name, id in var.vlan_ids : name => "203.0.113.0/24" }
+  network_cidrs           = { for name in keys(var.vlan_ids) : name => "192.0.2.0/24" }
   domain                  = "example.test"
   nodes = {
     "proxmox-1" = { role = "node-1" }
@@ -93,6 +93,17 @@ run "current_pin_is_versioned_on_each_commissioned_node" {
       "proxmox-2/youtrack-oci-2026.3.22141.tar",
     ])
     error_message = "The current OCI pin must have one versioned archive per commissioned node."
+  }
+
+  assert {
+    condition = alltrue([
+      for key, image in proxmox_oci_image.oci_ct_template_versioned :
+      image.reference == "jetbrains/youtrack:2026.3.22141" &&
+      image.file_name == split("/", key)[1] &&
+      image.node_name == split("/", key)[0] &&
+      image.datastore_id == "local"
+    ])
+    error_message = "Each versioned OCI archive must expose its pinned reference, file name, node and datastore."
   }
 
   assert {
@@ -148,4 +159,71 @@ run "retained_reference_must_be_version_tag" {
   }
 
   expect_failures = [var.oci_retained_references]
+}
+
+run "uncommissioned_nodes_are_excluded_from_versioned_archives" {
+  command = plan
+
+  variables {
+    nodes = {
+      "proxmox-1" = { role = "node-1", commissioned = true }
+      "proxmox-2" = { role = "node-2", commissioned = false }
+    }
+  }
+
+  assert {
+    condition = toset(keys(proxmox_oci_image.oci_ct_template_versioned)) == toset([
+      "proxmox-1/youtrack-oci-2026.3.22141.tar",
+    ])
+    error_message = "Only commissioned nodes may stage versioned OCI archives."
+  }
+}
+
+run "retained_current_pin_is_deduplicated" {
+  command = plan
+
+  variables {
+    youtrack_oci_reference = "jetbrains/youtrack:2026.3.22141"
+    oci_retained_references = {
+      youtrack = ["2026.3.22141"]
+    }
+  }
+
+  assert {
+    condition = toset(keys(proxmox_oci_image.oci_ct_template_versioned)) == toset([
+      "proxmox-1/youtrack-oci-2026.3.22141.tar",
+      "proxmox-2/youtrack-oci-2026.3.22141.tar",
+    ])
+    error_message = "A retained tag equal to the current pin must produce only one archive per commissioned node."
+  }
+}
+
+run "retained_reference_rejects_unknown_app" {
+  command = plan
+
+  variables {
+    oci_retained_references = {
+      unknown = ["2026.2.19728"]
+    }
+  }
+
+  expect_failures = [var.oci_retained_references]
+}
+
+run "versioned_volids_are_empty_when_shared_resources_are_disabled" {
+  command = plan
+
+  variables {
+    manage_shared = false
+  }
+
+  assert {
+    condition     = length(proxmox_oci_image.oci_ct_template_versioned) == 0
+    error_message = "Disabling shared resource management must stage no versioned OCI archives."
+  }
+
+  assert {
+    condition     = output.oci_template_volids["youtrack"].versioned == {}
+    error_message = "Versioned OCI volume IDs must be empty when shared resource management is disabled."
+  }
 }
