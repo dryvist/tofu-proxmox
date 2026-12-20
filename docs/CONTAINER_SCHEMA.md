@@ -157,6 +157,13 @@ modules/proxmox-container/main.tf), so mounts are effectively set-once.
 This default governs newly created containers; an existing one needs the
 flag set out of band, landing in its pending config until it next stops.
 
+## `stateful` — growing data
+
+Set `stateful = true` when the container holds growing data; it defaults to
+`false`. A stateful container must declare at least one `mount_points` entry
+on storage separate from its root disk. Growing data never lives on a guest's
+OS disk.
+
 ## `cpu_vendor` — placement guard
 
 Nodes, containers and VMs may declare `cpu_vendor` as `amd` or `intel`. When a
