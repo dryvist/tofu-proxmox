@@ -69,6 +69,8 @@ variable "vms" {
       discard      = optional(string, "ignore")
       replicate    = optional(bool, true)
     })), [])
+    # Requires separate data storage when true; this flag does not alter the VM resource.
+    stateful = optional(bool, false)
 
     # Network configuration
     network_interfaces = optional(list(object({
@@ -174,6 +176,16 @@ variable "vms" {
       for k, v in var.vms : contains(["standard", "critical"], v.cpu_profile)
     ])
     error_message = "vms.<name>.cpu_profile must be one of standard or critical (modules/guest-caps)."
+  }
+
+  validation {
+    condition = alltrue([
+      for vm in values(var.vms) : !vm.stateful || length(vm.additional_disks) > 0
+    ])
+    error_message = format(
+      "Stateful VMs must declare at least one additional disk separate from the OS disk. Missing disks: %s.",
+      join(", ", [for name, vm in var.vms : name if vm.stateful && length(vm.additional_disks) == 0]),
+    )
   }
 
   # VGA type is validated against allowed types

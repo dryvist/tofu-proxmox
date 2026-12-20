@@ -149,6 +149,9 @@ If omitted, `migrate` defaults to `true` when `ha_replication_target` is set and
     ssd          = optional(bool, false)
     discard      = optional(string, "ignore")
   }), {})
+  # The guest holds growing data. True requires at least one additional_disks
+  # entry on a disk separate from boot_disk.
+  stateful = optional(bool, false)
 
   # Network configuration
   network_interfaces = optional(list(object({
