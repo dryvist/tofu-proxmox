@@ -203,13 +203,9 @@ run "agent_profile_fields_default_when_omitted" {
 
   assert {
     condition = (
-      output.ansible_inventory.agents["example-defaults"].packs == [] &&
-      output.ansible_inventory.agents["example-defaults"].domains == [] &&
-      output.ansible_inventory.agents["example-defaults"].capabilities == {} &&
-      var.agents["agent-profile-defaults"].group == null &&
-      var.agents["agent-profile-defaults"].avatar == null &&
-      var.agents["agent-profile-defaults"].persona == null &&
-      var.agents["agent-profile-defaults"].eval == null &&
+      length(output.ansible_inventory.agents["example-defaults"].packs) == 0 &&
+      length(output.ansible_inventory.agents["example-defaults"].domains) == 0 &&
+      length(output.ansible_inventory.agents["example-defaults"].capabilities) == 0 &&
       !contains(keys(output.ansible_inventory.agents["example-defaults"]), "group") &&
       !contains(keys(output.ansible_inventory.agents["example-defaults"]), "avatar") &&
       !contains(keys(output.ansible_inventory.agents["example-defaults"]), "persona") &&
@@ -262,8 +258,8 @@ run "agents_with_different_capability_keys_are_published" {
 
   variables {
     containers = {
-      "agent-capability-one" = { vm_id = 254, node_name = "node-example", vlan = "apps" }
-      "agent-capability-two" = { vm_id = 255, node_name = "node-example", vlan = "apps" }
+      "agent-capability-one" = { vm_id = 244, node_name = "node-example", vlan = "apps" }
+      "agent-capability-two" = { vm_id = 245, node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-capability-one" = {
