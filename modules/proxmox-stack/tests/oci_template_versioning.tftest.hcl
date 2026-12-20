@@ -137,3 +137,15 @@ run "retained_reference_is_staged_and_exported_by_volid" {
     error_message = "The output must preserve the stable OCI template volume ID."
   }
 }
+
+run "retained_reference_must_be_version_tag" {
+  command = plan
+
+  variables {
+    oci_retained_references = {
+      youtrack = ["latest"]
+    }
+  }
+
+  expect_failures = [var.oci_retained_references]
+}

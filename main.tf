@@ -163,7 +163,7 @@ module "homelab" {
 
   # Apps selects ownership for new guests. Existing guests require reviewed state
   # transfer via Terrakube (AGENTS.md), with zero unexpected destroys or replacements.
-  # Pass complete guest maps for cross-tier addressing and ingress.
+  # Pass the complete guest maps so cross-tier addressing and ingress still resolve.
   excluded_guests_tiers = ["apps"]
 
   acme_accounts           = try(local.deployment.acme_accounts, {})
