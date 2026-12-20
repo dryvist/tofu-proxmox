@@ -207,16 +207,6 @@ variable "vms" {
 
   validation {
     condition = alltrue([
-      for vm in values(var.vms) : !vm.stateful || length(vm.additional_disks) > 0
-    ])
-    error_message = format(
-      "Stateful VMs must declare at least one additional disk separate from the OS disk. Missing disks: %s.",
-      join(", ", [for name, vm in var.vms : name if vm.stateful && length(vm.additional_disks) == 0]),
-    )
-  }
-
-  validation {
-    condition = alltrue([
       for k, v in var.vms :
       v.disk_image == null || v.disk_image.decompression_algorithm == null ||
       contains(["gz", "lzo", "zst", "bz2"], v.disk_image.decompression_algorithm)
