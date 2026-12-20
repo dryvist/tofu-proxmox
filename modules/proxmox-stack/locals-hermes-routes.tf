@@ -28,14 +28,12 @@ locals {
   }
 
   # Per-route descriptions. Without these every route on an agent guest
-  # inherits that guest's single `summary`, so all five read identically on the
-  # boards. The agent name comes from the summary; only the role differs.
+  # inherits that guest's single `summary`, so the route tiles read identically
+  # on the boards. The agent name comes from the summary; only the role differs.
   hermes_route_roles = {
     ""          = "agent dashboard"
     "-webhooks" = "webhook receiver"
     "-api"      = "job submission API"
-    "-webui"    = "hermes-webui"
-    "-studio"   = "hermes-studio"
   }
 
   # Board TILE TITLES. Separate from hermes_route_roles above: `desc` is a
@@ -48,8 +46,18 @@ locals {
     ""          = "(dashboard)"
     "-webhooks" = "(webhooks)"
     "-api"      = "(job API)"
-    "-webui"    = "(chat)"
-    "-studio"   = "(studio)"
+  }
+
+  # The opt-in lives on the existing physical-agent roster entry, keyed by its
+  # container key. Tagged or rostered agents without an entry default off.
+  hermes_route_webapp_enabled = {
+    for k, _ in local.hermes_agent_route_container_ids :
+    k => try(var.agents[k].webapp_enabled, false)
+  }
+
+  hermes_webapp_container_ids = {
+    for k, container_id in local.hermes_agent_route_container_ids : k => container_id
+    if local.hermes_route_webapp_enabled[k]
   }
 
   # Per-agent route set. Every generated name is a SINGLE label: the wildcard
@@ -62,13 +70,17 @@ locals {
   # browser login.
   hermes_agent_routes = merge([
     for k, _ in local.hermes_agent_route_container_ids : {
-      # Interactive Dashboard — owns the host root.
+      # The host root stays on the dashboard unless the roster opts this agent
+      # into Hermes Webapp. Webapp handles OIDC itself; mobile cannot pass
+      # through a forward-auth gate. One object with per-attribute conditionals
+      # keeps port a number and sso a bool; ingress already defaults sso to true.
       (k) = {
         hostname = try(local.hermes_route_hostnames[k], k)
         backend  = k
-        port     = local.pipeline_constants.service_ports.hermes_dashboard
+        port     = local.hermes_route_webapp_enabled[k] ? local.pipeline_constants.service_ports.hermes_webapp : local.pipeline_constants.service_ports.hermes_dashboard
+        sso      = !local.hermes_route_webapp_enabled[k]
         desc     = "${local.hermes_route_agent_name[k]} — ${local.hermes_route_roles[""]}"
-        title    = "Hermes · ${local.hermes_route_agent_name[k]} ${local.hermes_route_title_surfaces[""]}"
+        title    = "Hermes · ${local.hermes_route_agent_name[k]} ${local.hermes_route_webapp_enabled[k] ? "(Webapp)" : local.hermes_route_title_surfaces[""]}"
       }
       # Webhook receiver — keeps its established path on the dashboard's host.
       "${k}-webhooks" = {
@@ -90,22 +102,6 @@ locals {
         title    = "Hermes · ${local.hermes_route_agent_name[k]} ${local.hermes_route_title_surfaces["-api"]}"
         sso      = false # bearer-authenticated job API
       }
-      # The two co-located third-party UIs (see constants.tf for why they run
-      # on the agent guest rather than in one of their own).
-      "${k}-webui" = {
-        hostname = "${try(local.hermes_route_hostnames[k], k)}-webui"
-        backend  = k
-        port     = local.pipeline_constants.service_ports.hermes_webui
-        desc     = "${local.hermes_route_agent_name[k]} — ${local.hermes_route_roles["-webui"]}"
-        title    = "Hermes · ${local.hermes_route_agent_name[k]} ${local.hermes_route_title_surfaces["-webui"]}"
-      }
-      "${k}-studio" = {
-        hostname = "${try(local.hermes_route_hostnames[k], k)}-studio"
-        backend  = k
-        port     = local.pipeline_constants.service_ports.hermes_studio
-        desc     = "${local.hermes_route_agent_name[k]} — ${local.hermes_route_roles["-studio"]}"
-        title    = "Hermes · ${local.hermes_route_agent_name[k]} ${local.hermes_route_title_surfaces["-studio"]}"
-      }
     }
   ]...)
 
@@ -125,8 +121,9 @@ locals {
   # secret store by the consuming role; no credential belongs in this artifact.
   hermes_agents_inventory = {
     for k, _ in local.hermes_agent_route_container_ids : k => {
-      api_url    = "http://${local.container_address[k]}:${local.pipeline_constants.service_ports.hermes_api}/v1"
-      model_name = k
+      api_url        = "http://${local.container_address[k]}:${local.pipeline_constants.service_ports.hermes_api}/v1"
+      model_name     = k
+      webapp_enabled = local.hermes_route_webapp_enabled[k]
     }
   }
 }

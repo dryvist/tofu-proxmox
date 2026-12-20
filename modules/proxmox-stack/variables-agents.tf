@@ -13,6 +13,7 @@ variable "agents" {
     capabilities       = optional(map(string), {})
     owns               = optional(list(string), [])
     router_key_class   = optional(string, "standard")
+    webapp_enabled     = optional(bool, false)
     trust_tier         = optional(string)
     native_binding_ref = optional(string)
     specializations = optional(list(object({

@@ -649,9 +649,8 @@ run "ansible_inventory_ingress_route_table" {
         hostname  = "s3"
         vlan      = "siem"
       }
-      # hermes-ui companion web UI guest (hermes-ui tag) — the serving backend
-      # for the fleet board (paperclip) route; DHCP-first 6-digit positional
-      # VMID (apps tier).
+      # hermes-ui companion web UI guest (hermes-ui tag), DHCP-first 6-digit
+      # positional VMID (apps tier).
       "hermes-ui" = {
         vm_id     = 605090
         node_name = "proxmox-1"
@@ -742,16 +741,19 @@ run "ansible_inventory_ingress_route_table" {
     error_message = "Hatchet web ingress must publish its service port with browser SSO"
   }
 
-  # hermes-ui guest's third app: the fleet board (paperclip) route must exist,
-  # be served by the hermes-ui backend, publish the hermes_ui_paperclip port
-  # from the shared port map, and keep the default SSO gate (sso omitted in
-  # the table row).
+  # The hermes-ui companion guest's two apps must each be fronted on their own
+  # port from the shared port map, and both keep the default SSO gate (sso
+  # omitted in the table rows) — the browser surfaces are the only ones behind
+  # the Authelia forward-auth gate.
   assert {
     condition = length([
       for r in output.ansible_inventory.ingress :
-      r if r.name == "paperclip" && r.owner == "hermes-ui" && r.port == local.pipeline_constants.service_ports.hermes_ui_paperclip && r.sso
-    ]) == 1
-    error_message = "ingress must front the fleet board (paperclip) on the hermes-ui backend at the hermes_ui_paperclip port with the default SSO gate"
+      r if(
+        (r.name == "hermes-ui" && r.owner == "hermes-ui" && r.port == local.pipeline_constants.service_ports.hermes_ui_workspace && r.sso) ||
+        (r.name == "mission-control" && r.owner == "hermes-ui" && r.port == local.pipeline_constants.service_ports.hermes_ui_mission_control && r.sso)
+      )
+    ]) == 2
+    error_message = "hermes-ui must front both its apps at the shared port-map ports with the default SSO gate"
   }
 
   # Every published ingress row carries an explicit sso flag (the forwardAuth
@@ -2324,15 +2326,15 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
     error_message = "every ingress route must publish a non-empty title; a board tile cannot render with no label"
   }
 
-  # hermes-agent's five generated routes must each carry a distinct,
-  # surface-naming title — not five copies of the raw route-name slug, which
+  # hermes-agent's three generated routes must each carry a distinct,
+  # surface-naming title — not copies of the raw route-name slug, which
   # is the actual defect this attribute exists to fix (see
   # locals-hermes-routes.tf).
   assert {
     condition = length(distinct([
       for r in output.ansible_inventory.ingress : r.title if r.owner == "hermes-agent"
-    ])) == 5
-    error_message = "hermes-agent's five routes must each carry a distinct, surface-naming title"
+    ])) == 3
+    error_message = "hermes-agent's three routes must each carry a distinct, surface-naming title"
   }
 
   assert {
@@ -2372,7 +2374,7 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
     error_message = "desc must come from the owning guest's summary"
   }
 
-  # section is DERIVED from route count per guest. hermes-agent serves five,
+  # section is DERIVED from route count per guest. hermes-agent serves three,
   # so it is a section; vikunja serves one, so it is not. The header prefers
   # the same friendly agent name the tile titles use (the guest's summary)
   # over the raw container key.
@@ -2391,7 +2393,7 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
 
   # A guest serving several routes must NOT give them all the same desc. The
   # first cut of this derivation did exactly that: every hermes-agent route
-  # inherited the guest summary, so five distinct services read identically on
+  # inherited the guest summary, so distinct services read identically on
   # the boards. Per-route roles fix it; this asserts they stay distinct.
   assert {
     condition = length(distinct([

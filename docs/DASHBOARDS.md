@@ -53,10 +53,11 @@ sets `ui = true` when it is human-facing but uses its own authentication,
 including services such as Vikunja and Plex.
 
 `title` defaults to the route's name. A route sets its own title when the
-name is a raw slug that would look identical to a sibling route's — every
-Hermes agent route does this, so five tiles per agent read as "Hermes ·
-{agent} (chat)", "Hermes · {agent} (studio)", and so on instead of five
-copies of "{agent}-webui", "{agent}-studio". The
+name is a raw slug that would look identical to a sibling route's. Hermes
+agent routes use titles such as "Hermes · {agent} (dashboard)",
+"Hermes · {agent} (webhooks)", and "Hermes · {agent} (job API)". When a
+physical roster agent opts into Hermes Webapp, its root route is titled
+"Hermes · {agent} (Webapp)". The
 `ansible_inventory_ingress_carries_audience_metadata` contract test asserts
 `title` is never empty.
 
@@ -114,17 +115,16 @@ widgets rather than opening the gate.
 
 ## Hermes agents: which UI is which
 
-Hermes agents are declared with the `hermes-agent` tag. Every tagged guest gets a
-complete route set generated in `locals-hermes-routes.tf` — dashboard, webhook
-receiver, job API, and the two co-located third-party UIs — so **adding an agent
-needs no ingress edit**.
+Hermes agents are declared with the `hermes-agent` tag or the physical agent
+roster. Every selected guest gets its dashboard, webhook receiver, and job API
+routes generated in `locals-hermes-routes.tf`, so **adding an agent needs no
+ingress edit**.
 
 | Surface | Reached at | Scope |
 | --- | --- | --- |
 | Open WebUI | `chat.$PVE_SUBDOMAIN` | **every agent, one login** |
-| Hermes Dashboard | `<agent>.$PVE_SUBDOMAIN` | one agent |
-| hermes-webui | `<agent>-webui.$PVE_SUBDOMAIN` | one agent |
-| hermes-studio | `<agent>-studio.$PVE_SUBDOMAIN` | one agent |
+| Hermes Dashboard | `<agent>.$PVE_SUBDOMAIN` | one agent, default |
+| Hermes Webapp | `<agent>.$PVE_SUBDOMAIN` | one agent, opt-in |
 | hermes-workspace | `hermes-ui.$PVE_SUBDOMAIN` | one agent at a time |
 
 **Open WebUI is the single pane.** Each agent exposes an OpenAI-compatible API,
@@ -137,11 +137,12 @@ ending `/v1` — so the consuming role wires up a new agent with no edit anywher
 > test still passes and then lists no models at all.
 
 Every other surface is inherently per-agent. The built-in Dashboard is
-machine-level with no fleet view; hermes-webui loads the agent in-process and
-hermes-studio reaches it over a local socket, which is why those two run **on**
-each agent guest rather than in guests of their own — they cannot be separated
-from the agent they serve. hermes-workspace is the exception that talks HTTP and
-so runs in its own guest, but it points at one agent at a time.
+machine-level with no fleet view. A physical agent can set
+`agents[<container-key>].webapp_enabled = true` to route its host root to Hermes
+Webapp instead; the field defaults to false. Hermes Webapp authenticates with
+OIDC itself, so the route opts out of the Authelia forward-auth gate to support
+the official mobile app. `hermes-workspace` runs in its own guest, but it
+points at one agent at a time.
 
 ### Why hostnames must not be renamed
 

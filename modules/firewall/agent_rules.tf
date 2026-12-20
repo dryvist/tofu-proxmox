@@ -124,6 +124,14 @@ resource "proxmox_virtual_environment_firewall_rules" "agent_container" {
   }
 
   dynamic "rule" {
+    for_each = contains(values(var.hermes_webapp_container_ids), each.value.vm_id) ? ["hermes-webapp"] : []
+    content {
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.hermes_webapp_services[0].name, "hermes-webapp-svc")
+      comment        = "Hermes Webapp from Traefik ingress hosts only"
+    }
+  }
+
+  dynamic "rule" {
     for_each = toset(each.value.owns)
     content {
       security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.agent_owned_system[rule.value].name, "owned-${rule.value}")

@@ -64,6 +64,8 @@ locals {
       # Traefik fronts it at https://hermes.<subdomain>; the webhook keeps the
       # /webhooks/ path on that same hostname.
       hermes_dashboard = 8080
+      # Hermes Webapp — native OIDC, including the official mobile app.
+      hermes_webapp = 9120
       # hermes_api — the Hermes agent's inbound job-submission API (`hermes
       # gateway` api_server platform: POST /v1/runs, /api/jobs cron CRUD,
       # bearer-authenticated). Traefik-fronted as https://hermes-api.<sub>;

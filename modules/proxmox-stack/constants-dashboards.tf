@@ -35,22 +35,11 @@ locals {
     pbs_web          = 8007
     autobrr_web      = 7474
 
-    # The two most popular third-party Hermes UIs. Both load the agent LOCALLY —
-    # hermes-webui in-process from HERMES_HOME, hermes-studio over a unix socket
-    # / loopback bridge — so neither can be split into a guest of its own the way
-    # hermes-ui's remote-capable workspace can. They run ON each hermes-agent
-    # guest, which is why these ports are opened by that guest's security group
-    # (modules/firewall/hermes_agent_rules.tf) rather than hermes-ui's.
-    hermes_webui  = 8787
-    hermes_studio = 8648
-
     # hermes-ui — the companion guest running two DIFFERENT apps that both
     # default to 3000 upstream (hermes-workspace, the remote-capable Hermes web
     # workspace, and mission-control, an unrelated co-located product), mapped
-    # to distinct host ports so Traefik can route each independently. The fleet
-    # board (paperclip) is the third app in that guest.
+    # to distinct host ports so Traefik can route each independently.
     hermes_ui_workspace       = 3000
     hermes_ui_mission_control = 3001
-    hermes_ui_paperclip       = 3100
   }
 }

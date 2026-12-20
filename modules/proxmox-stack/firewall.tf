@@ -232,6 +232,9 @@ module "firewall" {
   agent_system_hosts = local.agent_system_hosts
   agent_ingress_vip  = local.ingress_vip
 
+  hermes_webapp_container_ids = local.hermes_webapp_container_ids
+  hermes_webapp_ingress_src   = local.git_mirror_ingress_src
+
   # AI sandbox VM (agent-sandbox tag): untrusted-agent Docker host; HTTPS in
   # from the ingress Traefik instances only.
   ai_sandbox_vm_ids      = local.ai_sandbox_vm_ids
