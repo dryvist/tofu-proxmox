@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.101.0](https://github.com/dryvist/tofu-proxmox/compare/v3.100.0...v3.101.0) (2026-12-20)
+
+
+### Features
+
+* **proxmox-stack:** stage OCI app templates as versioned archives ([#1687](https://github.com/dryvist/tofu-proxmox/issues/1687)) ([f8d3034](https://github.com/dryvist/tofu-proxmox/commit/f8d3034f84d1c1a1b93a1cdce7249c790c10a7aa))
+
 ## [3.100.0](https://github.com/dryvist/tofu-proxmox/compare/v3.99.0...v3.100.0) (2026-12-20)
 
 
