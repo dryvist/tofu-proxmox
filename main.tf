@@ -163,7 +163,7 @@ module "homelab" {
 
   # Apps selects ownership for new guests. Existing guests require reviewed state
   # transfer via Terrakube (AGENTS.md), with zero unexpected destroys or replacements.
-  # Pass the complete guest maps so cross-tier addressing and ingress still resolve.
+  # Pass complete guest maps for cross-tier addressing and ingress.
   excluded_guests_tiers = ["apps"]
 
   acme_accounts           = try(local.deployment.acme_accounts, {})
@@ -208,6 +208,7 @@ module "homelab" {
   openbao_accept_quorum_loss_on_node_failure = var.openbao_accept_quorum_loss_on_node_failure
   pools                                      = local.deployment.pools
   proxmox_ct_template_debian                 = try(local.deployment.proxmox_ct_template_debian, "debian-13-standard_13.6-1_amd64.tar.zst")
+  oci_retained_references                    = local.oci_retained_references
   nixos_ct_template_file_name                = try(local.deployment.nixos_ct_template_file_name, "nixos-herdr-lxc.tar.xz")
   nixos_ct_template_sha256                   = try(local.deployment.nixos_ct_template_sha256, "")
   nixos_ct_template_url                      = try(local.deployment.nixos_ct_template_url, "")

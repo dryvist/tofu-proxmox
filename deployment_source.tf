@@ -37,6 +37,8 @@ locals {
     : data.aws_s3_object.deployment[0].body
   )
 
+  oci_retained_references = try(local.deployment.oci_retained_references, {})
+
   # Published into the Ansible inventory as desired_state.etag (see
   # modules/proxmox-stack/variables-infrastructure.tf). `kv:<time>` names the
   # KV document's current revision by its creation time; on the object-store
