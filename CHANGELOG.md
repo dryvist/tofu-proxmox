@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.104.0](https://github.com/dryvist/tofu-proxmox/compare/v3.103.1...v3.104.0) (2026-12-22)
+
+
+### Features
+
+* **placement:** reject busy guests on hard-disk pools ([#1699](https://github.com/dryvist/tofu-proxmox/issues/1699)) ([7b8d070](https://github.com/dryvist/tofu-proxmox/commit/7b8d070ec62532732b123843d995d7f06ca8b39c))
+
 ## [3.103.1](https://github.com/dryvist/tofu-proxmox/compare/v3.103.0...v3.103.1) (2026-12-22)
 
 
