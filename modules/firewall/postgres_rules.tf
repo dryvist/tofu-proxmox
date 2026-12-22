@@ -21,7 +21,7 @@ locals {
 
   postgres_consumer_group_names = {
     for cluster in keys(local.postgres_consumer_clusters) :
-    cluster => "pg-cons-${substr(sha256(cluster), 0, 12)}"
+    cluster => "pg-cons-${substr(sha256(cluster), 0, 10)}"
   }
 
   postgres_services_rules = concat([
@@ -41,6 +41,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "postgres
     precondition {
       condition     = contains(keys(var.postgres_container_ids), each.key)
       error_message = "database_consumers.cluster '${each.key}' must match a PostgreSQL guest key."
+    }
+    precondition {
+      condition     = length(local.postgres_consumer_group_names[each.key]) <= 18
+      error_message = "Security group name '${local.postgres_consumer_group_names[each.key]}' is longer than the 18 characters Proxmox allows."
     }
   }
 
