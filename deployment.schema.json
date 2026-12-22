@@ -27,14 +27,14 @@
           "address": { "type": "string", "maxLength": 253, "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$" },
           "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
           "sso": { "type": "boolean", "description": "Put the route behind Authelia SSO. Default true. A row with access = false must set sso = false, so its own login is the only one." },
-          "public": { "type": "boolean", "description": "Publish on public_ingress.domain. Default true." },
+          "public": { "type": "boolean", "description": "Publish on public_ingress.domain. Default false." },
           "access": { "type": "boolean", "description": "Keep the Cloudflare Access sign-in in front of the public name. Default true." }
         }
       }
     },
     "public_ingress": {
       "type": "object",
-      "description": "Optional public ingress through a Cloudflare Tunnel. Every ingress route is published at <hostname>.<domain> behind Cloudflare Access unless its row sets public = false or access = false (modules/proxmox-stack/ingress-public.tf).",
+      "description": "Optional public ingress through a Cloudflare Tunnel. An ingress route whose row sets public = true is published at <hostname>.<domain>, behind Cloudflare Access unless the row also sets access = false (modules/proxmox-stack/ingress-public.tf).",
       "required": ["domain", "account_id", "zone_id", "team_name", "github_org"],
       "additionalProperties": false,
       "properties": {
