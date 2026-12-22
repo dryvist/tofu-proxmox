@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.105.0](https://github.com/dryvist/tofu-proxmox/compare/v3.104.0...v3.105.0) (2026-12-22)
+
+
+### Features
+
+* **firewall:** limit what reaches Home Assistant on its device interface ([#1705](https://github.com/dryvist/tofu-proxmox/issues/1705)) ([7676105](https://github.com/dryvist/tofu-proxmox/commit/76761050370a0db5525777f9780d3200600d6112))
+
 ## [3.104.0](https://github.com/dryvist/tofu-proxmox/compare/v3.103.1...v3.104.0) (2026-12-22)
 
 
