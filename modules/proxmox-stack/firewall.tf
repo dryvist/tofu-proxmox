@@ -125,12 +125,13 @@ module "firewall" {
   # OpenBao secrets-management containers (openbao tag)
   openbao_container_ids = local.openbao_container_ids
 
-  # Postgres + Nautobot + Vikunja + Homebox containers — 5432 / 8080 / 3456 / 7745 from internal
+  # Databases and web apps
   postgres_container_ids    = local.postgres_container_ids
   database_consumers        = var.database_consumers
   nautobot_container_ids    = local.nautobot_container_ids
   vikunja_container_ids     = local.vikunja_container_ids
   homebox_container_ids     = local.homebox_container_ids
+  homeassistant_containers  = local.homeassistant_containers
   immich_container_ids      = local.immich_container_ids
   mcp_gateway_container_ids = local.mcp_gateway_container_ids
   authelia_container_ids    = local.authelia_container_ids
