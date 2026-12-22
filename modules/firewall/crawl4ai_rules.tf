@@ -1,5 +1,7 @@
 # Crawl4AI API firewall. Keep its API port in a dedicated security group so
 # the shared AI-orchestration group does not expose it to all internal sources.
+# Outbound traffic uses the shared ai-proxied profile, so page fetches leave
+# only through the forward proxy.
 
 locals {
   crawl4ai_services_rules = [
@@ -53,18 +55,13 @@ resource "proxmox_virtual_environment_firewall_rules" "crawl4ai_container" {
   }
 
   rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
-    comment        = "Outbound to internal (DNS, NTP, syslog)"
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
+    comment        = "Shared proxied egress profile: the forward proxy is the only route to the web"
   }
 
   rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
-    comment        = "Outbound HTTPS (updates and external APIs)"
-  }
-
-  rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name, "outbound-http")
-    comment        = "Outbound HTTP (apt package mirrors, plain-HTTP crawl targets)"
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name, "pkg-cache-egress")
+    comment        = "Package cache endpoints on internal networks"
   }
 
   rule {

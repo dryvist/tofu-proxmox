@@ -350,12 +350,11 @@ run "crawl4ai_api_rule_uses_ingress_source_and_stays_out_of_shared_group" {
   assert {
     condition = toset([for r in proxmox_virtual_environment_firewall_rules.crawl4ai_container["service"].rule : r.security_group]) == toset([
       proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name,
-      proxmox_virtual_environment_cluster_firewall_security_group.outbound_http[0].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name,
+      "pkg-cache-egress",
       proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services[0].name,
     ])
-    error_message = "Crawl4AI must attach exactly internal_access, outbound_internal, outbound_https, outbound_http and crawl4ai_services"
+    error_message = "Crawl4AI must attach exactly internal_access, ai_proxied_egress, pkg-cache-egress and crawl4ai_services, with no direct route to the web or to other internal services."
   }
 }
 
