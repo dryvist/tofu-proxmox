@@ -89,6 +89,10 @@ locals {
     for key, guest in var.homarr_container_ids : key => guest
     if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
   }
+  scoped_homeassistant_containers = var.container_ids_in_scope == null ? var.homeassistant_containers : {
+    for key, guest in var.homeassistant_containers : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
   scoped_homebox_container_ids = var.container_ids_in_scope == null ? var.homebox_container_ids : {
     for key, guest in var.homebox_container_ids : key => guest
     if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
