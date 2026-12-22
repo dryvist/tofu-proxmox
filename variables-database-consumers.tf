@@ -1,5 +1,5 @@
 variable "database_consumers" {
-  description = "Non-secret database consumer catalog projection. Each cluster names a PostgreSQL guest key, and each source_area names a key in the deployment network_cidrs map. Terrakube supplies this as TF_VAR_database_consumers; an empty list preserves the current firewall rules."
+  description = "Non-secret database consumer catalog projection. Each cluster names a PostgreSQL guest key, and each source_area names a key in the deployment network_cidrs or isolated_networks map. Terrakube supplies this as TF_VAR_database_consumers; an empty list preserves the current firewall rules."
   type = list(object({
     name        = string
     cluster     = string
