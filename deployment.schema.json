@@ -347,6 +347,7 @@
         "properties": {
           "tier": { "$ref": "#/definitions/guest_tier" },
           "cpu_profile": { "type": "string", "enum": ["standard", "critical"] },
+          "hdd_reason": { "type": "string", "minLength": 1, "description": "Why a guest averaging 1 MB/s or more belongs on a hard-disk pool; without it the plan fails (guest-disk-placement.tf)." },
           "stateful": {
             "type": "boolean",
             "default": false,
@@ -392,6 +393,16 @@
                 "src": { "type": "string", "minLength": 1 },
                 "path": { "type": "string", "minLength": 1 },
                 "opts": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "pools": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "media": { "type": "string", "enum": ["hdd", "ssd"], "description": "Disk type behind the pool. A busy guest on an hdd pool fails the plan (guest-disk-placement.tf)." }
               }
             }
           }
@@ -625,6 +636,7 @@
           "type": "integer",
           "minimum": 100
         },
+        "hdd_reason": { "type": "string", "minLength": 1, "description": "Why a guest averaging 1 MB/s or more belongs on a hard-disk pool; without it the plan fails (guest-disk-placement.tf)." },
         "expected_resources": {
           "type": "object",
           "description": "Expected guest resource use (SHOULD; a plan warns when avg or peak is missing). Reference for capacity planning and telemetry comparison.",

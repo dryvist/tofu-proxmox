@@ -97,6 +97,14 @@ expected_resources = {
 }
 ```
 
+## Disk placement
+
+Each pool in `node_storage` can declare `media` as `hdd` or `ssd`. The plan
+fails when a guest whose `avg` read plus write is 1 MB/s or more has a disk on an
+`hdd` pool. Move the disk to an `ssd` pool, or set `hdd_reason` on the guest to
+say why it belongs there. A guest without `avg` figures, or a pool without
+`media`, is not judged.
+
 ## Resource caps and node headroom
 
 An unset cap takes the module default, except a container's NIC cap, which is

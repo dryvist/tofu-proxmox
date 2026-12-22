@@ -98,6 +98,7 @@
       "pools": {
         "example-pool": {
           "type": "zfspool",
+          "media": "hdd",
           "raid": "raidz1",
           "protected": true,
           "register": true,
