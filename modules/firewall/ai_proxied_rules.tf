@@ -116,5 +116,10 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_proxied_container" {
     comment        = "Internal DNS/NTP/OpenBao + Squid proxy + Cribl log ingest — no direct WAN"
   }
 
+  rule {
+    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name, "pkg-cache-egress")
+    comment        = "Package cache endpoints on internal networks"
+  }
+
   depends_on = [proxmox_virtual_environment_firewall_options.ai_proxied_container]
 }
