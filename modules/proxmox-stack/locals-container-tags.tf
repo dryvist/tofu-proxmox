@@ -29,6 +29,7 @@ locals {
     hermes_ui        = "hermes-ui"
     hindsight        = "hindsight"
     homarr           = "homarr"
+    homeassistant    = "homeassistant"
     homebox          = "homebox"
     homepage         = "homepage"
     honeypot         = "honeypot"
