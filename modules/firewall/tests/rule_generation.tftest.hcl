@@ -36,6 +36,7 @@ variables {
       pypi_cache          = 3141
       npm_cache           = 4873
       raw_cache           = 8081
+      zot_web             = 5000
       # Agent-plane egress forward proxy (referenced by ai_proxied/squid rules)
       squid_proxy = 3128
       # Object storage (RustFS) — referenced by s3_services_rules

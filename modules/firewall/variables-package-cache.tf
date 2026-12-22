@@ -3,3 +3,9 @@ variable "package_cache_destinations" {
   type        = list(string)
   default     = []
 }
+
+variable "image_cache_destinations" {
+  description = "Image cache guest VLAN networks allowed from the package-cache clients, derived from the guests tagged registry."
+  type        = list(string)
+  default     = []
+}

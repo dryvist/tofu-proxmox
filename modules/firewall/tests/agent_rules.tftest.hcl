@@ -16,7 +16,7 @@ variables {
       splunk_forwarding         = 9997, cribl_edge_api = 9420, cribl_stream_api = 9000
       cribl_s2s                 = 10300, cribl_s2s_metrics = 10360, cribl_pve_metrics = 10370, vikunja_task_events = 10371
       cribl_prometheus_rw       = 9201, apt_cacher_ng = 3142, squid_proxy = 3128
-      pypi_cache                = 3141, npm_cache = 4873, raw_cache = 8081
+      pypi_cache                = 3141, npm_cache = 4873, raw_cache = 8081, zot_web = 5000
       object_storage_s3         = 9000, object_storage_console = 9001, openbao_api = 8200
       openbao_cluster           = 8201, postgres_default = 5432, redis_default = 6379
       nautobot_web              = 8080, vikunja_web = 3456, homebox_web = 7745, immich_web = 2283, immich_ml = 3003, immich_valkey = 6379, homarr_web = 7575, homepage_web = 3000
@@ -161,6 +161,7 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
     hermes_agent_container_ids  = { pepper = 240, plain = 241 }
     hermes_pepper_container_ids = { pepper = 240 }
     package_cache_destinations  = ["cache-guest-primary", "cache-guest-secondary"]
+    image_cache_destinations    = ["cache-guest-primary"]
     container_nodes             = { "240" = "node-two" }
   }
 
@@ -181,10 +182,11 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
         tostring(var.pipeline_constants.service_ports.pypi_cache),
         tostring(var.pipeline_constants.service_ports.npm_cache),
         tostring(var.pipeline_constants.service_ports.raw_cache),
+        tostring(var.pipeline_constants.service_ports.zot_web),
       ]) &&
-      alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].rule : rule.dest == join(",", var.package_cache_destinations) && rule.dest != join(",", var.internal_networks)])
+      alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].rule : rule.dest == join(",", rule.comment == "Image cache guest" ? var.image_cache_destinations : var.package_cache_destinations) && rule.dest != join(",", var.internal_networks)])
     )
-    error_message = "Pepper package-cache egress must allow exactly the four cache ports to the cache guests only."
+    error_message = "Pepper package-cache egress must allow the four package ports to the package caches and the image port to the image cache only."
   }
 
   assert {
