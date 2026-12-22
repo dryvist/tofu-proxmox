@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.106.0](https://github.com/dryvist/tofu-proxmox/compare/v3.105.0...v3.106.0) (2026-12-22)
+
+
+### Features
+
+* **firewall:** resolve database consumers in isolated networks ([#1708](https://github.com/dryvist/tofu-proxmox/issues/1708)) ([ee99e31](https://github.com/dryvist/tofu-proxmox/commit/ee99e31ef83359648935e29fb47f44f59c4b54f9))
+
 ## [3.105.0](https://github.com/dryvist/tofu-proxmox/compare/v3.104.0...v3.105.0) (2026-12-22)
 
 
