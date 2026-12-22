@@ -74,7 +74,7 @@ variables {
   }
 }
 
-run "homeassistant_device_interface_accepts_discovery_only" {
+run "homeassistant_device_interface_accepts_listed_traffic_only" {
   command = plan
 
   variables {
@@ -90,7 +90,7 @@ run "homeassistant_device_interface_accepts_discovery_only" {
     condition = [
       for r in proxmox_virtual_environment_firewall_rules.homeassistant_container["hub"].rule :
       "${r.iface} ${coalesce(r.proto, "any")} ${coalesce(r.dport, "any")}"
-    ] == ["net0 any any", "net1 udp 5353", "net1 udp 4002"]
-    error_message = "The device network interface must accept only discovery traffic."
+    ] == ["net0 any any", "net1 udp 5353", "net1 udp 4002", "net1 tcp 21065:21066"]
+    error_message = "The device network interface must accept only discovery and the paired HomeKit bridges."
   }
 }
