@@ -1612,3 +1612,20 @@ run "oci_templates_pull_selected_pin_on_every_commissioned_node" {
     error_message = "a selected OCI template must reach every commissioned node (HA relocation); got ${jsonencode(keys(local.oci_ct_template_pulls))}"
   }
 }
+
+run "isolated_network_is_a_named_source_only" {
+  command = plan
+
+  variables {
+    isolated_networks = { isolated = { cidr = "192.168.200.0/24" } }
+  }
+
+  assert {
+    condition = (
+      local.firewall_network_cidrs["isolated"] == "192.168.200.0/24" &&
+      local.firewall_network_cidrs["compute"] == var.network_cidrs["compute"] &&
+      !contains(local.internal_networks, "192.168.200.0/24")
+    )
+    error_message = "An isolated network must resolve as a named source and must not be an internal network."
+  }
+}
