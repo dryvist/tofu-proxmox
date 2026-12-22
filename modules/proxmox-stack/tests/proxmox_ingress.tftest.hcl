@@ -398,9 +398,9 @@ run "zcode_route_has_an_explicit_dashboard_group" {
   }
 }
 
-# ingress-public.tf: every route is published on the public domain behind
-# Access unless its row opts out, admin planes and source-limited rows stay
-# private, and the two unsafe combinations fail the plan.
+# ingress-public.tf: only a route whose row sets public = true is published on
+# the public domain, behind Access, and the two unsafe combinations fail the
+# plan.
 
 run "unset_publishes_nothing" {
   command = plan
@@ -411,7 +411,7 @@ run "unset_publishes_nothing" {
   }
 }
 
-run "every_route_public_by_default" {
+run "only_marked_routes_are_public" {
   command = plan
   variables {
     public_ingress = { domain = "pub.example" }
@@ -421,24 +421,19 @@ run "every_route_public_by_default" {
     }
     nodes = { test = { role = "node-1" } }
     external_ingress = {
-      nas    = { address = "nas.example.com", port = 5000, public = false }
-      photos = { address = "photos.example.com", port = 2342 }
+      nas    = { address = "nas.example.com", port = 5000 }
+      photos = { address = "photos.example.com", port = 2342, public = true }
     }
   }
 
   assert {
-    condition     = one([for r in output.public_routes : r if r.name == "homebox"]) == { name = "homebox", public_fqdn = "homebox.pub.example", path_prefix = null, access = true }
-    error_message = "A table row is public on its internal hostname, behind Access, with no per-service setting."
+    condition     = one(output.public_routes) == { name = "photos", public_fqdn = "photos.pub.example", path_prefix = null, access = true }
+    error_message = "Only the row marked public = true is published, on its internal hostname, behind Access."
   }
 
   assert {
     condition     = one([for r in output.ansible_inventory.ingress : r if r.name == "photos"]).public_fqdn == "photos.pub.example"
-    error_message = "An external row is public by default too."
-  }
-
-  assert {
-    condition     = length([for r in output.public_routes : r if contains(["nas", "authelia", "proxmox"], r.name)]) == 0
-    error_message = "Rows marked public = false stay off the public domain."
+    error_message = "The inventory carries the public name of a published row."
   }
 
   assert {
@@ -452,7 +447,7 @@ run "every_route_public_by_default" {
   }
 }
 
-run "admin_ingress_rows_keep_the_previous_private_set" {
+run "table_routes_are_private_and_keep_their_flags" {
   command = plan
 
   variables {
@@ -494,21 +489,8 @@ run "admin_ingress_rows_keep_the_previous_private_set" {
   }
 
   assert {
-    condition = toset([for route in local.ingress : route.name if !route.public]) == toset([
-      "authelia",
-      "idrac-kvm",
-      "object-storage",
-      "openbao",
-      "pbs",
-      "proxmox",
-      "s3",
-      "semaphore",
-      "terrakube",
-      "terrakube-api",
-      "terrakube-dex",
-      "terrakube-registry",
-    ])
-    error_message = "Per-row public flags must preserve the previous private ingress set."
+    condition     = output.public_routes == []
+    error_message = "No table route is public."
   }
 
   assert {
@@ -561,7 +543,7 @@ run "access_off_needs_the_apps_own_login" {
       authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
     }
     external_ingress = {
-      photos = { address = "photos.example.com", port = 2342, access = false }
+      photos = { address = "photos.example.com", port = 2342, public = true, access = false }
     }
   }
 
@@ -576,7 +558,7 @@ run "access_off_with_the_apps_own_login_publishes" {
       authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
     }
     external_ingress = {
-      photos = { address = "photos.example.com", port = 2342, sso = false, access = false }
+      photos = { address = "photos.example.com", port = 2342, public = true, sso = false, access = false }
     }
   }
 
