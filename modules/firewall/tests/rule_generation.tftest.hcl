@@ -36,6 +36,7 @@ variables {
       pypi_cache          = 3141
       npm_cache           = 4873
       raw_cache           = 8081
+      zot_web             = 5000
       # Agent-plane egress forward proxy (referenced by ai_proxied/squid rules)
       squid_proxy = 3128
       # Object storage (RustFS) — referenced by s3_services_rules
@@ -1922,10 +1923,10 @@ run "ai_sandbox_vm_denies_by_default_and_attaches_the_profile_groups" {
 
   assert {
     condition = (
-      length(proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].rule) == 4 &&
+      length(proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].rule) == 5 &&
       alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].rule : rule.type == "out" && rule.dest == "cache-guest-primary"])
     )
-    error_message = "with no Pepper container, the ai_sandbox VM alone must create the package-cache egress group with its four rules to the cache guests only"
+    error_message = "with no Pepper container, the ai_sandbox VM alone must create the package-cache egress group with its five rules to the cache guests only"
   }
 }
 

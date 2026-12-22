@@ -11,6 +11,7 @@ locals {
     { proto = "tcp", dport = tostring(local.svc_ports.pypi_cache), dest = join(",", var.package_cache_destinations), comment = "PyPI cache guest" },
     { proto = "tcp", dport = tostring(local.svc_ports.npm_cache), dest = join(",", var.package_cache_destinations), comment = "npm cache guest" },
     { proto = "tcp", dport = tostring(local.svc_ports.raw_cache), dest = join(",", var.package_cache_destinations), comment = "Raw HTTP cache guest" },
+    { proto = "tcp", dport = tostring(local.svc_ports.zot_web), dest = join(",", var.package_cache_destinations), comment = "Image cache guest" },
   ]
 }
 
