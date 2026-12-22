@@ -9,7 +9,7 @@ variable "database_consumers" {
 }
 
 variable "isolated_networks" {
-  description = "Isolated networks by name. Only declared database consumers in them reach a guest here; they are never part of the internal networks."
+  description = "Isolated networks by name. They reach declared databases and the Linux syslog frontend here; they are never part of the internal networks."
   type        = map(object({ cidr = string }))
   default     = {}
 }

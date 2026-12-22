@@ -388,6 +388,29 @@ run "syslog_rules_always_four" {
   }
 }
 
+run "isolated_networks_reach_only_the_linux_syslog_frontend" {
+  command = plan
+
+  variables {
+    internal_networks        = ["192.168.10.0/24"]
+    network_cidrs            = { apps = "192.168.10.0/24", isolated = "192.0.2.0/24" }
+    pipeline_container_ids   = { haproxy = 251, edge = 252 }
+    cribl_edge_container_ids = { edge = 252 }
+  }
+
+  assert {
+    condition = {
+      for guest, rules in proxmox_virtual_environment_firewall_rules.pipeline_container : guest => [
+        for r in rules.rule : "${r.type} ${r.action} ${r.proto} ${r.dport}" if r.source == "192.0.2.0/24" && r.enabled != false
+      ]
+      } == {
+      haproxy = ["in ACCEPT udp ${var.pipeline_constants.syslog_port_map.linux.standard}"]
+      edge    = []
+    }
+    error_message = "An isolated network must reach the Linux syslog frontend over UDP on HAProxy and nothing on the guests behind it."
+  }
+}
+
 run "pipeline_services_rules_always_six" {
   command = plan
 
