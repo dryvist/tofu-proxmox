@@ -808,6 +808,14 @@ run "inventory_publishes_one_address_authority_per_guest" {
         vlan      = "apps"
         tags      = ["apt-cache"]
       }
+      "image-cache" = {
+        vm_id     = 613050
+        node_name = "proxmox-1"
+        dhcp      = true
+        hostname  = "image-cache"
+        vlan      = "compute"
+        tags      = ["registry"]
+      }
     }
   }
 
@@ -866,8 +874,9 @@ run "inventory_publishes_one_address_authority_per_guest" {
         for container in values(var.containers) : var.network_cidrs[container.vlan]
         if contains(coalesce(try(container.tags, null), []), "apt-cache")
       ])
+      && toset(local.image_cache_firewall_destinations) == toset([var.network_cidrs["compute"]])
     )
-    error_message = "Cache URLs must preserve tagged guest FQDNs and service ports, and Pepper destinations must be limited to those guests' VLAN networks; got ${jsonencode(output.ansible_inventory.cache_proxy_urls)}."
+    error_message = "Cache URLs must preserve tagged guest FQDNs and service ports, and firewall destinations must be limited to the package cache and image cache guests' own VLAN networks; got ${jsonencode(output.ansible_inventory.cache_proxy_urls)}."
   }
 
   # The leased guest keeps its lease-stabilizing MAC.

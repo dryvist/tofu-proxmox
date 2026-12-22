@@ -26,6 +26,10 @@ locals {
   cache_proxy_firewall_destinations = nonsensitive(sort(distinct([
     for name in keys(local.cache_proxy_containers) : var.network_cidrs[var.containers[name].vlan]
   ])))
+  image_cache_firewall_destinations = nonsensitive(sort(distinct([
+    for name, container in local.inventory_containers : var.network_cidrs[var.containers[name].vlan]
+    if contains(container.tags, "registry")
+  ])))
 
   # The inventory value, shared by output.ansible_inventory and the publish
   # resource below (a resource cannot reference an output, so this lives here).

@@ -161,6 +161,7 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
     hermes_agent_container_ids  = { pepper = 240, plain = 241 }
     hermes_pepper_container_ids = { pepper = 240 }
     package_cache_destinations  = ["cache-guest-primary", "cache-guest-secondary"]
+    image_cache_destinations    = ["cache-guest-primary"]
     container_nodes             = { "240" = "node-two" }
   }
 
@@ -183,9 +184,9 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
         tostring(var.pipeline_constants.service_ports.raw_cache),
         tostring(var.pipeline_constants.service_ports.zot_web),
       ]) &&
-      alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].rule : rule.dest == join(",", var.package_cache_destinations) && rule.dest != join(",", var.internal_networks)])
+      alltrue([for rule in proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].rule : rule.dest == join(",", rule.comment == "Image cache guest" ? var.image_cache_destinations : var.package_cache_destinations) && rule.dest != join(",", var.internal_networks)])
     )
-    error_message = "Pepper package-cache egress must allow exactly the five cache ports to the cache guests only."
+    error_message = "Pepper package-cache egress must allow the four package ports to the package caches and the image port to the image cache only."
   }
 
   assert {

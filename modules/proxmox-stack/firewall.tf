@@ -104,6 +104,7 @@ module "firewall" {
 
   # Pepper can reach the cache guest networks used to publish package URLs.
   package_cache_destinations = local.cache_proxy_firewall_destinations
+  image_cache_destinations   = local.image_cache_firewall_destinations
 
   # Git mirror containers: only ingress proxies reach either listener.
   git_mirror_container_ids = local.git_mirror_container_ids
