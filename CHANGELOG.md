@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.103.1](https://github.com/dryvist/tofu-proxmox/compare/v3.103.0...v3.103.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **firewall:** route Crawl4AI egress through the proxy profile ([#1698](https://github.com/dryvist/tofu-proxmox/issues/1698)) ([65bf26a](https://github.com/dryvist/tofu-proxmox/commit/65bf26a811f1c6cb5d3de4c7e77e2091c1435e6a))
+
 ## [3.103.0](https://github.com/dryvist/tofu-proxmox/compare/v3.102.0...v3.103.0) (2026-12-20)
 
 
