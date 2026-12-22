@@ -49,6 +49,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_ow
       condition     = local.agent_owned_system_destinations[each.key] != ""
       error_message = "Owned system firewall rules require a configured system host destination."
     }
+    precondition {
+      condition     = length("owned-${each.key}") <= 18
+      error_message = "Security group name 'owned-${each.key}' is longer than the 18 characters Proxmox allows."
+    }
   }
 }
 
