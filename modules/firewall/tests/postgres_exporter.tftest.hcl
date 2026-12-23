@@ -139,6 +139,7 @@ run "empty_database_consumers_preserve_the_existing_postgres_rules" {
         "Internal access (SSH, ICMP)",
         "Postgres (TCP/${local.svc_ports.postgres_default})",
         "Outbound to internal only",
+        "HTTPS to Backblaze (offsite backup repository)",
       ]
     )
     error_message = "An empty database consumer list must keep the existing PostgreSQL allow rules and guest attachments unchanged."
@@ -178,5 +179,21 @@ run "database_consumer_adds_one_area_rule_to_its_cluster_only" {
       length([for rule in proxmox_virtual_environment_firewall_rules.postgres_container["postgres"].rule : rule if startswith(rule.comment, "Postgres consumer access")]) == 0
     )
     error_message = "A database consumer must add exactly one TCP/5432 area rule and attach it only to its named PostgreSQL cluster guest."
+  }
+}
+
+run "postgres_reaches_backblaze_and_no_other_outside_address" {
+  command = plan
+
+  variables {
+    postgres_container_ids = { "postgres-apps" = 602000 }
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_firewall_rules.postgres_container["postgres-apps"].rule : rule.dest
+      if rule.type == "out"
+    ] == [join(",", var.backblaze_cidrs)]
+    error_message = "The only outbound rule on a PostgreSQL guest itself must be limited to Backblaze's ranges."
   }
 }

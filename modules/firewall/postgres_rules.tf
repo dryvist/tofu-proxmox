@@ -7,8 +7,9 @@
 # default-deny per-service allow model (openbao/s3/vectordb). The tighter
 # apps-VLAN-only source restriction (Nautobot is today's only consumer) is the
 # network-layer (tofu-unifi) inter-VLAN rule, which ships staged-disabled — the
-# guest firewall here is the live boundary. A database never calls out, so egress
-# is outbound-internal only (same as openbao/s3, no outbound_https).
+# guest firewall here is the live boundary. Egress is outbound-internal plus HTTPS
+# to Backblaze's published ranges, where pgBackRest keeps the offsite backup; no
+# other outside address is open (no outbound_https).
 
 locals {
   postgres_consumer_clusters = {
@@ -128,6 +129,15 @@ resource "proxmox_virtual_environment_firewall_rules" "postgres_container" {
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
+  }
+
+  rule {
+    type    = "out"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "443"
+    dest    = join(",", var.backblaze_cidrs)
+    comment = "HTTPS to Backblaze (offsite backup repository)"
   }
 
   depends_on = [proxmox_virtual_environment_firewall_options.postgres_container]
