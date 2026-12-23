@@ -1,14 +1,11 @@
-# CI Gate: thin caller of the org reusable gate plus repo-local jobs.
+# CI Gate: thin caller of the org reusable gate plus one repo-local job.
 #
-# Markdown lint, file size, fmt/validate/tflint (`tofu_ci`) and the OSV scan run
-# in JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1, called from job
-# `gate`. The OpenTofu test suites (root, proxmox-stack and firewall modules)
-# and the gitleaks secret scan are repo-local jobs listed in `gate.needs`:
-# `gate` runs when none of them failed and reports `gate / Merge Gate`.
-# Job `merge-gate` also reports `Merge Gate` for the repo-local jobs.
-#
-# A repo-local `changes` job drives the local `terraform` job, because the
-# shared gate exposes no workflow_call outputs.
+# Markdown lint, file size, the OpenTofu checks with every test file (`tofu_ci`,
+# `tofu_test`) and the OSV scan run in
+# JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1, called from job `gate`.
+# The gitleaks secret scan is a repo-local job in `gate.needs`: `gate` reports
+# `gate / Merge Gate` for both. Job `merge-gate` also reports `Merge Gate` for
+# the repo-local job.
 #
 # dependency_review and zizmor are off in this repo.
 
@@ -27,45 +24,8 @@ permissions:
   pull-requests: read
 
 jobs:
-  # ==========================================================================
-  # CHANGE DETECTION (repo-local — drives the local terraform job only)
-  # ==========================================================================
-  changes:
-    name: Detect Changes
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      terraform: ${{ steps.filter.outputs.terraform }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
-        id: filter
-        with:
-          # The suite files are `*.tftest.hcl`, which `**.tf` does not match,
-          # and they live under `modules/*/tests/` rather than a root `tests/`.
-          # The gate definition and the hook's definition are listed too: without
-          # them a change to the gate itself does not run the gate, and CI
-          # reports success having skipped the job that was edited.
-          filters: |
-            terraform:
-              - '**.tf'
-              - '**.tfvars'
-              - '**.tftest.hcl'
-              - '.terraform.lock.hcl'
-              - 'modules/**/tests/**'
-              - 'tests/**'
-              - '.github/workflows/ci-gate.yml'
-              - '.pre-commit-config.yaml'
-
-  # ==========================================================================
-  # SHARED GATE — markdown lint, file size, fmt/validate/tflint (`tofu_ci`)
-  # and the OSV differential scan via the org reusable gate. The `terraform`
-  # filter drives both `tofu_ci` and `file_size` there.
-  # ==========================================================================
   gate:
-    needs: [changes, terraform, secret-scan]
+    needs: [secret-scan]
     # Always runs, even on cancellation, so a failed or cancelled job fails `gate / Merge Gate`.
     if: ${{ always() }}
     permissions:
@@ -76,13 +36,16 @@ jobs:
       # actions: write must be granted here or the run fails at graph
       # validation (startup_failure).
       actions: write
-    uses: JacobPEvans/.github/.github/workflows/_ci-gate.yml@v1
+    uses: JacobPEvans/.github/.github/workflows/_ci-gate.yml@4f53c9eeb05a0e964ac8c00356112e17a3ad5c36
     with:
       profile: tofu
       osv_scan: true
       tofu_ci: true
+      tofu_test: true
       dependency_review: false
       zizmor: false
+      # The gate definition is listed too: without it a change to the gate
+      # itself does not run the OpenTofu checks.
       filters: |
         terraform:
           - '**.tf'
@@ -92,40 +55,11 @@ jobs:
           - '.tflint.hcl'
           - 'modules/**/tests/**'
           - 'tests/**'
+          - '.github/workflows/ci-gate.yml'
         markdown:
           - '**.md'
           - '.markdownlint*'
       caller_jobs: ${{ toJSON(needs) }}
-      caller_allowed_skips: terraform
-
-  # ==========================================================================
-  # CONDITIONAL CHECKS (repo-local)
-  # ==========================================================================
-  terraform:
-    name: Terraform tests ${{ matrix.part }}
-    needs: changes
-    if: needs.changes.outputs.terraform == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup OpenTofu
-        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
-      # Each run block restarts every provider, so the time of a file follows its number of run blocks.
-      # Sorted by that number, the files are dealt out to the parts in turn.
-      - name: Run the hook that also runs before a push
-        env:
-          PART: ${{ matrix.part }}
-        # renovate: datasource=pypi depName=pre-commit
-        run: |
-          git ls-files -z '*.tftest.hcl' | xargs -0 grep -c '^run ' | sort -t: -k2,2nr -k1,1 |
-            awk -F: -v part="$PART" 'NR % 8 == part { print $1 }' |
-            xargs pipx run pre-commit==4.5.1 run tofu-test --hook-stage pre-push --verbose --files
 
   # Secrets can appear in ANY file, so this runs on every PR (no path filter,
   # never skipped). Official gitleaks-action; org GITLEAKS_LICENSE is seeded.
@@ -149,10 +83,10 @@ jobs:
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE_KEY }}
 
   # A repository ruleset requires the check name `Merge Gate`. This job reports
-  # it for the repo-local jobs; `gate / Merge Gate` covers the whole gate.
+  # it for the repo-local job; `gate / Merge Gate` covers the whole gate.
   merge-gate:
     name: Merge Gate
-    needs: [changes, terraform, secret-scan]
+    needs: [secret-scan]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -160,5 +94,4 @@ jobs:
       - name: Check all results
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1
         with:
-          allowed-skips: terraform
           jobs: ${{ toJSON(needs) }}

@@ -33,13 +33,15 @@ Static checks run locally without credentials:
 ```bash
 tofu init -backend=false
 tofu validate
-pre-commit run tofu-test --hook-stage pre-push --files modules/firewall/tests/*.tftest.hcl
+tofu -chdir=modules/firewall test -filter=tests/dhcp_first_guests.tftest.hcl
 ```
 
 > **`tofu test` at the root runs none of the module suites.** It doesn't
 > recurse into `modules/*/tests`, so alone it reports `Success! 0 passed, 0
-> failed` and exits 0. The hook `tofu-test` runs each file from its own
-> module: the changed files before a push, all files in CI, in eight parts.
+> failed` and exits 0. The shared hook
+> [`tofu-test`](https://github.com/JacobPEvans/.github/blob/main/precommit/opentofu.yaml)
+> runs each file from its own module: the changed files before a push, all
+> files in CI, in parallel parts.
 
 ### Where an apply runs
 

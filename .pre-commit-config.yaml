@@ -50,16 +50,3 @@ repos:
         language: system
         files: '\.(tf|hcl)$'
         pass_filenames: false
-      # Runs the test files it is given: the changed ones before a push, all of them in CI (ci-gate.yml).
-      # `tofu test` does not recurse into modules/*/tests, so each file runs from its own module.
-      - id: tofu-test
-        name: tofu test (mock providers; one file with `tofu test -filter=tests/<file>` in its module)
-        entry: >-
-          bash -c 'command -v tofu >/dev/null || run="env TERRAKUBE_ENV_OPTIONAL=1 direnv exec .";
-          rc=0; for file; do dir=${file%tests/*}; dir=${dir:-.};
-          [ "$dir" = "$last" ] || $run tofu -chdir="$dir" init -backend=false -no-color >/dev/null || exit 1; last=$dir;
-          echo "== $file"; $run tofu -chdir="$dir" test -no-color -filter="tests/${file##*/}" || rc=1; done; exit $rc' tofu-test
-        language: system
-        files: '(^|/)tests/[^/]+\.tftest\.hcl$'
-        require_serial: true
-        stages: [pre-push]
