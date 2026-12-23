@@ -36,16 +36,15 @@ locals {
       # keeps the attribute DECLARED, and an undeclared attribute is silently
       # stripped from the desired state rather than erroring.
       ha_replication_target = var.containers[k].ha_replication_target
-      # Connection method: "community.proxmox.proxmox_pct_remote" (default, via
-      # the node's pct CLI) or "ssh" once this specific container's sshd is
-      # verified CA-trust-ready. See variables-containers.tf. Every other host
-      # stays on pct_remote until explicitly flipped — this is a per-container,
-      # not per-fleet, switch.
+      # Connection method: "ssh" (default) or, for a container without sshd or
+      # SSH-CA trust, "community.proxmox.proxmox_pct_remote" via the node's pct
+      # CLI. See variables-containers.tf. The consumers use pct_remote for a
+      # container on "ssh" that does not answer.
       ansible_connection = var.containers[k].ansible_connection
       ansible_pct_vmid   = v.id
       # The guest's stable DNS name, published unconditionally (unlike `ip`,
       # which is the raw address for a static guest). This is what a direct
-      # OpenSSH connection targets once ansible_connection = "ssh": the SSH-CA
+      # OpenSSH connection targets with ansible_connection = "ssh": the SSH-CA
       # cert is issued for the guest's hostname, not whichever address it
       # happens to hold, and a name survives a DHCP lease change that an IP
       # would not.

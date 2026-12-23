@@ -135,9 +135,9 @@ variable "containers" {
     # A guest whose loss stops other services; needs a replica (checks-critical-replica.tf).
     critical = optional(bool, false)
 
-    # Ansible transport published in ansible_inventory (inventory_publish.tf);
-    # flip to "ssh" only after SSH-CA trust is verified.
-    ansible_connection = optional(string, "community.proxmox.proxmox_pct_remote")
+    # Ansible transport published in ansible_inventory (inventory_publish.tf).
+    # Set "community.proxmox.proxmox_pct_remote" for a guest without SSH-CA trust.
+    ansible_connection = optional(string, "ssh")
 
     # LXC features: nesting=true for Docker in an unprivileged LXC; setting any
     # flag requires root@pam.

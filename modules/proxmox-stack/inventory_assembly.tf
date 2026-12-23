@@ -56,7 +56,7 @@ locals {
       etag = var.desired_state_etag
     }
     llm_gpu_engine = var.llm_gpu_engine
-    # LXC Containers - using proxmox_pct_remote connection
+    # LXC Containers - using SSH connection unless a container opts out
     containers = local.inventory_containers
     # Per-container agent roster (agents.tf).
     agents = local.agents
