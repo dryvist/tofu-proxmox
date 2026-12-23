@@ -16,6 +16,8 @@ variable "external_ingress" {
     sso    = optional(bool, true)
     public = optional(bool, false)
     access = optional(bool, true)
+    # The wall displays, which cannot log in, may open the route.
+    kiosk = optional(bool, false)
   }))
   default = {}
 

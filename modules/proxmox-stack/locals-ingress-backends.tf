@@ -56,6 +56,7 @@ locals {
         try(svc.title, null) != null ? { title = svc.title } : {},
         try(svc.ui, null) != null ? { ui = svc.ui } : {},
         try(svc.public, null) != null ? { public = svc.public } : {},
+        try(svc.kiosk, null) != null ? { kiosk = svc.kiosk } : {},
       ))
       if contains(keys(var.containers), svc.backend)
     ],
@@ -191,7 +192,7 @@ locals {
   }, route)]
 
   ingress_pre = concat(local.ingress_base, [
-    for name, route in var.external_ingress : {
+    for name, route in var.external_ingress : merge({
       name     = name
       hostname = name
       ip       = route.address
@@ -204,7 +205,7 @@ locals {
       group    = "other"
       desc     = ""
       title    = name
-    }
+    }, route.kiosk ? { kiosk = true } : {})
   ])
 
   # Routes per guest — from the assembled list, so pools/VMs count too.

@@ -52,6 +52,9 @@ do neither a browser login nor anything a person opens either way. A route row
 sets `ui = true` when it is human-facing but uses its own authentication,
 including services such as Vikunja and Plex.
 
+`kiosk = true` marks a route that the wall displays may open without a login.
+The Ansible roles for Traefik and Authelia read it from the published route.
+
 `title` defaults to the route's name. A route sets its own title when the
 name is a raw slug that would look identical to a sibling route's. Hermes
 agent routes use titles such as "Hermes · {agent} (dashboard)",

@@ -28,7 +28,8 @@
           "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
           "sso": { "type": "boolean", "description": "Put the route behind Authelia SSO. Default true. A row with access = false must set sso = false, so its own login is the only one." },
           "public": { "type": "boolean", "description": "Publish on public_ingress.domain. Default false." },
-          "access": { "type": "boolean", "description": "Keep the Cloudflare Access sign-in in front of the public name. Default true." }
+          "access": { "type": "boolean", "description": "Keep the Cloudflare Access sign-in in front of the public name. Default true." },
+          "kiosk": { "type": "boolean", "description": "Let the wall displays, which cannot log in, open the route. Default false." }
         }
       }
     },

@@ -257,6 +257,22 @@ run "external_ingress_is_optional_and_sso_gated" {
   }
 }
 
+run "ingress_marks_only_the_kiosk_routes" {
+  command = plan
+  variables {
+    external_ingress = {
+      example-service = { address = "host.example.com", port = 8787 }
+      example-display = { address = "host.example.com", port = 8788, kiosk = true }
+    }
+  }
+  assert {
+    condition = [
+      for route in output.ansible_inventory.ingress : route.name if try(route.kiosk, false)
+    ] == ["example-display"] && local.ingress_services.wall.kiosk && local.ingress_services.glance.kiosk
+    error_message = "Only routes marked kiosk may carry the flag."
+  }
+}
+
 run "external_ingress_requires_authelia" {
   command = plan
   variables {

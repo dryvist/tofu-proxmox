@@ -94,9 +94,10 @@ locals {
     # Browser-only surfaces: each takes the default gate (sso omitted => true).
     # Glance in particular ships NO authentication of its own, so the Authelia
     # forwardAuth here is the only thing in front of it.
+    # kiosk = true: the wall displays, which cannot log in, may open the route.
     homepage = { backend = "homepage", port = local.pipeline_constants.service_ports.homepage_web }
-    glance   = { backend = "glance", port = local.pipeline_constants.service_ports.glance_web }
-    wall     = { backend = "wall", port = local.pipeline_constants.service_ports.wall_web }
+    glance   = { backend = "glance", port = local.pipeline_constants.service_ports.glance_web, kiosk = true }
+    wall     = { backend = "wall", port = local.pipeline_constants.service_ports.wall_web, kiosk = true }
     # Catalog synthetics (Gatus) + keystone status page (Uptime Kuma) on the
     # shared `status` guest. Browser-only, default Authelia gate.
     gatus         = { backend = "status", port = local.pipeline_constants.service_ports.gatus_web }
