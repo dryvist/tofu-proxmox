@@ -50,13 +50,3 @@ repos:
         language: system
         files: '\.(tf|hcl)$'
         pass_filenames: false
-      # `tofu test` does not recurse into modules/*/tests, so every module suite
-      # has to be entered on its own. scripts/tofu-test-modules.sh derives the
-      # set from the tree (modules/*/tests) and
-      # is the same script CI runs, so the two never drift apart.
-      - id: tofu-test
-        name: tofu test (mock providers, root + every module suite)
-        entry: direnv exec . bash -c 'set -euo pipefail; tofu init -backend=false -no-color; tofu test -no-color; ./scripts/tofu-test-modules.sh'
-        language: system
-        files: '\.(tf|hcl)$'
-        pass_filenames: false
