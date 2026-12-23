@@ -45,7 +45,7 @@ jobs:
         with:
           # The suite files are `*.tftest.hcl`, which `**.tf` does not match,
           # and they live under `modules/*/tests/` rather than a root `tests/`.
-          # The gate definition and the runner script are listed too: without
+          # The gate definition and the hook's definition are listed too: without
           # them a change to the gate itself does not run the gate, and CI
           # reports success having skipped the job that was edited.
           filters: |
@@ -57,7 +57,7 @@ jobs:
               - 'modules/**/tests/**'
               - 'tests/**'
               - '.github/workflows/ci-gate.yml'
-              - 'scripts/tofu-test-modules.sh'
+              - '.pre-commit-config.yaml'
 
   # ==========================================================================
   # SHARED GATE — markdown lint, file size, fmt/validate/tflint (`tofu_ci`)
@@ -102,27 +102,30 @@ jobs:
   # CONDITIONAL CHECKS (repo-local)
   # ==========================================================================
   terraform:
-    name: Terraform
+    name: Terraform tests ${{ matrix.part }}
     needs: changes
     if: needs.changes.outputs.terraform == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
-      # fmt/validate/tflint run in the org gate (`tofu_ci`); init is still
-      # needed here because `tofu test` needs providers resolved.
-      - name: OpenTofu Init
-        run: tofu init -backend=false
-      - name: OpenTofu Test
-        run: tofu test -no-color
-      # The root invocation above does not recurse into modules/*/tests, so it
-      # passes having run none of them (#580). The script derives the suite set
-      # from the tree and fails on a zero-assertion run.
-      - name: OpenTofu Test (every module suite)
-        run: ./scripts/tofu-test-modules.sh
+      # Each run block restarts every provider, so the time of a file follows its number of run blocks.
+      # Sorted by that number, the files are dealt out to the parts in turn.
+      - name: Run the hook that also runs before a push
+        env:
+          PART: ${{ matrix.part }}
+        # renovate: datasource=pypi depName=pre-commit
+        run: |
+          git ls-files -z '*.tftest.hcl' | xargs -0 grep -c '^run ' | sort -t: -k2,2nr -k1,1 |
+            awk -F: -v part="$PART" 'NR % 8 == part { print $1 }' |
+            xargs pipx run pre-commit==4.5.1 run tofu-test --hook-stage pre-push --verbose --files
 
   # Secrets can appear in ANY file, so this runs on every PR (no path filter,
   # never skipped). Official gitleaks-action; org GITLEAKS_LICENSE is seeded.
