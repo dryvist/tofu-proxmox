@@ -82,6 +82,7 @@ run "cribl_pve_metrics_targets_the_haproxy_guest_fqdn" {
     containers = {
       "haproxy" = {
         vm_id     = 421040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "haproxy"
@@ -109,6 +110,7 @@ run "cribl_pve_metrics_plans_nothing_without_haproxy" {
     containers = {
       "mailpit" = {
         vm_id     = 185
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "mailpit"
         vlan      = "apps"

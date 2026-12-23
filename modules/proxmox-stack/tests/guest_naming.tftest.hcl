@@ -75,6 +75,7 @@ run "container_omitting_hostname_generates_key_dash_vmid_6_digit" {
       foo = {
         node_name = "node-alpha"
         vm_id     = 301050
+        group     = "proxmox"
         vlan      = "apps"
         dhcp      = true
       }
@@ -95,6 +96,7 @@ run "container_omitting_hostname_generates_key_dash_vmid_7_digit" {
       bar = {
         node_name = "node-alpha"
         vm_id     = 3010500
+        group     = "proxmox"
         vlan      = "apps"
         dhcp      = true
       }
@@ -115,6 +117,7 @@ run "container_key_with_trailing_digit_strips_it_from_the_app" {
       "baz-2" = {
         node_name = "node-alpha"
         vm_id     = 301060
+        group     = "proxmox"
         vlan      = "apps"
         dhcp      = true
       }
@@ -141,6 +144,7 @@ run "container_key_already_shaped_app_dash_vmid_round_trips" {
       "openbao-110010" = {
         node_name = "node-alpha"
         vm_id     = 110010
+        group     = "proxmox"
         vlan      = "apps"
         dhcp      = true
       }
@@ -164,6 +168,7 @@ run "container_declaring_hostname_keeps_it_unchanged" {
       legacy = {
         node_name = "node-alpha"
         vm_id     = 301070
+        group     = "proxmox"
         hostname  = "some-legacy-name"
         vlan      = "apps"
         dhcp      = true
@@ -185,6 +190,7 @@ run "vm_omitting_name_generates_key_dash_vmid" {
       qux = {
         node_name = "node-alpha"
         vm_id     = 4010500
+        group     = "proxmox"
         vlan      = "apps"
         dhcp      = true
       }
@@ -205,6 +211,7 @@ run "vm_declaring_name_keeps_it_unchanged" {
       legacy-vm = {
         node_name = "node-alpha"
         vm_id     = 401060
+        group     = "proxmox"
         name      = "some-legacy-vm-name"
         vlan      = "apps"
         dhcp      = true

@@ -346,6 +346,7 @@
         "additionalProperties": true,
         "properties": {
           "tier": { "$ref": "#/definitions/guest_tier" },
+          "group": { "$ref": "#/definitions/guest_group" },
           "cpu_profile": { "type": "string", "enum": ["standard", "critical"] },
           "hdd_reason": { "type": "string", "minLength": 1, "description": "Why a guest averaging 1 MB/s or more belongs on a hard-disk pool; without it the plan fails (guest-disk-placement.tf)." },
           "stateful": {
@@ -612,6 +613,10 @@
       "enum": ["logging", "media", "ai", "apps", "infrastructure", "platform"],
       "description": "The OpenTofu state unit that owns the guest. A data tier (logging, media, ai, apps, infrastructure) matches the guest's pool; platform holds shared and unpooled guests."
     },
+    "guest_group": {
+      "type": "string",
+      "description": "The group the guest belongs to. The names are in schemas/groups-v1.json of homelab-contracts; the plan refuses any other."
+    },
     "container_input": {
       "type": "object",
       "description": "A single container's desired-state. Only the fields that break addressing/identity if absent are required; everything else is free. node_name is among them: it used to be optional and tofu silently fell back to the primary node, so omitting it was indistinguishable from choosing it.",
@@ -632,6 +637,7 @@
           "description": "Whether the container holds growing data. When true, declare at least one mount point separate from the root disk."
         },
         "tier": { "$ref": "#/definitions/guest_tier" },
+        "group": { "$ref": "#/definitions/guest_group" },
         "vm_id": {
           "type": "integer",
           "minimum": 100

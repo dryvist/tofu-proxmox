@@ -62,6 +62,7 @@ module "vms" {
     for k, v in local.tier_vms : k => merge(v, {
       # GENERATED unless declared — see locals-guest-naming.tf.
       name           = local.guest_hostname_vms[k]
+      tags           = concat(v.tags, [module.groups.tags[k]])
       node_name      = v.node_name
       cdrom_file_id  = v.cdrom_file_id
       tpm_state      = v.tpm_state
@@ -121,6 +122,7 @@ module "containers" {
     for k, v in local.containers_with_engine_runtime : k => merge(v, {
       # GENERATED unless declared — see locals-guest-naming.tf.
       hostname  = local.guest_hostname_containers[k]
+      tags      = concat(v.tags, [module.groups.tags[k]])
       node_name = v.node_name
       # Per-guest override, falling back to the estate's shared Debian template.
       # coalesce() would reject a null second argument, so use the try/default
@@ -175,6 +177,7 @@ module "splunk_vm" {
 
   vm_id          = var.splunk_vm_id
   name           = var.splunk_vm_name
+  group_tag      = module.groups.tags[var.splunk_vm_name]
   ip_address     = local.splunk_derived_ip # DRY: derived from splunk_vm_id
   gateway        = local.splunk_network_gateway
   node_name      = var.splunk_node_name

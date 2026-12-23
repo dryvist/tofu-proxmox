@@ -154,6 +154,7 @@ run "ansible_inventory_node_capability_tags_propagated" {
     containers = {
       gpu = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "example-node"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -304,6 +305,7 @@ run "vm_node_placement_defaults_to_primary" {
     vms = {
       placement = {
         vm_id     = 210
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "placement-default"
         vlan      = "apps"
@@ -324,6 +326,7 @@ run "vm_node_placement_override" {
     vms = {
       placement = {
         vm_id     = 211
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "placement-proxmox-2"
         vlan      = "apps"
@@ -347,6 +350,7 @@ run "vm_iso_appliance_plans" {
     vms = {
       pbs = {
         vm_id            = 240
+        group            = "proxmox"
         name             = "pbs"
         vlan             = "compute"
         node_name        = "proxmox-2"
@@ -384,6 +388,7 @@ run "pbs_ingress_prefers_container_during_migration" {
     containers = {
       pbs = {
         vm_id     = 301
+        group     = "proxmox"
         hostname  = "pbs"
         node_name = "proxmox-1"
         vlan      = "mgmt"
@@ -393,6 +398,7 @@ run "pbs_ingress_prefers_container_during_migration" {
     vms = {
       pbs = {
         vm_id     = 240
+        group     = "proxmox"
         name      = "pbs"
         node_name = "proxmox-2"
         vlan      = "compute"
@@ -424,6 +430,7 @@ run "vm_disk_image_import_plans" {
     vms = {
       haos = {
         vm_id     = 120
+        group     = "proxmox"
         node_name = "proxmox-2"
         name      = "haos"
         vlan      = "compute"
@@ -493,6 +500,7 @@ run "startup_fields_survive_the_stack_object_type" {
     vms = {
       manual = {
         vm_id     = 212
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "manual-start-only"
         vlan      = "apps"
@@ -531,6 +539,7 @@ run "vdi_route_inputs_reach_the_inventory" {
     vms = {
       desktop = {
         vm_id     = 213
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "vdi-desktop"
         vlan      = "apps"
@@ -605,6 +614,7 @@ run "a_dhcp_first_vdi_guest_still_publishes_its_gateway" {
     vms = {
       leased = {
         vm_id     = 995119
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "vdi-leased"
         vlan      = "apps"
@@ -672,6 +682,7 @@ run "ansible_inventory_publishes_guest_sizing" {
       "sizing-probe" = {
         node_name        = "proxmox-1"
         vm_id            = 199
+        group            = "proxmox"
         hostname         = "sizing-probe"
         vlan             = "dns"
         cpu_cores        = 4
@@ -687,6 +698,7 @@ run "ansible_inventory_publishes_guest_sizing" {
       "sizing-probe-vm" = {
         node_name        = "proxmox-1"
         vm_id            = 198
+        group            = "proxmox"
         name             = "sizing-probe-vm"
         vlan             = "apps"
         cpu_cores        = 8
@@ -784,6 +796,7 @@ run "ansible_inventory_publishes_container_datastore" {
       "ds-explicit" = {
         node_name        = "proxmox-1"
         vm_id            = 197
+        group            = "proxmox"
         hostname         = "ds-explicit"
         vlan             = "dns"
         cpu_cores        = 1
@@ -793,6 +806,7 @@ run "ansible_inventory_publishes_container_datastore" {
       "ds-inherits" = {
         node_name        = "proxmox-1"
         vm_id            = 196
+        group            = "proxmox"
         hostname         = "ds-inherits"
         vlan             = "dns"
         cpu_cores        = 1
@@ -848,6 +862,7 @@ run "ansible_inventory_publishes_vm_datastore" {
     vms = {
       "vm-ds-explicit" = {
         vm_id     = 212
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "vm-ds-explicit"
         vlan      = "apps"
@@ -856,6 +871,7 @@ run "ansible_inventory_publishes_vm_datastore" {
       }
       "vm-ds-default" = {
         vm_id     = 213
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "vm-ds-default"
         vlan      = "apps"
@@ -921,6 +937,7 @@ run "ansible_inventory_publishes_every_vm_disk" {
     vms = {
       "multi-disk" = {
         vm_id     = 214
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "multi-disk"
         vlan      = "apps"
@@ -1028,6 +1045,7 @@ run "ansible_inventory_publishes_ha_replication_target" {
     containers = {
       "replicated-ct" = {
         vm_id                 = 220
+        group                 = "proxmox"
         node_name             = "proxmox-1"
         hostname              = "replicated-ct"
         vlan                  = "media_svc"
@@ -1035,6 +1053,7 @@ run "ansible_inventory_publishes_ha_replication_target" {
       }
       "standalone-ct" = {
         vm_id     = 221
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "standalone-ct"
         vlan      = "media_svc"
@@ -1065,6 +1084,7 @@ run "ansible_inventory_publishes_models_mount_path" {
     containers = {
       "llm-fast" = {
         vm_id     = 610010
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "llm-fast"
         vlan      = "ai"
@@ -1078,6 +1098,7 @@ run "ansible_inventory_publishes_models_mount_path" {
       }
       "llm-ada-lovelace-6X-16GB-embed" = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "proxmox-2"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -1176,6 +1197,7 @@ run "ansible_inventory_publishes_models_mount_allocation_spec" {
     containers = {
       "llm-fast" = {
         vm_id     = 610012
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "llm-fast"
         vlan      = "ai"
@@ -1187,6 +1209,7 @@ run "ansible_inventory_publishes_models_mount_allocation_spec" {
       }
       "llm-ada-lovelace-6X-16GB-embed" = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "proxmox-2"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -1236,6 +1259,7 @@ run "ansible_inventory_models_mount_read_only_explicit_override_published" {
     containers = {
       "llm-fast" = {
         vm_id     = 610014
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "llm-fast"
         vlan      = "ai"
@@ -1293,6 +1317,7 @@ run "gpu_medium_and_small_guests_publish_inventory_and_ingress" {
     containers = {
       "llm-blackwell-7-96GB-medium" = {
         vm_id            = 503030
+        group            = "proxmox"
         node_name        = "proxmox-1"
         hostname         = "llm-blackwell-7-96GB-medium"
         vlan             = "ai"
@@ -1309,6 +1334,7 @@ run "gpu_medium_and_small_guests_publish_inventory_and_ingress" {
       }
       "llm-blackwell-7-96GB-small" = {
         vm_id            = 503040
+        group            = "proxmox"
         node_name        = "proxmox-1"
         hostname         = "llm-blackwell-7-96GB-small"
         vlan             = "ai"
@@ -1318,6 +1344,7 @@ run "gpu_medium_and_small_guests_publish_inventory_and_ingress" {
       }
       "llm-blackwell-7-96GB-classify" = {
         vm_id            = 503050
+        group            = "proxmox"
         node_name        = "proxmox-1"
         hostname         = "llm-blackwell-7-96GB-classify"
         vlan             = "ai"
@@ -1397,6 +1424,7 @@ run "gpu_engine_selector_drives_the_published_pair_state" {
       "engine-a" = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-a"
         vm_id                   = 610021
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -1407,6 +1435,7 @@ run "gpu_engine_selector_drives_the_published_pair_state" {
       "engine-b" = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-b"
         vm_id                   = 610022
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -1416,6 +1445,7 @@ run "gpu_engine_selector_drives_the_published_pair_state" {
       "legacy-gpu" = {
         hostname      = "llm-ada-lovelace-6-24GB-legacy"
         vm_id         = 610023
+        group         = "proxmox"
         node_name     = "compute-a"
         vlan          = "ai"
         dhcp          = true
@@ -1469,6 +1499,7 @@ run "legacy_gpu_guest_runtime_is_untouched_until_the_pair_is_declared" {
     containers = {
       "legacy-gpu" = {
         vm_id         = 610023
+        group         = "proxmox"
         node_name     = "proxmox-1"
         vlan          = "ai"
         dhcp          = true
@@ -1501,6 +1532,7 @@ run "gpu_engine_pair_rejects_duplicate_engine_identity" {
       "engine-a" = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-a"
         vm_id                   = 610021
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -1510,6 +1542,7 @@ run "gpu_engine_pair_rejects_duplicate_engine_identity" {
       "engine-b" = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-b"
         vm_id                   = 610022
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -1519,6 +1552,7 @@ run "gpu_engine_pair_rejects_duplicate_engine_identity" {
       "legacy-gpu" = {
         hostname      = "llm-ada-lovelace-6-24GB-legacy"
         vm_id         = 610023
+        group         = "proxmox"
         node_name     = "compute-a"
         vlan          = "ai"
         dhcp          = true
@@ -1544,6 +1578,7 @@ run "gpu_engine_selector_enables_only_its_matching_guest" {
       "engine-a" = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-a"
         vm_id                   = 610021
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -1553,6 +1588,7 @@ run "gpu_engine_selector_enables_only_its_matching_guest" {
       "engine-b" = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-b"
         vm_id                   = 610022
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -1562,6 +1598,7 @@ run "gpu_engine_selector_enables_only_its_matching_guest" {
       "legacy-gpu" = {
         hostname      = "llm-ada-lovelace-6-24GB-legacy"
         vm_id         = 610023
+        group         = "proxmox"
         node_name     = "compute-a"
         vlan          = "ai"
         dhcp          = true
@@ -1617,6 +1654,7 @@ run "ansible_inventory_publishes_storage_mounts_and_excludes_bind_mounts" {
     containers = {
       "storage-test" = {
         vm_id     = 610030
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "storage-test"
         vlan      = "data"

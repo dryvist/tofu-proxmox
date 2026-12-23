@@ -66,6 +66,7 @@ variables {
   containers = {
     "media-a" = {
       vm_id             = 180
+      group             = "proxmox"
       node_name         = "proxmox-1"
       vlan              = "apps"
       tier              = "media"
@@ -74,6 +75,7 @@ variables {
     }
     "media-b" = {
       vm_id             = 181
+      group             = "proxmox"
       node_name         = "proxmox-1"
       vlan              = "apps"
       tier              = "media"
@@ -82,6 +84,7 @@ variables {
     }
     "logging-a" = {
       vm_id             = 182
+      group             = "proxmox"
       node_name         = "proxmox-1"
       vlan              = "apps"
       tier              = "logging"
@@ -90,6 +93,7 @@ variables {
     }
     "vikunja" = {
       vm_id     = 183
+      group     = "proxmox"
       node_name = "proxmox-1"
       vlan      = "apps"
       tier      = "apps"
@@ -97,6 +101,7 @@ variables {
     }
     "unclassified" = {
       vm_id     = 184
+      group     = "proxmox"
       node_name = "proxmox-1"
       vlan      = "apps"
     }
@@ -104,12 +109,14 @@ variables {
   vms = {
     "apps-vm" = {
       vm_id     = 185
+      group     = "proxmox"
       node_name = "proxmox-1"
       vlan      = "apps"
       tier      = "apps"
     }
     "legacy-vm" = {
       vm_id     = 186
+      group     = "proxmox"
       node_name = "proxmox-1"
       vlan      = "apps"
     }
@@ -132,6 +139,11 @@ run "defaults_keep_all_fixture_guests_and_shared_resources" {
   assert {
     condition     = length(proxmox_download_file.debian_cloudimg) == 1
     error_message = "With manage_shared = true, the shared Debian cloud image download must exist."
+  }
+
+  assert {
+    condition     = alltrue([for guest in concat(values(module.containers[0].container_details), values(module.vms.vm_details)) : contains(guest.tags, "group-proxmox")])
+    error_message = "Every container and VM must carry the tag of its group."
   }
 }
 
@@ -214,6 +226,7 @@ run "excluding_all_guests_keeps_shared_and_reference_maps" {
     containers = {
       "apps-only" = {
         vm_id     = 183
+        group     = "proxmox"
         node_name = "proxmox-1"
         vlan      = "apps"
         tier      = "apps"
@@ -246,6 +259,7 @@ run "exclusion_cannot_split_an_ha_group" {
     containers = {
       "apps-member" = {
         vm_id             = 183
+        group             = "proxmox"
         node_name         = "proxmox-1"
         vlan              = "apps"
         tier              = "apps"
@@ -254,6 +268,7 @@ run "exclusion_cannot_split_an_ha_group" {
       }
       "legacy-member" = {
         vm_id             = 184
+        group             = "proxmox"
         node_name         = "proxmox-1"
         vlan              = "apps"
         ha                = true
@@ -340,6 +355,7 @@ run "split_ha_group_fails" {
     containers = {
       "media-a" = {
         vm_id             = 180
+        group             = "proxmox"
         node_name         = "proxmox-1"
         vlan              = "apps"
         tier              = "media"
@@ -348,6 +364,7 @@ run "split_ha_group_fails" {
       }
       "logging-a" = {
         vm_id             = 182
+        group             = "proxmox"
         node_name         = "proxmox-1"
         vlan              = "apps"
         tier              = "logging"

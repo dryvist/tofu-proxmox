@@ -51,7 +51,8 @@ locals {
         node_name = peer.node_name
         migrate   = peer.migrate
         # Generated cluster peers are shared platform guests.
-        tier = "platform"
+        tier  = "platform"
+        group = "security"
         # Static and derived (cidrhost over the cluster's own VLAN + peer
         # suffix), not dhcp + a reserved octet — see docs/DR_HA.md W6 for why.
         ip_config = {

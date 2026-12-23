@@ -72,8 +72,8 @@ run "agent_roster_projects_two_agents" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
-      "agent-example-2" = { vm_id = 241, hostname = "agent-two.example.test", node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
+      "agent-example-2" = { vm_id = 241, group = "proxmox", hostname = "agent-two.example.test", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -147,8 +147,8 @@ run "agent_secret_paths_are_only_published_to_the_declaring_agent" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
-      "agent-example-2" = { vm_id = 241, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
+      "agent-example-2" = { vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -190,7 +190,7 @@ run "agent_profile_fields_default_when_omitted" {
 
   variables {
     containers = {
-      "agent-profile-defaults" = { vm_id = 242, node_name = "node-example", vlan = "apps" }
+      "agent-profile-defaults" = { vm_id = 242, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-profile-defaults" = {
@@ -220,7 +220,7 @@ run "agent_profile_fields_are_published_unchanged" {
 
   variables {
     containers = {
-      "agent-profile-fields" = { vm_id = 243, node_name = "node-example", vlan = "apps" }
+      "agent-profile-fields" = { vm_id = 243, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-profile-fields" = {
@@ -258,8 +258,8 @@ run "agents_with_different_capability_keys_are_published" {
 
   variables {
     containers = {
-      "agent-capability-one" = { vm_id = 244, node_name = "node-example", vlan = "apps" }
-      "agent-capability-two" = { vm_id = 245, node_name = "node-example", vlan = "apps" }
+      "agent-capability-one" = { vm_id = 244, group = "proxmox", node_name = "node-example", vlan = "apps" }
+      "agent-capability-two" = { vm_id = 245, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-capability-one" = {
@@ -354,7 +354,7 @@ run "agent_and_workstation_maps_default_to_empty" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
   }
 
@@ -391,7 +391,7 @@ run "agent_owns_may_use_an_open_slug_outside_the_firewall_catalog" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -414,7 +414,7 @@ run "agent_slack_profile_channel_rejects_a_non_channel_id" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -433,7 +433,7 @@ run "agent_container_must_not_have_a_firewall_profile_tag" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hermes-agent", "chromium", "hindsight-client", "firecrawl-client"]
       }
     }
@@ -451,7 +451,7 @@ run "isolated_hermes_guest_carries_its_roster_agent_on_proxied_egress" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hermes-agent", "hermes-isolated"]
       }
     }
@@ -477,7 +477,7 @@ run "isolated_hermes_guest_without_a_roster_agent_is_rejected" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hermes-agent", "hermes-isolated"]
       }
     }
@@ -492,7 +492,7 @@ run "isolated_hermes_agent_must_not_own_a_firewall_system" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hermes-agent", "hermes-isolated"]
       }
     }
@@ -512,7 +512,7 @@ run "isolated_hermes_guest_with_another_hermes_profile_is_rejected" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hermes-agent", "hermes-isolated", "hermes-pepper"]
       }
     }
@@ -533,7 +533,7 @@ run "isolated_hermes_guest_with_an_identity_tag_is_rejected" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hermes-agent", "hermes-isolated", "hermes-jarvis"]
       }
     }
@@ -551,7 +551,7 @@ run "isolated_tag_without_hermes_agent_is_rejected" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hermes-isolated"]
       }
     }
@@ -566,7 +566,7 @@ run "isolated_hermes_guest_with_a_client_dependency_tag_is_rejected" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hermes-agent", "hermes-isolated", "chromium"]
       }
     }
@@ -581,9 +581,9 @@ run "agent_owned_system_rejects_a_dhcp_splunk_host" {
   variables {
     network_cidrs = { for vlan in keys(var.vlan_ids) : vlan => "192.0.2.0/24" }
     containers = {
-      "agent-example-1" = { vm_id = 241, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "apps" }
       "splunk-dhcp-example" = {
-        vm_id = 242, node_name = "node-example", vlan = "apps", dhcp = true, tags = ["splunk"]
+        vm_id = 242, group = "proxmox", node_name = "node-example", vlan = "apps", dhcp = true, tags = ["splunk"]
       }
     }
     agents = {
@@ -603,10 +603,10 @@ run "agent_system_hosts_cribl_contains_only_static_stream_guests" {
     network_cidrs = { for vlan in keys(var.vlan_ids) : vlan => "192.0.2.0/24" }
     containers = {
       "cribl-static-example" = {
-        vm_id = 241, node_name = "node-example", vlan = "apps", tags = ["cribl", "stream"]
+        vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "apps", tags = ["cribl", "stream"]
       }
       "cribl-dhcp-example" = {
-        vm_id = 242, node_name = "node-example", vlan = "apps", dhcp = true, tags = ["cribl", "stream"]
+        vm_id = 242, group = "proxmox", node_name = "node-example", vlan = "apps", dhcp = true, tags = ["cribl", "stream"]
       }
     }
   }
@@ -623,7 +623,7 @@ run "agent_container_must_not_have_hindsight_tag" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["hindsight"]
       }
     }
@@ -641,7 +641,7 @@ run "agent_container_must_not_have_pooled_backend_tag" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["zammad"]
       }
     }
@@ -659,7 +659,7 @@ run "agent_container_must_not_have_validation_profile_tag" {
   variables {
     containers = {
       "agent-example-1" = {
-        vm_id = 240, node_name = "node-example", vlan = "apps"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps"
         tags  = ["ai-runner", "ai-proxied"]
       }
     }
@@ -676,7 +676,7 @@ run "agent_with_cataloged_ownership_passes" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -696,8 +696,8 @@ run "agent_names_must_be_unique" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
-      "agent-example-2" = { vm_id = 241, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
+      "agent-example-2" = { vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = { name = "research-scout", display = "Scout", purpose = "Search records" }
@@ -713,7 +713,7 @@ run "agent_displays_must_be_unique" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = { name = "research-scout", display = "Scout", purpose = "Search records" }
@@ -732,8 +732,8 @@ run "agent_owns_values_must_be_unique_across_agents" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
-      "agent-example-2" = { vm_id = 241, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
+      "agent-example-2" = { vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = { name = "research-scout", display = "Scout", purpose = "Search records", owns = ["cribl"] }
@@ -749,7 +749,7 @@ run "agent_owns_values_must_be_unique_across_physical_and_logical_owners" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -770,7 +770,7 @@ run "logical_owner_key_must_not_collide_with_physical_owner_name" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -791,7 +791,7 @@ run "agent_name_must_match_function_persona_pattern" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = { name = "Research-Scout", display = "Scout", purpose = "Search records" }
@@ -986,7 +986,7 @@ run "agent_owns_values_must_match_slug_pattern" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = { name = "research-scout", display = "Scout", purpose = "Search records", owns = ["Example Records"] }
@@ -1001,7 +1001,7 @@ run "agent_roster_keys_must_be_container_keys" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "unknown-example" = { name = "research-scout", display = "Scout", purpose = "Search records" }
@@ -1016,7 +1016,7 @@ run "physical_agent_a2a_publishes_endpoint_and_access_lists" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -1057,7 +1057,7 @@ run "physical_agent_without_a2a_omits_a2a_fields" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -1081,7 +1081,7 @@ run "agent_a2a_rejects_unknown_service_port" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -1119,7 +1119,7 @@ run "agent_a2a_path_must_start_with_slash" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {

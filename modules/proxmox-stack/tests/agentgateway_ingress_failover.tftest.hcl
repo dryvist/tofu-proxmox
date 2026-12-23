@@ -72,12 +72,13 @@ run "selected_members_share_health_failover_and_keep_other_routes" {
 
   variables {
     containers = {
-      agentgateway   = { vm_id = 141, node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
-      agentgateway-2 = { vm_id = 142, node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
-      agentgateway-3 = { vm_id = 143, node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
-      vikunja        = { vm_id = 144, node_name = "node-example", vlan = "apps" }
+      agentgateway   = { vm_id = 141, group = "proxmox", node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
+      agentgateway-2 = { vm_id = 142, group = "proxmox", node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
+      agentgateway-3 = { vm_id = 143, group = "proxmox", node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
+      vikunja        = { vm_id = 144, group = "proxmox", node_name = "node-example", vlan = "apps" }
       llm-router-fixture = {
         vm_id            = 145
+        group            = "proxmox"
         node_name        = "node-example"
         vlan             = "ai"
         tags             = ["llm-router"]
@@ -167,7 +168,7 @@ run "zero_tagged_members_omit_gateway_routes" {
 
   variables {
     containers = {
-      vikunja = { vm_id = 144, node_name = "node-example", vlan = "apps" }
+      vikunja = { vm_id = 144, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
   }
 
@@ -186,7 +187,7 @@ run "third_only_tag_fails_without_pool_fallback" {
 
   variables {
     containers = {
-      agentgateway-3 = { vm_id = 143, node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
+      agentgateway-3 = { vm_id = 143, group = "proxmox", node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
     }
   }
 }
@@ -198,18 +199,21 @@ run "docker_ai_pair_publishes_pooled_hatchet_routes" {
     containers = {
       hatchet = {
         vm_id     = 150
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["hatchet", "ai-orchestration", "docker"]
       }
       "hatchet-dashboard-fixture" = {
         vm_id     = 151
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["docker-ai", "ai-orchestration", "docker", "managed-secrets"]
       }
       "hatchet-engine-fixture" = {
         vm_id     = 152
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["docker-ai", "ai-orchestration", "docker", "managed-secrets"]
@@ -263,6 +267,7 @@ run "legacy_hatchet_route_remains_when_docker_ai_pool_is_empty" {
     containers = {
       hatchet = {
         vm_id     = 153
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["hatchet", "ai-orchestration", "docker"]
@@ -291,7 +296,7 @@ run "missing_fallback_key_fails_closed" {
 
   variables {
     containers = {
-      agentgateway = { vm_id = 141, node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
+      agentgateway = { vm_id = 141, group = "proxmox", node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
     }
   }
 }
@@ -302,8 +307,8 @@ run "selected_key_without_tag_fails_closed" {
 
   variables {
     containers = {
-      agentgateway   = { vm_id = 141, node_name = "node-example", vlan = "ai", tags = ["terraform"] }
-      agentgateway-2 = { vm_id = 142, node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
+      agentgateway   = { vm_id = 141, group = "proxmox", node_name = "node-example", vlan = "ai", tags = ["terraform"] }
+      agentgateway-2 = { vm_id = 142, group = "proxmox", node_name = "node-example", vlan = "ai", tags = ["agentgateway"] }
     }
   }
 }
@@ -316,12 +321,14 @@ run "blank_selected_address_fails_inventory_publication_guard" {
     containers = {
       agentgateway = {
         vm_id     = 141
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["agentgateway"]
       }
       agentgateway-2 = {
         vm_id     = 142
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["agentgateway"]
@@ -343,18 +350,21 @@ run "next_ai_drawio_is_tag_derived_web_only_and_authelia_gated" {
     containers = {
       "drawio-fixture" = {
         vm_id     = 153
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["docker-ai", "next-ai-drawio", "ai-orchestration", "docker", "managed-secrets"]
       }
       "docker-ai-peer" = {
         vm_id     = 154
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["docker-ai", "ai-orchestration", "docker", "managed-secrets"]
       }
       "llm-router-fixture" = {
         vm_id            = 155
+        group            = "proxmox"
         node_name        = "node-example"
         vlan             = "ai"
         tags             = ["llm-router"]
@@ -362,6 +372,7 @@ run "next_ai_drawio_is_tag_derived_web_only_and_authelia_gated" {
       }
       "ingress-fixture" = {
         vm_id     = 156
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "mgmt"
         dhcp      = true
@@ -403,6 +414,7 @@ run "next_ai_drawio_ineligible_tag_fails_inventory_publication_guard" {
     containers = {
       "ineligible-drawio" = {
         vm_id     = 157
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["next-ai-drawio"]
@@ -419,12 +431,14 @@ run "second_next_ai_drawio_tag_fails_inventory_publication_guard" {
     containers = {
       "drawio-fixture" = {
         vm_id     = 153
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["docker-ai", "next-ai-drawio", "ai-orchestration"]
       }
       "drawio-second" = {
         vm_id     = 158
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "ai"
         tags      = ["docker-ai", "next-ai-drawio", "ai-orchestration"]

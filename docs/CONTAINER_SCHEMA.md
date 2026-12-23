@@ -14,6 +14,13 @@ per-node services) are `platform`. The standalone Splunk VM takes its tier from 
 `splunk_vm_tier` (omitted means `platform`). Each per-tier state unit selects its guests by this
 field.
 
+## `group` — what the guest is and who changes it (required)
+
+Every guest names one group from the
+[shared list](https://github.com/jpe-ansible/homelab-contracts/blob/main/schemas/groups-v1.json); the plan refuses any
+other. It becomes the tag `group-<name>`, prefixed because bare words such as `media` already select backups and
+firewall rules. A per-node service sets it in `container_defaults`.
+
 ## `dhcp` — DNS-first addressing
 
 DNS-first addressing (see docs vmid-network-tiers). When true the guest

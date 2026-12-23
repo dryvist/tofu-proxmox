@@ -84,6 +84,7 @@ run "haproxy_tagged_container_in_pipeline_ids" {
     containers = {
       "haproxy" = {
         vm_id     = 421040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "haproxy"
@@ -111,6 +112,7 @@ run "cribl_edge_tagged_container_in_pipeline_ids" {
     containers = {
       "cribl-edge" = {
         vm_id     = 423040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "cribl-edge"
@@ -138,6 +140,7 @@ run "notifications_tagged_container_in_notification_ids" {
     containers = {
       "mailpit" = {
         vm_id     = 185
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "mailpit"
         vlan      = "apps"
@@ -169,6 +172,7 @@ run "database_tagged_container_in_neither_set" {
     containers = {
       "postgres" = {
         vm_id     = 170
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "postgres"
         vlan      = "data"
@@ -213,6 +217,7 @@ run "cribl_without_edge_not_in_pipeline_ids" {
     containers = {
       "cribl-stream" = {
         vm_id     = 425040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "cribl-stream"
@@ -237,6 +242,7 @@ run "cribl_stream_tagged_container_in_cribl_stream_ids" {
     containers = {
       "cribl-stream" = {
         vm_id     = 425040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "cribl-stream"
@@ -269,6 +275,7 @@ run "cribl_edge_not_in_cribl_stream_ids" {
     containers = {
       "cribl-edge-01" = {
         vm_id     = 423040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "cribl-edge-01"
@@ -298,6 +305,7 @@ run "object_storage_tagged_container_in_s3_ids" {
     containers = {
       "s3" = {
         vm_id     = 990004
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "object-storage"
         vlan      = "siem"
@@ -335,6 +343,7 @@ run "pipeline_and_stream_containers_mutually_exclusive" {
     containers = {
       "haproxy" = {
         vm_id     = 421040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "haproxy"
@@ -343,6 +352,7 @@ run "pipeline_and_stream_containers_mutually_exclusive" {
       }
       "cribl-edge-01" = {
         vm_id     = 423040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "cribl-edge-01"
@@ -351,6 +361,7 @@ run "pipeline_and_stream_containers_mutually_exclusive" {
       }
       "cribl-stream" = {
         vm_id     = 425040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "cribl-stream"
@@ -385,6 +396,7 @@ run "idrac_tagged_container_in_idrac_kvm_container_ids" {
     containers = {
       "idrac-kvm" = {
         vm_id     = 251
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "idrac-kvm"
         vlan      = "apps"
@@ -411,6 +423,7 @@ run "non_idrac_container_not_in_idrac_kvm_container_ids" {
     containers = {
       "mailpit" = {
         vm_id     = 110
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "mailpit"
         vlan      = "apps"
@@ -439,6 +452,7 @@ run "honeypot_tagged_containers_split_tripwire_vs_notify" {
     containers = {
       "honeypot-tw-apps" = {
         vm_id     = 695000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "honeypot-tw-apps"
         vlan      = "apps"
@@ -447,6 +461,7 @@ run "honeypot_tagged_containers_split_tripwire_vs_notify" {
       }
       "honeypot-notify" = {
         vm_id     = 492000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "honeypot-notify"
         vlan      = "mgmt"
@@ -482,6 +497,7 @@ run "non_honeypot_container_not_in_honeypot_ids" {
     containers = {
       "mailpit" = {
         vm_id     = 110
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "mailpit"
         vlan      = "apps"
@@ -505,6 +521,7 @@ run "postgres_and_nautobot_tags_filter_correctly" {
     containers = {
       "postgres" = {
         vm_id     = 303000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "postgres"
         vlan      = "data"
@@ -513,6 +530,7 @@ run "postgres_and_nautobot_tags_filter_correctly" {
       }
       "nautobot" = {
         vm_id     = 605000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "nautobot"
         vlan      = "apps"
@@ -553,6 +571,7 @@ run "vikunja_tag_filters_correctly" {
     containers = {
       "vikunja" = {
         vm_id     = 605010
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "vikunja"
         vlan      = "apps"
@@ -582,6 +601,7 @@ run "youtrack_and_leantime_tag_filters_correctly" {
     containers = {
       "youtrack" = {
         vm_id     = 605080
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "youtrack"
         vlan      = "apps"
@@ -590,6 +610,7 @@ run "youtrack_and_leantime_tag_filters_correctly" {
       }
       "leantime" = {
         vm_id     = 605090
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "leantime"
         vlan      = "apps"
@@ -624,6 +645,7 @@ run "authelia_tag_filters_correctly" {
     containers = {
       "authelia" = {
         vm_id     = 100050
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "authelia"
         vlan      = "mgmt"
@@ -653,6 +675,7 @@ run "generic_database_tag_not_in_postgres_ids" {
     containers = {
       "mssql" = {
         vm_id     = 130
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "mssql"
         vlan      = "data"
@@ -678,6 +701,7 @@ run "agent_sandbox_tag_selects_only_the_sandbox_vm" {
     vms = {
       "ai-sandbox-01" = {
         vm_id     = 515100
+        group     = "proxmox"
         node_name = "proxmox-1"
         vlan      = "ai"
         dhcp      = true
@@ -685,6 +709,7 @@ run "agent_sandbox_tag_selects_only_the_sandbox_vm" {
       }
       "docker-host" = {
         vm_id     = 250
+        group     = "proxmox"
         node_name = "proxmox-1"
         vlan      = "nonprod"
         dhcp      = true
@@ -706,6 +731,7 @@ run "no_agent_sandbox_tag_leaves_the_set_empty" {
     vms = {
       "docker-host" = {
         vm_id     = 250
+        group     = "proxmox"
         node_name = "proxmox-1"
         vlan      = "nonprod"
         dhcp      = true

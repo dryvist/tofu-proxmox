@@ -20,12 +20,14 @@ repos:
     hooks:
       - id: terraform_fmt
 
-  # Checkov - Terraform IaC security scanner
+  # Checkov - Terraform IaC security scanner. CKV_TF_1 and CKV_TF_2
+  # want a commit hash or full version in every module source; our own modules
+  # float on their major tag instead.
   - repo: https://github.com/bridgecrewio/checkov.git
     rev: 3.4.15
     hooks:
       - id: checkov
-        args: ['-d', '.', '--framework', 'terraform', '--quiet']
+        args: ['-d', '.', '--framework', 'terraform', '--quiet', '--skip-check', 'CKV_TF_1,CKV_TF_2']
         pass_filenames: false
 
   # Secret scanning — official gitleaks hook, driven by the committed

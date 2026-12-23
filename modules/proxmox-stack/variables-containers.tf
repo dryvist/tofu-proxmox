@@ -6,16 +6,17 @@ variable "containers" {
     vm_id = number
     # Omit to get the generated name (<app>-<vm_id>, local.guest_hostname_containers
     # in locals-guest-naming.tf); a declared value is kept as-is until its
-    # rename wave. See docs/GUEST_NAMING.md.
+    # rename. See docs/GUEST_NAMING.md.
     hostname    = optional(string)
     description = optional(string)
 
-    # One-line board subtitle; description is placement rationale, too long for a link.
+    # One-line board subtitle; description is the longer placement rationale.
     summary = optional(string)
 
     tags    = optional(list(string), ["terraform", "container"])
     pool_id = optional(string)
     tier    = optional(string)
+    group   = optional(string)
 
     # Service VLAN name (required), a key in network_cidrs. IP =
     # cidrhost(network_cidrs[vlan], vm_id) unless ip_config.ipv4_address pins one
@@ -129,7 +130,7 @@ variable "containers" {
 
     # The node holding this guest's pvesr replica, and so the ONLY node HA may
     # relocate it to on node loss. Unset = no replica; consumers must read that
-    # as "not replicated", never as a default node. See docs/CONTAINER_SCHEMA.md.
+    # as "not replicated", never as a default. See docs/CONTAINER_SCHEMA.md.
     ha_replication_target = optional(string)
 
     # A guest whose loss stops other services; needs a replica (checks-critical-replica.tf).

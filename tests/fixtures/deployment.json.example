@@ -1,8 +1,8 @@
 {
   "containers": {
-    "c1": {"vm_id": 100, "hostname": "c1", "vlan": "lan_main", "node_name": "n1"},
-    "technitium-30": {"vm_id": 130, "hostname": "technitium-30", "vlan": "dns", "node_name": "n1"},
-    "traefik-30": {"vm_id": 131, "hostname": "traefik-30", "vlan": "apps", "node_name": "n1"}
+    "c1": {"vm_id": 100, "group": "proxmox", "hostname": "c1", "vlan": "lan_main", "node_name": "n1"},
+    "technitium-30": {"vm_id": 130, "group": "proxmox", "hostname": "technitium-30", "vlan": "dns", "node_name": "n1"},
+    "traefik-30": {"vm_id": 131, "group": "proxmox", "hostname": "traefik-30", "vlan": "apps", "node_name": "n1"}
   },
   "workstations": {
     "mac-primary": {"host": "mac-primary.example.com", "roles": ["mac-primary-serving"]},

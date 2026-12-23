@@ -96,8 +96,8 @@ run "ansible_inventory_publishes_container_os_type" {
 
   variables {
     containers = {
-      "nixos-example"   = { vm_id = 240, node_name = "node-example", vlan = "apps", os_type = "nixos" }
-      "default-example" = { vm_id = 241, node_name = "node-example", vlan = "apps" }
+      "nixos-example"   = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps", os_type = "nixos" }
+      "default-example" = { vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
   }
 
@@ -450,6 +450,7 @@ run "ansible_inventory_container_node_override_propagated" {
     containers = {
       "download-vpn" = {
         vm_id      = 210
+        group      = "proxmox"
         node_name  = "proxmox-1"
         hostname   = "download-vpn"
         vlan       = "media_svc"
@@ -466,6 +467,7 @@ run "ansible_inventory_container_node_override_propagated" {
       }
       "lan-default-node" = {
         vm_id     = 211
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "lan-default-node"
         vlan      = "apps"
@@ -501,6 +503,7 @@ run "ansible_inventory_container_ansible_connection_default_and_fqdn_fallback" {
     containers = {
       "pct-default" = {
         vm_id     = 220
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "pct-default"
         vlan      = "apps"
@@ -529,6 +532,7 @@ run "ansible_inventory_container_ansible_connection_ssh_and_fqdn_with_domain" {
     containers = {
       "ssh-ready" = {
         vm_id              = 221
+        group              = "proxmox"
         node_name          = "proxmox-1"
         hostname           = "ssh-ready"
         vlan               = "apps"
@@ -536,6 +540,7 @@ run "ansible_inventory_container_ansible_connection_ssh_and_fqdn_with_domain" {
       }
       "pct-sibling" = {
         vm_id     = 222
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "pct-sibling"
         vlan      = "apps"
@@ -567,6 +572,7 @@ run "ansible_inventory_container_invalid_ansible_connection_rejected" {
     containers = {
       "bad-connection" = {
         vm_id              = 223
+        group              = "proxmox"
         node_name          = "proxmox-1"
         hostname           = "bad-connection"
         vlan               = "apps"
@@ -597,12 +603,14 @@ run "ansible_inventory_ingress_route_table" {
     containers = {
       "plex" = {
         vm_id     = 210
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "plex"
         vlan      = "media_svc"
       }
       "seerr" = {
         vm_id     = 211
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "seerr"
         vlan      = "media_svc"
@@ -611,6 +619,7 @@ run "ansible_inventory_ingress_route_table" {
       # VMID (observability tier 4). No vm_id-derived IP; fronted by FQDN.
       "smokeping" = {
         vm_id     = 990001
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "smokeping"
@@ -624,6 +633,7 @@ run "ansible_inventory_ingress_route_table" {
       # 6-digit positional VMID (ai tier 5).
       "fabric-router-fixture" = {
         vm_id            = 501000
+        group            = "proxmox"
         node_name        = "proxmox-1"
         dhcp             = true
         hostname         = "fabric-router-fixture"
@@ -633,6 +643,7 @@ run "ansible_inventory_ingress_route_table" {
       }
       "hatchet" = {
         vm_id     = 603000
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "hatchet"
@@ -644,6 +655,7 @@ run "ansible_inventory_ingress_route_table" {
       # the audience run's s3 fixture.
       "s3" = {
         vm_id     = 311311
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "s3"
@@ -653,6 +665,7 @@ run "ansible_inventory_ingress_route_table" {
       # positional VMID (apps tier).
       "hermes-ui" = {
         vm_id     = 605090
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "hermes-ui"
@@ -663,6 +676,7 @@ run "ansible_inventory_ingress_route_table" {
       # one per guest, named by container key. The second key is arbitrary.
       "homarr" = {
         vm_id     = 605030
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "homarr"
@@ -671,6 +685,7 @@ run "ansible_inventory_ingress_route_table" {
       }
       "homarr-fixture-two" = {
         vm_id     = 605070
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "homarr-fixture-two"
@@ -679,6 +694,7 @@ run "ansible_inventory_ingress_route_table" {
       }
       "homarr-v2" = {
         vm_id     = 605080
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "homarr-v2"
@@ -689,6 +705,7 @@ run "ansible_inventory_ingress_route_table" {
     vms = {
       "sandbox-fixture" = {
         vm_id     = 505050
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         vlan      = "ai"
@@ -941,6 +958,7 @@ run "ansible_inventory_ingress_nautobot_not_postgres" {
     containers = {
       "nautobot" = {
         vm_id     = 605000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "nautobot"
         vlan      = "apps"
@@ -949,6 +967,7 @@ run "ansible_inventory_ingress_nautobot_not_postgres" {
       }
       "postgres" = {
         vm_id     = 303000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "postgres"
         vlan      = "data"
@@ -987,6 +1006,7 @@ run "ansible_inventory_ingress_langfuse_otlp_ungated" {
     containers = {
       "langfuse" = {
         vm_id     = 110
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "langfuse"
         vlan      = "apps"
@@ -995,6 +1015,7 @@ run "ansible_inventory_ingress_langfuse_otlp_ungated" {
       }
       "clickhouse" = {
         vm_id     = 111
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "clickhouse"
         vlan      = "apps"
@@ -1048,6 +1069,7 @@ run "ansible_inventory_ingress_vikunja_fronted" {
     containers = {
       "vikunja" = {
         vm_id     = 605010
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "vikunja"
         vlan      = "apps"
@@ -1087,6 +1109,7 @@ run "ansible_inventory_ingress_ha_vip" {
     containers = {
       "traefik-10" = {
         vm_id     = 101
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "traefik-10"
         vlan      = "mgmt"
@@ -1095,6 +1118,7 @@ run "ansible_inventory_ingress_ha_vip" {
       }
       "traefik-30" = {
         vm_id     = 107
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "traefik-30"
         vlan      = "mgmt"
@@ -1136,6 +1160,7 @@ run "ansible_inventory_ingress_ha_single_node_no_vip" {
     containers = {
       "traefik" = {
         vm_id     = 101
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "traefik"
         vlan      = "mgmt"
@@ -1196,6 +1221,7 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
     containers = {
       "openbao-31" = {
         vm_id     = 110031
+        group     = "proxmox"
         node_name = "proxmox-1"
         node_name = "proxmox-5"
         hostname  = "openbao-31"
@@ -1205,6 +1231,7 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
       }
       "openbao-10" = {
         vm_id     = 110010
+        group     = "proxmox"
         node_name = "proxmox-1"
         node_name = "proxmox-1"
         hostname  = "openbao-10"
@@ -1214,6 +1241,7 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
       }
       "openbao-21" = {
         vm_id     = 110021
+        group     = "proxmox"
         node_name = "proxmox-1"
         node_name = "proxmox-3"
         hostname  = "openbao-21"
@@ -1223,6 +1251,7 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
       }
       "openbao-30" = {
         vm_id     = 110030
+        group     = "proxmox"
         node_name = "proxmox-1"
         node_name = "proxmox-4"
         hostname  = "openbao-30"
@@ -1232,6 +1261,7 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
       }
       "openbao-20" = {
         vm_id     = 110020
+        group     = "proxmox"
         node_name = "proxmox-1"
         node_name = "proxmox-2"
         hostname  = "openbao-20"
@@ -1293,6 +1323,7 @@ run "ansible_inventory_untagged_native_and_static_ip" {
       # avoids the missing-key error. IP derives from vm_id.
       "dns-derived" = {
         vm_id     = 110
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "dns-derived"
         vlan      = "mgmt_native"
@@ -1300,6 +1331,7 @@ run "ansible_inventory_untagged_native_and_static_ip" {
       # Static ipv4_address must override the vm_id-derived address.
       "dns-static" = {
         vm_id     = 111
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "dns-static"
         vlan      = "mgmt_native"
@@ -1356,6 +1388,7 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
       "vikunja" = {
         summary   = "Task and Kanban tracking"
         vm_id     = 310310
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "vikunja"
         vlan      = "apps"
@@ -1364,6 +1397,7 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
       "s3" = {
         summary   = "Object storage"
         vm_id     = 311311
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "s3"
         vlan      = "siem"
@@ -1374,6 +1408,7 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
       "hermes-agent" = {
         summary   = "Hermes agent"
         vm_id     = 517000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "hermes-agent"
         vlan      = "ai"

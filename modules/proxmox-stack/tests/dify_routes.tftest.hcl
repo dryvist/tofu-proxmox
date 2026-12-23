@@ -72,7 +72,7 @@ run "dify_is_one_route_without_the_authelia_gate" {
 
   variables {
     containers = {
-      dify = { vm_id = 241, node_name = "node-example", vlan = "apps" }
+      dify = { vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {}
   }

@@ -70,19 +70,19 @@ run "specialist_eval_tag_map_preserves_the_platform_tag" {
   variables {
     containers = {
       "guest-sim" = {
-        vm_id = 101, node_name = "node-example", vlan = "ai"
+        vm_id = 101, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["terraform", "container", "ai-orchestration", "specialist-eval", "sim-eval"]
       }
       "guest-langflow" = {
-        vm_id = 102, node_name = "node-example", vlan = "ai"
+        vm_id = 102, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["terraform", "container", "ai-orchestration", "specialist-eval", "langflow-eval"]
       }
       "guest-dify" = {
-        vm_id = 103, node_name = "node-example", vlan = "ai"
+        vm_id = 103, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["terraform", "container", "ai-orchestration", "specialist-eval", "dify-eval"]
       }
       "guest-production" = {
-        vm_id = 201, node_name = "node-example", vlan = "ai"
+        vm_id = 201, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["terraform", "container", "ai-orchestration"]
       }
     }
@@ -117,15 +117,15 @@ run "pepper_tag_selects_only_the_proxied_hermes_guest" {
   variables {
     containers = {
       "guest-pepper" = {
-        vm_id = 240, node_name = "node-example", vlan = "ai"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["hermes-agent", "hermes-pepper"]
       }
       "guest-plain" = {
-        vm_id = 241, node_name = "node-example", vlan = "ai"
+        vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["hermes-agent", "chromium", "hindsight-client", "firecrawl-client"]
       }
       "guest-other" = {
-        vm_id = 242, node_name = "node-example", vlan = "ai"
+        vm_id = 242, group = "proxmox", node_name = "node-example", vlan = "ai"
       }
     }
   }
@@ -145,7 +145,7 @@ run "pepper_tag_without_hermes_agent_is_rejected" {
   variables {
     containers = {
       "guest-pepper" = {
-        vm_id = 240, node_name = "node-example", vlan = "ai"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["hermes-pepper"]
       }
     }
@@ -160,7 +160,7 @@ run "pepper_tag_with_a_client_dependency_tag_is_rejected" {
   variables {
     containers = {
       "guest-pepper" = {
-        vm_id = 240, node_name = "node-example", vlan = "ai"
+        vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["hermes-agent", "hermes-pepper", "hindsight-client"]
       }
     }
@@ -175,7 +175,7 @@ run "plain_hermes_guest_without_client_dependency_tags_is_rejected" {
   variables {
     containers = {
       "guest-plain" = {
-        vm_id = 241, node_name = "node-example", vlan = "ai"
+        vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "ai"
         tags  = ["hermes-agent"]
       }
     }

@@ -27,8 +27,8 @@ variables {
     b = { role = "compute", cpu_vendor = "amd" }
     c = { role = "compute", cpu_vendor = "intel" }
   }
-  containers = { app = { vm_id = 101, node_name = "a", vlan = "data", cpu_vendor = "amd" } }
-  vms        = { app = { vm_id = 102, node_name = "c", vlan = "data", cpu_vendor = "intel" } }
+  containers = { app = { vm_id = 101, group = "proxmox", node_name = "a", vlan = "data", cpu_vendor = "amd" } }
+  vms        = { app = { vm_id = 102, group = "proxmox", node_name = "c", vlan = "data", cpu_vendor = "intel" } }
 }
 
 run "matching_vendors" {
@@ -41,13 +41,13 @@ run "matching_vendors" {
 
 run "container_mismatch" {
   command = plan
-  variables { containers = { app = { vm_id = 101, node_name = "c", vlan = "data", cpu_vendor = "amd" } } }
+  variables { containers = { app = { vm_id = 101, group = "proxmox", node_name = "c", vlan = "data", cpu_vendor = "amd" } } }
   expect_failures = [terraform_data.cpu_placement_guard]
 }
 
 run "vm_mismatch" {
   command = plan
-  variables { vms = { app = { vm_id = 102, node_name = "a", vlan = "data", cpu_vendor = "intel" } } }
+  variables { vms = { app = { vm_id = 102, group = "proxmox", node_name = "a", vlan = "data", cpu_vendor = "intel" } } }
   expect_failures = [terraform_data.cpu_placement_guard]
 }
 
@@ -55,8 +55,8 @@ run "missing_vendors_allowed" {
   command = plan
   variables {
     nodes      = { a = { role = "compute" } }
-    containers = { app = { vm_id = 101, node_name = "a", vlan = "data", cpu_vendor = "amd" } }
-    vms        = { app = { vm_id = 102, node_name = "a", vlan = "data" } }
+    containers = { app = { vm_id = 101, group = "proxmox", node_name = "a", vlan = "data", cpu_vendor = "amd" } }
+    vms        = { app = { vm_id = 102, group = "proxmox", node_name = "a", vlan = "data" } }
   }
   assert {
     condition     = length(local.cpu_placement_mismatches) == 0

@@ -68,8 +68,8 @@ run "critical_containers_at_forty_percent_plan" {
   plan_options { target = [terraform_data.cpu_profile_guard] }
   variables {
     containers = {
-      critical = { vm_id = 101, node_name = "node-a", vlan = "data", cpu_profile = "critical" }
-      standard = { vm_id = 102, node_name = "node-a", vlan = "data", cpu_units = 300 }
+      critical = { vm_id = 101, group = "proxmox", node_name = "node-a", vlan = "data", cpu_profile = "critical" }
+      standard = { vm_id = 102, group = "proxmox", node_name = "node-a", vlan = "data", cpu_units = 300 }
     }
   }
 
@@ -84,10 +84,10 @@ run "critical_containers_at_sixty_percent_fail" {
   plan_options { target = [terraform_data.cpu_profile_guard] }
   variables {
     containers = {
-      critical_a = { vm_id = 101, node_name = "node-a", vlan = "data", cpu_profile = "critical" }
-      critical_b = { vm_id = 102, node_name = "node-a", vlan = "data", cpu_profile = "critical" }
-      critical_c = { vm_id = 103, node_name = "node-a", vlan = "data", cpu_profile = "critical" }
-      standard   = { vm_id = 104, node_name = "node-a", vlan = "data", cpu_units = 400 }
+      critical_a = { vm_id = 101, group = "proxmox", node_name = "node-a", vlan = "data", cpu_profile = "critical" }
+      critical_b = { vm_id = 102, group = "proxmox", node_name = "node-a", vlan = "data", cpu_profile = "critical" }
+      critical_c = { vm_id = 103, group = "proxmox", node_name = "node-a", vlan = "data", cpu_profile = "critical" }
+      standard   = { vm_id = 104, group = "proxmox", node_name = "node-a", vlan = "data", cpu_units = 400 }
     }
   }
   expect_failures = [terraform_data.cpu_profile_guard]
@@ -98,8 +98,8 @@ run "critical_vms_at_fifty_percent_pass" {
   plan_options { target = [terraform_data.cpu_profile_guard] }
   variables {
     vms = {
-      critical = { vm_id = 105, node_name = "node-a", vlan = "data", cpu_profile = "critical" }
-      standard = { vm_id = 106, node_name = "node-a", vlan = "data", cpu_units = 200 }
+      critical = { vm_id = 105, group = "proxmox", node_name = "node-a", vlan = "data", cpu_profile = "critical" }
+      standard = { vm_id = 106, group = "proxmox", node_name = "node-a", vlan = "data", cpu_units = 200 }
     }
   }
 
@@ -114,8 +114,8 @@ run "critical_vms_above_fifty_percent_fail" {
   plan_options { target = [terraform_data.cpu_profile_guard] }
   variables {
     vms = {
-      critical = { vm_id = 107, node_name = "node-a", vlan = "data", cpu_profile = "critical" }
-      standard = { vm_id = 108, node_name = "node-a", vlan = "data", cpu_units = 100 }
+      critical = { vm_id = 107, group = "proxmox", node_name = "node-a", vlan = "data", cpu_profile = "critical" }
+      standard = { vm_id = 108, group = "proxmox", node_name = "node-a", vlan = "data", cpu_units = 100 }
     }
   }
 

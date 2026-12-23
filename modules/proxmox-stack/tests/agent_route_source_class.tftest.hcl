@@ -88,7 +88,7 @@ run "splunk_owner_sets_source_class_only_on_owned_routes" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
