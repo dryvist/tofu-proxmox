@@ -10,7 +10,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: JacobPEvans/.github-ai/.github/workflows/_ai-merge-gate-oidc.yml@v2
+    uses: JacobPEvans/.github-ai/.github/workflows/_ai-merge-gate-oidc.yml@v4
     with:
       runner_label: review
     secrets:
