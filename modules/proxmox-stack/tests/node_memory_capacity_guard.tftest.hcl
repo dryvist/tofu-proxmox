@@ -50,7 +50,7 @@ override_module {
 variables {
   vm_ssh_public_key       = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyData test@test"
   proxmox_user            = "root"
-  proxmox_ssh_private_key = "-----BEGIN OPENSSH PRIVATE KEY-----\ntest\n-----END OPENSSH PRIVATE KEY-----"
+  proxmox_ssh_private_key = "-----BEGIN TEST SAMPLE-----\ntest\n-----END TEST SAMPLE-----"
   network_cidrs           = { for name, id in var.vlan_ids : name => "192.168.${id}.0/24" }
   splunk_node_name        = "compute-a"
   splunk_memory           = 12288
