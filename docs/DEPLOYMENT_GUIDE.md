@@ -72,8 +72,7 @@ tofu plan # run in Terrakube
 
 ### 2. Deploy Terraform-Managed Resources
 
-Plan remotely, then confirm the apply as a Terrakube job in the workspace UI
-— a CLI `tofu apply` is refused server-side (`allowRemoteApply = false`).
+Apply as described in [AGENTS.md](../AGENTS.md#where-an-apply-runs).
 
 ```bash
 # Verify deployment
