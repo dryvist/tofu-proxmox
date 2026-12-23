@@ -84,12 +84,10 @@ tofu init
 tofu plan
 ```
 
-**Applying is not a CLI step.** Every workspace sets `allowRemoteApply = false`,
-so a CLI-driven apply is refused server-side regardless of who runs it. An apply
-is a **Terrakube job**, started from the Terrakube UI or its API, and executed by
-Terrakube itself — which is what puts every apply in the run audit, under the
-workspace lock, and on the workspace's own OpenBao workload identity instead of
-an operator's ambient shell.
+**An apply runs in Terrakube too.** `tofu apply` from a clean checkout of the merged
+commit starts a **Terrakube job** that waits for an approval. That puts every apply
+in the run audit, under the workspace lock, and on the workspace's own OpenBao
+workload identity instead of an operator's ambient shell. Steps: [AGENTS.md](AGENTS.md#where-an-apply-runs).
 
 On macOS, `tofu` is ad-hoc-signed, so it is denied when the backend sits on a
 subnet the machine is directly attached to. The symptom is a misleading

@@ -99,10 +99,9 @@ terraform.tfvars.prod # Gitignored via *.tfvars
 tofu plan -var-file=terraform.tfvars.dev
 ```
 
-Note there is no `tofu apply` line here: applies are Terrakube jobs, refused at
-the API for any CLI caller (`allowRemoteApply = false`). A var-file selects what
-a *plan* evaluates; the job that applies it carries the workspace's own
-variables.
+Note there is no `tofu apply` line here: a var-file selects what a *plan*
+evaluates; an apply runs without one, with the workspace's own variables
+([AGENTS.md](../AGENTS.md#where-an-apply-runs)).
 
 ### Method 2: Worktree-Based Configuration (Recommended)
 
