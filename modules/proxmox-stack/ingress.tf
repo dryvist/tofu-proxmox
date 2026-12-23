@@ -97,6 +97,9 @@ locals {
     homepage = { backend = "homepage", port = local.pipeline_constants.service_ports.homepage_web }
     glance   = { backend = "glance", port = local.pipeline_constants.service_ports.glance_web }
     wall     = { backend = "wall", port = local.pipeline_constants.service_ports.wall_web }
+    # Repository dependency graph, served by the wall guest. Its own hostname
+    # keeps it outside the display-only bypass on `wall`.
+    "repo-graph" = { backend = "wall", port = local.pipeline_constants.service_ports.wall_web }
     # Catalog synthetics (Gatus) + keystone status page (Uptime Kuma) on the
     # shared `status` guest. Browser-only, default Authelia gate.
     gatus         = { backend = "status", port = local.pipeline_constants.service_ports.gatus_web }
