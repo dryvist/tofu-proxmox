@@ -15,7 +15,6 @@ variable "containers" {
 
     tags    = optional(list(string), ["terraform", "container"])
     pool_id = optional(string)
-    tier    = optional(string)
     group   = optional(string)
 
     # Service VLAN name (required), a key in network_cidrs. IP =

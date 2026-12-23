@@ -330,10 +330,6 @@
         }
       }
     },
-    "splunk_vm_tier": {
-      "$ref": "#/definitions/guest_tier",
-      "description": "Owning tier of the standalone Splunk VM (splunk_vm_*). Omitted means platform."
-    },
     "vms": {
       "type": "object",
       "description": "VM desired-state, keyed by name. `_`-prefixed keys are inline `_*comment` docs and are exempt from the entry shape.",
@@ -342,10 +338,9 @@
       },
       "additionalProperties": {
         "type": "object",
-        "required": ["tier"],
+        "required": ["group"],
         "additionalProperties": true,
         "properties": {
-          "tier": { "$ref": "#/definitions/guest_tier" },
           "group": { "$ref": "#/definitions/guest_group" },
           "cpu_profile": { "type": "string", "enum": ["standard", "critical"] },
           "hdd_reason": { "type": "string", "minLength": 1, "description": "Why a guest averaging 1 MB/s or more belongs on a hard-disk pool; without it the plan fails (guest-disk-placement.tf)." },
@@ -608,11 +603,6 @@
         }
       }
     },
-    "guest_tier": {
-      "type": "string",
-      "enum": ["logging", "media", "ai", "apps", "infrastructure", "platform"],
-      "description": "The OpenTofu state unit that owns the guest. A data tier (logging, media, ai, apps, infrastructure) matches the guest's pool; platform holds shared and unpooled guests."
-    },
     "guest_group": {
       "type": "string",
       "description": "The group the guest belongs to. The names are in schemas/groups-v1.json of homelab-contracts; the plan refuses any other."
@@ -625,7 +615,7 @@
         "hostname",
         "vlan",
         "node_name",
-        "tier"
+        "group"
       ],
       "additionalProperties": true,
       "properties": {
@@ -636,7 +626,6 @@
           "default": false,
           "description": "Whether the container holds growing data. When true, declare at least one mount point separate from the root disk."
         },
-        "tier": { "$ref": "#/definitions/guest_tier" },
         "group": { "$ref": "#/definitions/guest_group" },
         "vm_id": {
           "type": "integer",
