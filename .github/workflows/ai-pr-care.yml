@@ -23,7 +23,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: JacobPEvans/.github-ai/.github/workflows/cc-dep-review.yml@v2
+    uses: JacobPEvans/.github-ai/.github/workflows/cc-dep-review.yml@v4
     with:
       runner_label: review
       review_runner_label: review
@@ -38,7 +38,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: JacobPEvans/.github-ai/.github/workflows/cc-release-notes.yml@v2
+    uses: JacobPEvans/.github-ai/.github/workflows/cc-release-notes.yml@v4
     with:
       runner_label: review
     secrets:
