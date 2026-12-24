@@ -12,7 +12,7 @@
 
 locals {
   inventory_vms = {
-    for k, v in module.vms.vm_details : k => {
+    for k, v in local.vm_facts : k => {
       vmid               = v.id
       hostname           = v.name
       ip                 = local.vm_address[k]
@@ -80,7 +80,7 @@ locals {
   }
 
   inventory_docker_vms = {
-    for k, v in module.vms.vm_details : k => {
+    for k, v in local.vm_facts : k => {
       vmid               = v.id
       hostname           = v.name
       ip                 = local.vm_address[k]

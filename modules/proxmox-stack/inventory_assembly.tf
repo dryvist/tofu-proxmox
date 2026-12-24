@@ -88,11 +88,11 @@ locals {
     # Docker VMs - filtered subset of VMs with "docker" tag
     docker_vms = local.inventory_docker_vms
     # Splunk VM - dedicated Docker host with SSH connection
-    splunk_vm = local.splunk_vm_in_scope ? {
-      splunk = {
-        vmid               = module.splunk_vm[0].vm_id
-        hostname           = module.splunk_vm[0].name
-        ip                 = module.splunk_vm[0].ip_address # CIDR already stripped in module output
+    splunk_vm = {
+      for name, vm in local.splunk_vm_facts : name => {
+        vmid               = vm.vm_id
+        hostname           = vm.name
+        ip                 = vm.ip_address
         node               = var.splunk_node_name
         ansible_connection = "ssh"
         # Sized from its own variables -- this guest is built by a dedicated
@@ -104,24 +104,24 @@ locals {
         memory_mb = var.splunk_memory
         disk_gb   = var.splunk_boot_disk_size
         # Every disk with the volume name Proxmox assigned. splunk_storage below
-        # is DECLARED shape only (it is literally var.tiered_disks) and carries
+        # is DECLARED shape only (it is local.splunk_tiered_disks) and carries
         # no volume name, so nothing downstream could build this guest's dataset
         # paths. That gap is why pve-w1700's sanoid policy names
         # `rpool/data/vm-200-disk-0` and `-disk-2` LITERALLY -- the exact
         # hardcoding that silently rotted on the other node's guests.
-        disks = module.splunk_vm[0].disks
+        disks = vm.disks
       }
-    } : {}
+    }
     # Splunk tiered storage - one {datastore_id, disk_interface, size_gb} per tier
     # (fast-splunk hot/warm, bulk-splunk cold). Kept as its own top-level key
     # rather than nested under splunk_vm, which is typed against the shared vm
     # schema. ansible-splunk maps its volume stanzas onto these disks.
-    splunk_storage = !local.splunk_vm_in_scope ? {} : {
-      for tier, d in module.splunk_vm[0].tiered_disks : tier => {
+    splunk_storage = {
+      for tier, d in local.splunk_tiered_disks : tier => {
         datastore_id   = d.datastore_id
         disk_interface = d.interface
         size_gb        = d.size
-      }
+      } if length(local.splunk_vm_facts) > 0
     }
     # Pipeline constants - service and syslog port definitions
     constants = local.pipeline_constants
