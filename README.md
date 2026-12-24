@@ -1,7 +1,6 @@
 # OpenTofu Proxmox Infrastructure
 
 [![CI Gate][badge-ci]][workflow-ci]
-[![Post-Merge Tests][badge-pm]][workflow-pm]
 [![Release Please][badge-rp]][workflow-rp]
 [![Release][badge-release]][release-url]
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-2F7E78?style=flat-square)](LICENSE)
@@ -10,8 +9,6 @@
 
 [badge-ci]: https://github.com/dryvist/tofu-proxmox/actions/workflows/ci-gate.yml/badge.svg?branch=main
 [workflow-ci]: https://github.com/dryvist/tofu-proxmox/actions/workflows/ci-gate.yml?query=branch%3Amain
-[badge-pm]: https://github.com/dryvist/tofu-proxmox/actions/workflows/post-merge-tests.yml/badge.svg?branch=main
-[workflow-pm]: https://github.com/dryvist/tofu-proxmox/actions/workflows/post-merge-tests.yml?query=branch%3Amain
 [badge-rp]: https://github.com/dryvist/tofu-proxmox/actions/workflows/release.yml/badge.svg?branch=develop
 [workflow-rp]: https://github.com/dryvist/tofu-proxmox/actions/workflows/release.yml?query=branch%3Adevelop
 [badge-release]: https://img.shields.io/github/v/release/dryvist/tofu-proxmox?sort=semver&style=flat-square&color=2F7E78
