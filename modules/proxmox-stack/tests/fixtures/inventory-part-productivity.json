@@ -1,0 +1,36 @@
+{
+  "containers": {
+    "vikunja": {
+      "id": 183,
+      "node_name": "proxmox-1",
+      "description": "",
+      "tags": [
+        "group-productivity"
+      ],
+      "pool_id": null,
+      "mac_address": "00:00:5e:00:53:53"
+    }
+  },
+  "vms": {
+    "apps-vm": {
+      "id": 185,
+      "name": "apps-vm",
+      "node_name": "proxmox-1",
+      "description": "",
+      "tags": [
+        "docker",
+        "group-productivity"
+      ],
+      "pool_id": null,
+      "mac_address": "00:00:5e:00:53:55",
+      "disks": [
+        {
+          "datastore": "local-lvm",
+          "path": "vm-185-disk-1",
+          "interface": "scsi0"
+        }
+      ]
+    }
+  },
+  "splunk_vms": {}
+}
