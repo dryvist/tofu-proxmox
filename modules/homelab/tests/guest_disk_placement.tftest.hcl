@@ -6,7 +6,9 @@ mock_provider "aws" {}
 mock_provider "vault" {}
 
 variables {
-  deployment_backend = "s3"
+  proxmox_ssh_host        = "n1.example.com"
+  proxmox_ssh_private_key = "-----BEGIN TEST SAMPLE-----\ntest\n-----END TEST SAMPLE-----"
+  deployment_backend      = "s3"
 }
 
 run "busy_guests_on_hard_disks_fail" {

@@ -149,7 +149,7 @@ interactively before an apply; the apply itself is a Terrakube job (above)
 > converge script). Never run a hand-built CLI `-target` apply that skips the
 > approval gate. The plan must show zero destroys and zero replaces unless the
 > operator approved those exact resources. A targeted run that excludes
-> `module.homelab.aws_s3_object.ansible_inventory` does not republish the
+> `module.homelab.module.stack.aws_s3_object.ansible_inventory` does not republish the
 > inventory: when the change must reach Ansible consumers, add that address to
 > the targets (its dependencies come along) or follow up with a full run. The
 > publisher's preconditions still gate any write.
