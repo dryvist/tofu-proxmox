@@ -163,6 +163,7 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
     package_cache_destinations  = ["cache-guest-primary", "cache-guest-secondary"]
     image_cache_destinations    = ["cache-guest-primary"]
     container_nodes             = { "240" = "node-two" }
+    agent_ingress_vip           = "192.0.2.9"
   }
 
   assert {
@@ -170,9 +171,10 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
       proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
       proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name,
       proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].name,
       proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name,
     ]
-    error_message = "Pepper must retain Hermes inbound services and attach only proxied and package-cache egress, without outbound_internal or outbound_https."
+    error_message = "Pepper must retain Hermes inbound services and attach only proxied, package-cache and ingress VIP egress, without outbound_internal or outbound_https."
   }
 
   assert {

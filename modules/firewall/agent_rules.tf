@@ -57,10 +57,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_ow
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "agent_ingress_https" {
-  for_each = var.manage_shared ? (length(var.agent_containers) > 0 ? { agents = var.agent_ingress_vip } : {}) : {}
+  for_each = var.manage_shared ? (length(var.agent_containers) + length(var.hermes_pepper_container_ids) > 0 ? { agents = var.agent_ingress_vip } : {}) : {}
 
   name    = "agent-ingress-443"
-  comment = "Roster agents may reach HTTPS on the ingress VIP only"
+  comment = "Roster and proxied Hermes agents may reach HTTPS on the ingress VIP only"
 
   rule {
     type    = "out"

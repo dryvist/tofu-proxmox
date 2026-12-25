@@ -1551,6 +1551,7 @@ run "package_cache_security_group_name_respects_proxmox_limit" {
 
   variables {
     hermes_pepper_container_ids = { pepper = 240 }
+    agent_ingress_vip           = "192.0.2.9"
   }
 
   assert {
