@@ -109,6 +109,7 @@ variables {
       # AI orchestration + observability (referenced by ai_orchestration rules)
       n8n_web                   = 5678
       crawl4ai_api              = 11235
+      searxng_api               = 8080
       hatchet_web               = 8090
       hatchet_grpc              = 7072
       hatchet_health            = 8733
@@ -346,6 +347,14 @@ run "crawl4ai_api_rule_uses_ingress_source_and_stays_out_of_shared_group" {
       ] == ["crawl4ai-svc"]
     )
     error_message = "Crawl4AI must use its dedicated group for the shared API port, allow only the AI VLAN ingress source, and stay out of the shared orchestration group."
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services[0].rule : rule.source
+      if rule.dport == tostring(var.pipeline_constants.service_ports.searxng_api)
+    ] == [local.ai_src]
+    error_message = "The SearXNG port must be open to the AI VLAN only."
   }
 
   assert {
