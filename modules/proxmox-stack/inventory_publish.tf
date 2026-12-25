@@ -1,7 +1,8 @@
 # Native publish of the Ansible inventory to OpenBao KV.
 #
 # `tofu apply` is the publish boundary: this resource stores the inventory in
-# OpenBao KV alongside the existing RustFS object.
+# OpenBao KV alongside the existing RustFS object. An instance that owns only
+# some groups publishes nothing: consumers expect every guest in one document.
 resource "vault_kv_secret_v2" "ansible_inventory" {
   mount     = var.inventory_kv_mount
   name      = var.inventory_kv_name
@@ -23,6 +24,8 @@ resource "vault_kv_secret_v2" "ansible_inventory" {
   # (map(object(...))) — the schema only requires the key exist, with no
   # minimum-size or format constraint, and both variables default to `{}`.
   lifecycle {
+    enabled = local.publishes_inventory
+
     precondition {
       condition = alltrue([
         for k, c in local.ansible_inventory.containers :
@@ -85,7 +88,7 @@ resource "vault_kv_secret_v2" "ansible_inventory" {
       error_message = "One or more docker VMs have an empty ip/node/hostname/vmid in the inventory. Inspect module.vms output and the docker-tag filter."
     }
     precondition {
-      condition = !var.manage_shared || (
+      condition = !local.splunk_vm_in_scope || (
         length(local.ansible_inventory.splunk_vm) > 0 &&
         alltrue([
           for k, v in local.ansible_inventory.splunk_vm :
@@ -99,7 +102,7 @@ resource "vault_kv_secret_v2" "ansible_inventory" {
       error_message = "splunk_vm is empty or malformed — the schema requires at least one entry with ip/node/hostname/vmid set and ansible_connection = \"ssh\". Inspect module.splunk_vm output."
     }
     precondition {
-      condition = !var.manage_shared || alltrue([
+      condition = !local.splunk_vm_in_scope || alltrue([
         for tier in ["fast", "bulk"] :
         can(local.ansible_inventory.splunk_storage[tier]) &&
         try(local.ansible_inventory.splunk_storage[tier].datastore_id, "") != "" &&

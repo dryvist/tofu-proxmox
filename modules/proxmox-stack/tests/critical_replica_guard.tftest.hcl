@@ -72,6 +72,7 @@ run "critical_guest_with_replica_on_another_node_passes" {
     containers = {
       guest-one = {
         vm_id                 = 101
+        group                 = "proxmox"
         node_name             = "node-a"
         vlan                  = "data"
         critical              = true
@@ -95,6 +96,7 @@ run "critical_guests_sharing_an_affinity_group_pass_without_replicas" {
     containers = {
       guest-one = {
         vm_id             = 104
+        group             = "proxmox"
         node_name         = "node-a"
         vlan              = "data"
         critical          = true
@@ -103,6 +105,7 @@ run "critical_guests_sharing_an_affinity_group_pass_without_replicas" {
       }
       guest-two = {
         vm_id             = 105
+        group             = "proxmox"
         node_name         = "node-b"
         vlan              = "data"
         critical          = true
@@ -126,6 +129,7 @@ run "non_critical_guest_without_ha_still_passes" {
     containers = {
       guest-one = {
         vm_id     = 106
+        group     = "proxmox"
         node_name = "node-a"
         vlan      = "data"
       }
@@ -148,6 +152,7 @@ run "critical_guest_without_replica_target_fails" {
     containers = {
       guest-one = {
         vm_id     = 102
+        group     = "proxmox"
         node_name = "node-a"
         vlan      = "data"
         critical  = true
@@ -167,6 +172,7 @@ run "critical_guest_replicating_to_its_own_node_fails" {
     containers = {
       guest-one = {
         vm_id                 = 103
+        group                 = "proxmox"
         node_name             = "node-a"
         vlan                  = "data"
         critical              = true

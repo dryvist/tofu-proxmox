@@ -73,6 +73,7 @@ run "two_ingress_nodes_publish_vlan_legs_and_local_first_router" {
     containers = {
       "traefik-10" = {
         vm_id     = 101
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "mgmt"
         tags      = ["terraform", "container", "ingress"]
@@ -83,6 +84,7 @@ run "two_ingress_nodes_publish_vlan_legs_and_local_first_router" {
       }
       "traefik-30" = {
         vm_id     = 107
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "mgmt"
         tags      = ["terraform", "container", "ingress"]
@@ -93,6 +95,7 @@ run "two_ingress_nodes_publish_vlan_legs_and_local_first_router" {
       }
       "llm-router-fixture" = {
         vm_id            = 145
+        group            = "proxmox"
         node_name        = "node-example"
         vlan             = "ai"
         memory_dedicated = 4096
@@ -163,6 +166,7 @@ run "single_nic_address_and_interface_input_remain_unchanged" {
     containers = {
       "single-nic" = {
         vm_id     = 149
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "mgmt"
       }
@@ -195,6 +199,7 @@ run "non_ingress_container_cannot_declare_an_extra_vlan" {
     containers = {
       "not-ingress" = {
         vm_id     = 121
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "mgmt"
         network_interfaces = [
@@ -215,6 +220,7 @@ run "non_ingress_container_can_use_an_explicit_extra_vlan_host" {
     containers = {
       "static-second-leg" = {
         vm_id     = 123
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "mgmt"
         network_interfaces = [
@@ -242,6 +248,7 @@ run "extra_vlan_host_octet_below_range_fails_guard" {
     containers = {
       "invalid-second-leg" = {
         vm_id     = 124
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "mgmt"
         network_interfaces = [
@@ -262,6 +269,7 @@ run "non_ingress_host_octet_overrides_the_default_address" {
     containers = {
       "custom-second-leg" = {
         vm_id     = 125
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "mgmt"
         network_interfaces = [

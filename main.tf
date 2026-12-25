@@ -83,11 +83,6 @@ provider "proxmox" {
 module "homelab" {
   source = "./modules/proxmox-stack"
 
-  # Apps owns new guests; existing guests need reviewed state transfer via
-  # Terrakube (AGENTS.md), with zero unexpected destroys or replacements.
-  # Pass the complete guest maps so cross-tier addressing and ingress still resolve.
-  excluded_guests_tiers = ["apps"]
-
   acme_accounts           = try(local.deployment.acme_accounts, {})
   acme_certificates       = try(local.deployment.acme_certificates, {})
   database_consumers      = var.database_consumers
@@ -160,7 +155,6 @@ module "homelab" {
   splunk_vm_id      = try(local.deployment.splunk_vm_id, 99)
   splunk_vm_name    = try(local.deployment.splunk_vm_name, "splunk-vm")
   splunk_vm_pool_id = try(local.deployment.splunk_vm_pool_id, "")
-  splunk_vm_tier    = try(local.deployment.splunk_vm_tier, "platform")
   ssh_public_key    = try(local.deployment.ssh_public_key, "")
   template_id       = try(local.deployment.template_id, 9201)
   vlan_ids = try(local.deployment.vlan_ids, {

@@ -78,6 +78,7 @@ run "fabric_models_mount_is_derived_read_only" {
       "llm-fast" = {
         node_name = "proxmox-1"
         vm_id     = 610000
+        group     = "proxmox"
         hostname  = "llm-fast"
         vlan      = "ai"
         dhcp      = true
@@ -105,6 +106,7 @@ run "non_fabric_mount_stays_writable" {
       db = {
         node_name = "proxmox-1"
         vm_id     = 610001
+        group     = "proxmox"
         hostname  = "db"
         vlan      = "data"
         dhcp      = true
@@ -131,6 +133,7 @@ run "fabric_guest_non_models_mount_stays_writable" {
       "llm-fast" = {
         node_name = "proxmox-1"
         vm_id     = 610002
+        group     = "proxmox"
         hostname  = "llm-fast"
         vlan      = "ai"
         dhcp      = true
@@ -158,6 +161,7 @@ run "explicit_false_overrides_the_fabric_derivation" {
       "llm-fast" = {
         node_name = "proxmox-1"
         vm_id     = 610003
+        group     = "proxmox"
         hostname  = "llm-fast"
         vlan      = "ai"
         dhcp      = true

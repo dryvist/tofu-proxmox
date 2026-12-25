@@ -59,7 +59,6 @@ locals {
           hostname  = format("%s%02d", try(tmpl.name_prefix, "${service_name}-"), tmpl.per_node[node_name].suffix)
           node_name = node_name
           # Per-node services are shared platform guests.
-          tier = "platform"
         },
         # Addressing: full DHCP is the standard (static assignment, when wanted,
         # is UniFi's job driven by the Nautobot SSOT — not a tofu-side octet).

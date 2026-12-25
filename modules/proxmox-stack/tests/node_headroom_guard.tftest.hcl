@@ -63,7 +63,7 @@ variables {
     node-c = { role = "legacy" }
   }
   containers = {
-    small = { vm_id = 101, node_name = "node-a", vlan = "data", cpu_cores = 4, memory_dedicated = 8192 }
+    small = { vm_id = 101, group = "proxmox", node_name = "node-a", vlan = "data", cpu_cores = 4, memory_dedicated = 8192 }
   }
   vms = {}
 }
@@ -73,7 +73,7 @@ run "guest_over_half_the_cores_fails" {
   plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
     containers = {
-      wide = { vm_id = 102, node_name = "node-a", vlan = "data", cpu_cores = 12, memory_dedicated = 4096 }
+      wide = { vm_id = 102, group = "proxmox", node_name = "node-a", vlan = "data", cpu_cores = 12, memory_dedicated = 4096 }
     }
   }
   expect_failures = [terraform_data.node_headroom_guard]
@@ -84,7 +84,7 @@ run "guest_over_half_the_ram_fails" {
   plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
     vms = {
-      big = { vm_id = 103, node_name = "node-a", vlan = "data", cpu_cores = 4, memory_dedicated = 20480 }
+      big = { vm_id = 103, group = "proxmox", node_name = "node-a", vlan = "data", cpu_cores = 4, memory_dedicated = 20480 }
     }
   }
   expect_failures = [terraform_data.node_headroom_guard]
@@ -96,7 +96,7 @@ run "vm_named_splunk_is_still_judged" {
   plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
     vms = {
-      splunk = { vm_id = 104, node_name = "node-a", vlan = "data", cpu_cores = 4, memory_dedicated = 20480 }
+      splunk = { vm_id = 104, group = "proxmox", node_name = "node-a", vlan = "data", cpu_cores = 4, memory_dedicated = 20480 }
     }
   }
   expect_failures = [terraform_data.node_headroom_guard]
@@ -108,7 +108,7 @@ run "cpu_limit_below_the_ceiling_passes" {
   plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
     containers = {
-      wide = { vm_id = 102, node_name = "node-a", vlan = "data", cpu_cores = 12, cpu_limit = 8, memory_dedicated = 4096 }
+      wide = { vm_id = 102, group = "proxmox", node_name = "node-a", vlan = "data", cpu_cores = 12, cpu_limit = 8, memory_dedicated = 4096 }
     }
   }
   assert {
@@ -122,7 +122,7 @@ run "guest_at_exactly_half_passes" {
   plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
     containers = {
-      half = { vm_id = 102, node_name = "node-a", vlan = "data", cpu_cores = 8, memory_dedicated = 16384 }
+      half = { vm_id = 102, group = "proxmox", node_name = "node-a", vlan = "data", cpu_cores = 8, memory_dedicated = 16384 }
     }
   }
   assert {
@@ -136,7 +136,7 @@ run "undeclared_node_is_not_judged" {
   plan_options { target = [terraform_data.node_headroom_guard] }
   variables {
     containers = {
-      huge = { vm_id = 107, node_name = "node-c", vlan = "data", cpu_cores = 32, memory_dedicated = 65536 }
+      huge = { vm_id = 107, group = "proxmox", node_name = "node-c", vlan = "data", cpu_cores = 32, memory_dedicated = 65536 }
     }
   }
   assert {
@@ -175,6 +175,7 @@ run "critical_one_core_container_exceeds_one_core_headroom_floor" {
     containers = {
       critical = {
         vm_id            = 108
+        group            = "proxmox"
         node_name        = "node-a"
         vlan             = "data"
         cpu_cores        = 1

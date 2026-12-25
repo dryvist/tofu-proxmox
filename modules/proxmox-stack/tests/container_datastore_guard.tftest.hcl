@@ -95,6 +95,7 @@ run "mount_on_a_pool_registered_on_that_node_is_accepted" {
       db = {
         node_name    = "node-with-fast"
         vm_id        = 519000
+        group        = "proxmox"
         hostname     = "db"
         vlan         = "data"
         dhcp         = true
@@ -117,6 +118,7 @@ run "mount_on_a_dataset_storage_id_on_that_node_is_accepted" {
       store = {
         node_name    = "node-without-fast"
         vm_id        = 519100
+        group        = "proxmox"
         hostname     = "store"
         vlan         = "data"
         dhcp         = true
@@ -141,6 +143,7 @@ run "builtin_datastores_are_accepted_without_being_declared" {
       a = {
         node_name    = "node-without-fast"
         vm_id        = 100
+        group        = "proxmox"
         hostname     = "a"
         vlan         = "data"
         dhcp         = true
@@ -150,6 +153,7 @@ run "builtin_datastores_are_accepted_without_being_declared" {
       b = {
         node_name = "node-without-fast"
         vm_id     = 101
+        group     = "proxmox"
         hostname  = "b"
         vlan      = "data"
         dhcp      = true
@@ -174,6 +178,7 @@ run "host_bind_mount_is_exempt" {
       media = {
         node_name    = "node-without-fast"
         vm_id        = 102
+        group        = "proxmox"
         hostname     = "media"
         vlan         = "data"
         dhcp         = true
@@ -196,6 +201,7 @@ run "container_on_a_node_absent_from_node_storage_is_not_judged" {
       elsewhere = {
         node_name    = "undeclared-node"
         vm_id        = 104
+        group        = "proxmox"
         hostname     = "elsewhere"
         vlan         = "data"
         dhcp         = true
@@ -222,6 +228,7 @@ run "mount_on_a_pool_registered_on_another_node_is_rejected" {
       db = {
         node_name    = "node-without-fast"
         vm_id        = 519000
+        group        = "proxmox"
         hostname     = "db"
         vlan         = "data"
         dhcp         = true
@@ -243,6 +250,7 @@ run "mount_on_a_dataset_storage_id_on_another_node_is_rejected" {
       store = {
         node_name    = "node-with-fast"
         vm_id        = 519100
+        group        = "proxmox"
         hostname     = "store"
         vlan         = "data"
         dhcp         = true
@@ -264,6 +272,7 @@ run "root_disk_on_a_pool_registered_on_another_node_is_rejected" {
       db = {
         node_name = "node-without-fast"
         vm_id     = 519001
+        group     = "proxmox"
         hostname  = "db2"
         vlan      = "data"
         dhcp      = true
@@ -287,6 +296,7 @@ run "unregistered_pool_is_rejected_even_though_it_is_declared" {
       db = {
         node_name    = "node-without-fast"
         vm_id        = 519002
+        group        = "proxmox"
         hostname     = "db3"
         vlan         = "data"
         dhcp         = true

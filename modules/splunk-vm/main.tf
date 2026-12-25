@@ -53,7 +53,8 @@ resource "proxmox_virtual_environment_vm" "splunk_vm" {
     "terraform",
     "splunk",
     "docker",
-    "enterprise"
+    "enterprise",
+    var.group_tag
   ]
 
   pool_id    = var.pool_id

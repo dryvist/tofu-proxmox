@@ -61,13 +61,13 @@ variables {
   # Sanitized measured shape: 128.5/184.5 GiB committed, 31.06/180.37 GiB
   # physical, with explicit host reserves deducted from the node budgets.
   containers = {
-    worker-a          = { vm_id = 101, node_name = "compute-a", vlan = "data", memory_dedicated = 57344 }
-    worker-b          = { vm_id = 102, node_name = "compute-a", vlan = "data", memory_dedicated = 57344 }
-    generated-service = { vm_id = 103, node_name = "compute-a", vlan = "data", memory_dedicated = 4608 }
-    database-a        = { vm_id = 104, node_name = "server-a", vlan = "data", memory_dedicated = 65536 }
-    database-b        = { vm_id = 105, node_name = "server-a", vlan = "data", memory_dedicated = 65536 }
+    worker-a          = { vm_id = 101, group = "proxmox", node_name = "compute-a", vlan = "data", memory_dedicated = 57344 }
+    worker-b          = { vm_id = 102, group = "proxmox", node_name = "compute-a", vlan = "data", memory_dedicated = 57344 }
+    generated-service = { vm_id = 103, group = "proxmox", node_name = "compute-a", vlan = "data", memory_dedicated = 4608 }
+    database-a        = { vm_id = 104, group = "proxmox", node_name = "server-a", vlan = "data", memory_dedicated = 65536 }
+    database-b        = { vm_id = 105, group = "proxmox", node_name = "server-a", vlan = "data", memory_dedicated = 65536 }
   }
-  vms = { worker-vm = { vm_id = 106, node_name = "server-a", vlan = "data", memory_dedicated = 57856 } }
+  vms = { worker-vm = { vm_id = 106, group = "proxmox", node_name = "server-a", vlan = "data", memory_dedicated = 57856 } }
 }
 run "measured_overcommit_fails_closed" {
   command = plan
@@ -83,11 +83,11 @@ run "placements_with_host_reserve_fit" {
   plan_options { target = [terraform_data.node_memory_capacity_guard] }
   variables {
     containers = {
-      worker     = { vm_id = 101, node_name = "compute-a", vlan = "data", memory_dedicated = 15872 }
-      database-a = { vm_id = 104, node_name = "server-a", vlan = "data", memory_dedicated = 65536 }
-      database-b = { vm_id = 105, node_name = "server-a", vlan = "data", memory_dedicated = 65536 }
+      worker     = { vm_id = 101, group = "proxmox", node_name = "compute-a", vlan = "data", memory_dedicated = 15872 }
+      database-a = { vm_id = 104, group = "proxmox", node_name = "server-a", vlan = "data", memory_dedicated = 65536 }
+      database-b = { vm_id = 105, group = "proxmox", node_name = "server-a", vlan = "data", memory_dedicated = 65536 }
     }
-    vms = { worker-vm = { vm_id = 106, node_name = "server-a", vlan = "data", memory_dedicated = 43008 } }
+    vms = { worker-vm = { vm_id = 106, group = "proxmox", node_name = "server-a", vlan = "data", memory_dedicated = 43008 } }
   }
   assert {
     condition     = local.node_memory_allocated_mb == { compute-a = 28160, server-a = 174080 }

@@ -89,11 +89,11 @@ run "container_ipv4_uses_vlan_cidr" {
     # name-not-address contract below.
     domain = "example.com"
     containers = {
-      "technitium-dns" = { node_name = "proxmox-1", vm_id = 103, hostname = "technitium-dns", vlan = "dns" }
+      "technitium-dns" = { node_name = "proxmox-1", vm_id = 103, group = "proxmox", hostname = "technitium-dns", vlan = "dns" }
       # Rebuilt pipeline-tier guest: siem VLAN (40), DHCP-first with a positional
       # VMID (candidate id — final allocation confirmed against the private
       # allocation table before the rebuild apply).
-      "haproxy" = { node_name = "proxmox-1", vm_id = 421040, hostname = "haproxy", vlan = "siem", dhcp = true }
+      "haproxy" = { node_name = "proxmox-1", vm_id = 421040, group = "proxmox", hostname = "haproxy", vlan = "siem", dhcp = true }
     }
   }
 
@@ -136,8 +136,8 @@ run "vm_ipv4_uses_vlan_cidr" {
 
   variables {
     vms = {
-      "docker-host" = { node_name = "proxmox-1", vm_id = 250, name = "docker", vlan = "nonprod" }
-      "idrac-kvm"   = { node_name = "proxmox-1", vm_id = 251, name = "idrac-kvm", vlan = "apps" }
+      "docker-host" = { node_name = "proxmox-1", vm_id = 250, group = "proxmox", name = "docker", vlan = "nonprod" }
+      "idrac-kvm"   = { node_name = "proxmox-1", vm_id = 251, group = "proxmox", name = "idrac-kvm", vlan = "apps" }
     }
   }
 
@@ -224,6 +224,7 @@ run "splunk_network_ips_includes_splunk_tagged_container" {
     containers = {
       "splunk-mgmt" = {
         vm_id     = 199
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "splunk-mgmt"
         vlan      = "siem"
@@ -546,6 +547,7 @@ run "monitoring_ids_picks_up_monitoring_tagged" {
     containers = {
       "smokeping" = {
         vm_id     = 990001
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "smokeping"
@@ -579,6 +581,7 @@ run "container_dhcp_resolves_fqdn_and_null_gateway" {
     containers = {
       "speedtest" = {
         vm_id     = 990002
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "speedtest"
@@ -610,6 +613,7 @@ run "container_static_ip_with_positional_vmid_skips_cidrhost" {
     containers = {
       "technitium-dns-2" = {
         vm_id     = 9900001
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "technitium-dns-2"
         vlan      = "dns"
@@ -637,6 +641,7 @@ run "cribl_stream_ids_picks_up_stream_tagged" {
     containers = {
       "cribl-stream" = {
         vm_id     = 425040
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "cribl-stream"
@@ -673,7 +678,7 @@ run "guest_resolver_is_its_own_vlan_gateway" {
     containers = {
       # Static guest on the dns VLAN.
       "technitium10" = {
-        vm_id     = 103, hostname = "technitium10", vlan = "dns"
+        vm_id     = 103, group = "proxmox", hostname = "technitium10", vlan = "dns"
         node_name = "proxmox-1"
         ip_config = { ipv4_address = "192.0.2.2/24" }
       }
@@ -681,7 +686,7 @@ run "guest_resolver_is_its_own_vlan_gateway" {
       # VLAN's and not the Proxmox node's, which is the case that would leave a
       # guest pointed at a gateway it may have no route to.
       "traefik" = {
-        vm_id     = 101, hostname = "traefik", vlan = "mgmt"
+        vm_id     = 101, group = "proxmox", hostname = "traefik", vlan = "mgmt"
         node_name = "proxmox-1"
         ip_config = { ipv4_address = "192.168.5.101/24" }
       }
@@ -708,7 +713,7 @@ run "dhcp_guest_takes_its_resolver_from_the_lease" {
     containers = {
       # A leased guest declares nothing about its address — no octet, no
       # reservation. That is the whole point.
-      "dhcp-guest" = { node_name = "proxmox-1", vm_id = 601, hostname = "dhcp-guest", vlan = "apps", dhcp = true }
+      "dhcp-guest" = { node_name = "proxmox-1", vm_id = 601, group = "proxmox", hostname = "dhcp-guest", vlan = "apps", dhcp = true }
     }
   }
 
@@ -733,6 +738,7 @@ run "container_mac_is_deterministic_locally_administered" {
     containers = {
       "smokeping" = {
         vm_id     = 990001
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "smokeping"
@@ -779,6 +785,7 @@ run "inventory_publishes_one_address_authority_per_guest" {
       # cannot express it, which is exactly why it must not carry an address.
       "netq-probe-media" = {
         vm_id     = 990003
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "netq-probe-media"
@@ -788,12 +795,14 @@ run "inventory_publishes_one_address_authority_per_guest" {
       # Static guest: its address is declared once, by derivation from its VMID.
       "apt-cacher-ng" = {
         vm_id     = 108
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "apt-cacher-ng"
         vlan      = "compute"
       }
       "cache-a" = {
         vm_id     = 613010
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "cache-a"
@@ -802,6 +811,7 @@ run "inventory_publishes_one_address_authority_per_guest" {
       }
       "cache-b" = {
         vm_id     = 613030
+        group     = "proxmox"
         node_name = "proxmox-2"
         dhcp      = true
         hostname  = "cache-b"
@@ -810,6 +820,7 @@ run "inventory_publishes_one_address_authority_per_guest" {
       }
       "image-cache" = {
         vm_id     = 613050
+        group     = "proxmox"
         node_name = "proxmox-1"
         dhcp      = true
         hostname  = "image-cache"
@@ -947,6 +958,7 @@ run "media_container_ids_excludes_vpn_tagged_downloader" {
     containers = {
       "download-vpn" = {
         vm_id     = 210
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "download-vpn"
         vlan      = "media_svc"
@@ -954,6 +966,7 @@ run "media_container_ids_excludes_vpn_tagged_downloader" {
       }
       "sonarr" = {
         vm_id     = 211
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "sonarr"
         vlan      = "media_svc"
@@ -961,6 +974,7 @@ run "media_container_ids_excludes_vpn_tagged_downloader" {
       }
       "no-media-tag" = {
         vm_id     = 212
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "no-media-tag"
         vlan      = "apps"
@@ -1004,13 +1018,13 @@ run "openbao_concentration_seven_voters_three_on_one_node_has_no_headroom" {
 
   variables {
     containers = {
-      "openbao-01" = { vm_id = 140, hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-10" = { vm_id = 110, hostname = "openbao-10", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-02" = { vm_id = 105, hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-20" = { vm_id = 120, hostname = "openbao-20", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-21" = { vm_id = 121, hostname = "openbao-21", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-30" = { vm_id = 130, hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
-      "openbao-31" = { vm_id = 131, hostname = "openbao-31", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-01" = { vm_id = 140, group = "proxmox", hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-10" = { vm_id = 110, group = "proxmox", hostname = "openbao-10", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-02" = { vm_id = 105, group = "proxmox", hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-20" = { vm_id = 120, group = "proxmox", hostname = "openbao-20", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-21" = { vm_id = 121, group = "proxmox", hostname = "openbao-21", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-30" = { vm_id = 130, group = "proxmox", hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-31" = { vm_id = 131, group = "proxmox", hostname = "openbao-31", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
     }
   }
 
@@ -1033,14 +1047,14 @@ run "openbao_concentration_one_added_voter_still_has_no_headroom" {
 
   variables {
     containers = {
-      "openbao-01" = { vm_id = 140, hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-10" = { vm_id = 110, hostname = "openbao-10", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-02" = { vm_id = 105, hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-20" = { vm_id = 120, hostname = "openbao-20", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-21" = { vm_id = 121, hostname = "openbao-21", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-30" = { vm_id = 130, hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
-      "openbao-31" = { vm_id = 131, hostname = "openbao-31", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
-      "openbao-41" = { vm_id = 141, hostname = "openbao-41", vlan = "mgmt", node_name = "proxmox-4", tags = ["openbao"] }
+      "openbao-01" = { vm_id = 140, group = "proxmox", hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-10" = { vm_id = 110, group = "proxmox", hostname = "openbao-10", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-02" = { vm_id = 105, group = "proxmox", hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-20" = { vm_id = 120, group = "proxmox", hostname = "openbao-20", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-21" = { vm_id = 121, group = "proxmox", hostname = "openbao-21", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-30" = { vm_id = 130, group = "proxmox", hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-31" = { vm_id = 131, group = "proxmox", hostname = "openbao-31", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-41" = { vm_id = 141, group = "proxmox", hostname = "openbao-41", vlan = "mgmt", node_name = "proxmox-4", tags = ["openbao"] }
     }
   }
 
@@ -1057,15 +1071,15 @@ run "openbao_concentration_two_added_voters_create_headroom" {
 
   variables {
     containers = {
-      "openbao-01" = { vm_id = 140, hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-10" = { vm_id = 110, hostname = "openbao-10", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-02" = { vm_id = 105, hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-20" = { vm_id = 120, hostname = "openbao-20", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-21" = { vm_id = 121, hostname = "openbao-21", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-30" = { vm_id = 130, hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
-      "openbao-31" = { vm_id = 131, hostname = "openbao-31", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
-      "openbao-41" = { vm_id = 141, hostname = "openbao-41", vlan = "mgmt", node_name = "proxmox-4", tags = ["openbao"] }
-      "openbao-42" = { vm_id = 142, hostname = "openbao-42", vlan = "mgmt", node_name = "proxmox-4", tags = ["openbao"] }
+      "openbao-01" = { vm_id = 140, group = "proxmox", hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-10" = { vm_id = 110, group = "proxmox", hostname = "openbao-10", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-02" = { vm_id = 105, group = "proxmox", hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-20" = { vm_id = 120, group = "proxmox", hostname = "openbao-20", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-21" = { vm_id = 121, group = "proxmox", hostname = "openbao-21", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-30" = { vm_id = 130, group = "proxmox", hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-31" = { vm_id = 131, group = "proxmox", hostname = "openbao-31", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-41" = { vm_id = 141, group = "proxmox", hostname = "openbao-41", vlan = "mgmt", node_name = "proxmox-4", tags = ["openbao"] }
+      "openbao-42" = { vm_id = 142, group = "proxmox", hostname = "openbao-42", vlan = "mgmt", node_name = "proxmox-4", tags = ["openbao"] }
     }
   }
 
@@ -1090,13 +1104,13 @@ run "openbao_concentration_acknowledgement_permits_degraded_window" {
   variables {
     openbao_accept_quorum_loss_on_node_failure = true
     containers = {
-      "openbao-01" = { vm_id = 140, hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-10" = { vm_id = 110, hostname = "openbao-10", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-02" = { vm_id = 105, hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-20" = { vm_id = 120, hostname = "openbao-20", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-21" = { vm_id = 121, hostname = "openbao-21", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-30" = { vm_id = 130, hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
-      "openbao-31" = { vm_id = 131, hostname = "openbao-31", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-01" = { vm_id = 140, group = "proxmox", hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-10" = { vm_id = 110, group = "proxmox", hostname = "openbao-10", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-02" = { vm_id = 105, group = "proxmox", hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-20" = { vm_id = 120, group = "proxmox", hostname = "openbao-20", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-21" = { vm_id = 121, group = "proxmox", hostname = "openbao-21", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-30" = { vm_id = 130, group = "proxmox", hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-31" = { vm_id = 131, group = "proxmox", hostname = "openbao-31", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
     }
   }
 
@@ -1115,8 +1129,8 @@ run "langfuse_and_clickhouse_on_one_node_are_accepted" {
 
   variables {
     containers = {
-      langfuse-a   = { vm_id = 110, hostname = "langfuse-a", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
-      clickhouse-a = { vm_id = 111, hostname = "clickhouse-a", vlan = "mgmt", node_name = "node-a", tags = ["clickhouse"] }
+      langfuse-a   = { vm_id = 110, group = "proxmox", hostname = "langfuse-a", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
+      clickhouse-a = { vm_id = 111, group = "proxmox", hostname = "clickhouse-a", vlan = "mgmt", node_name = "node-a", tags = ["clickhouse"] }
     }
   }
 }
@@ -1127,8 +1141,8 @@ run "langfuse_and_clickhouse_on_different_nodes_are_rejected" {
 
   variables {
     containers = {
-      langfuse-a   = { vm_id = 110, hostname = "langfuse-a", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
-      clickhouse-a = { vm_id = 111, hostname = "clickhouse-a", vlan = "mgmt", node_name = "node-b", tags = ["clickhouse"] }
+      langfuse-a   = { vm_id = 110, group = "proxmox", hostname = "langfuse-a", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
+      clickhouse-a = { vm_id = 111, group = "proxmox", hostname = "clickhouse-a", vlan = "mgmt", node_name = "node-b", tags = ["clickhouse"] }
     }
   }
 
@@ -1141,7 +1155,7 @@ run "langfuse_without_clickhouse_tag_is_rejected" {
 
   variables {
     containers = {
-      langfuse-a = { vm_id = 110, hostname = "langfuse-a", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
+      langfuse-a = { vm_id = 110, group = "proxmox", hostname = "langfuse-a", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
     }
   }
 
@@ -1154,9 +1168,9 @@ run "duplicate_langfuse_tags_are_rejected" {
 
   variables {
     containers = {
-      langfuse-a   = { vm_id = 110, hostname = "langfuse-a", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
-      langfuse-b   = { vm_id = 112, hostname = "langfuse-b", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
-      clickhouse-a = { vm_id = 111, hostname = "clickhouse-a", vlan = "mgmt", node_name = "node-a", tags = ["clickhouse"] }
+      langfuse-a   = { vm_id = 110, group = "proxmox", hostname = "langfuse-a", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
+      langfuse-b   = { vm_id = 112, group = "proxmox", hostname = "langfuse-b", vlan = "mgmt", node_name = "node-a", tags = ["langfuse"] }
+      clickhouse-a = { vm_id = 111, group = "proxmox", hostname = "clickhouse-a", vlan = "mgmt", node_name = "node-a", tags = ["clickhouse"] }
     }
   }
 
@@ -1168,7 +1182,7 @@ run "openbao_concentration_ignores_untagged_guests" {
 
   variables {
     containers = {
-      "traefik" = { vm_id = 101, hostname = "traefik", vlan = "mgmt", node_name = "proxmox-1" }
+      "traefik" = { vm_id = 101, group = "proxmox", hostname = "traefik", vlan = "mgmt", node_name = "proxmox-1" }
     }
   }
 
@@ -1190,6 +1204,7 @@ run "llm_redis_container_ids_are_disjoint_from_the_router_pool" {
     containers = {
       "llm-router-1" = {
         vm_id            = 301
+        group            = "proxmox"
         node_name        = "proxmox-1"
         hostname         = "llm-router-1"
         vlan             = "ai"
@@ -1199,6 +1214,7 @@ run "llm_redis_container_ids_are_disjoint_from_the_router_pool" {
       }
       "llm-redis-1" = {
         vm_id     = 302
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "llm-redis-1"
         vlan      = "ai"
@@ -1207,6 +1223,7 @@ run "llm_redis_container_ids_are_disjoint_from_the_router_pool" {
       }
       "untagged" = {
         vm_id     = 303
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "untagged"
         vlan      = "ai"
@@ -1241,6 +1258,7 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
     containers = {
       "hermes-agent" = {
         vm_id     = 304
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "hermes-agent"
         vlan      = "ai"
@@ -1249,6 +1267,7 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
       }
       "hermes-ui" = {
         vm_id     = 305
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "hermes-ui"
         vlan      = "ai"
@@ -1257,6 +1276,7 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
       }
       "hermes-donna" = {
         vm_id     = 306
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "hermes-donna"
         vlan      = "ai"
@@ -1268,6 +1288,7 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
       # like hermes-donna's.
       "hermes-jarvis" = {
         vm_id     = 307
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "hermes-jarvis"
         vlan      = "ai"
@@ -1387,6 +1408,7 @@ run "physical_roster_guest_is_in_hermes_route_selection" {
     containers = {
       "roster-guest" = {
         vm_id     = 307
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "roster-guest"
         vlan      = "ai"
@@ -1438,6 +1460,7 @@ run "physical_roster_agent_can_opt_into_hermes_webapp" {
     containers = {
       "roster-guest" = {
         vm_id     = 307
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "roster-guest"
         vlan      = "ai"
@@ -1481,9 +1504,9 @@ run "openbao_route_carries_a_failover_fallback_pool" {
 
   variables {
     containers = {
-      "openbao-01" = { vm_id = 140, hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
-      "openbao-02" = { vm_id = 105, hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
-      "openbao-30" = { vm_id = 130, hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
+      "openbao-01" = { vm_id = 140, group = "proxmox", hostname = "openbao-01", vlan = "mgmt", node_name = "proxmox-1", tags = ["openbao"] }
+      "openbao-02" = { vm_id = 105, group = "proxmox", hostname = "openbao-02", vlan = "mgmt", node_name = "proxmox-2", tags = ["openbao"] }
+      "openbao-30" = { vm_id = 130, group = "proxmox", hostname = "openbao-30", vlan = "mgmt", node_name = "proxmox-3", tags = ["openbao"] }
     }
     domain = "example.com"
     # This run tests the ingress route's failover_fallback shape, not voter
@@ -1528,8 +1551,8 @@ run "cribl_otel_and_remote_write_routes_share_backends_with_api_health_probe" {
 
   variables {
     containers = {
-      "cribl-01" = { vm_id = 241, node_name = "proxmox-1", vlan = "apps", tags = ["cribl", "stream"] }
-      "cribl-02" = { vm_id = 242, node_name = "proxmox-2", vlan = "apps", tags = ["cribl", "stream"] }
+      "cribl-01" = { vm_id = 241, group = "proxmox", node_name = "proxmox-1", vlan = "apps", tags = ["cribl", "stream"] }
+      "cribl-02" = { vm_id = 242, group = "proxmox", node_name = "proxmox-2", vlan = "apps", tags = ["cribl", "stream"] }
     }
   }
 
@@ -1597,7 +1620,7 @@ run "oci_templates_skip_unselected_pins" {
 
   variables {
     containers = {
-      "technitium-dns" = { node_name = "proxmox-1", vm_id = 103, hostname = "technitium-dns", vlan = "dns" }
+      "technitium-dns" = { node_name = "proxmox-1", vm_id = 103, group = "proxmox", hostname = "technitium-dns", vlan = "dns" }
     }
   }
 
@@ -1612,7 +1635,7 @@ run "oci_templates_pull_selected_pin_on_every_commissioned_node" {
 
   variables {
     containers = {
-      "youtrack" = { node_name = "proxmox-1", vm_id = 604000, hostname = "youtrack", vlan = "apps", dhcp = true, ct_template = "youtrack-oci.tar", os_type = "unmanaged" }
+      "youtrack" = { node_name = "proxmox-1", vm_id = 604000, group = "proxmox", hostname = "youtrack", vlan = "apps", dhcp = true, ct_template = "youtrack-oci.tar", os_type = "unmanaged" }
     }
   }
 

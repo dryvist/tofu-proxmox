@@ -80,6 +80,7 @@ run "zcode_route_survives_without_an_openhands_vm" {
     vms = {
       "zcode-sandbox" = {
         vm_id     = 515100
+        group     = "proxmox"
         node_name = "node-example"
         name      = "zcode-sandbox"
         vlan      = "ai"
@@ -119,6 +120,7 @@ run "openhands_vm_gets_its_own_routes_and_zcode_stays_put" {
     containers = {
       vikunja = {
         vm_id     = 130
+        group     = "proxmox"
         node_name = "node-example"
         vlan      = "apps"
         dhcp      = true
@@ -128,6 +130,7 @@ run "openhands_vm_gets_its_own_routes_and_zcode_stays_put" {
     vms = {
       "zcode-sandbox" = {
         vm_id     = 515100
+        group     = "proxmox"
         node_name = "node-example"
         name      = "zcode-sandbox"
         vlan      = "ai"
@@ -136,6 +139,7 @@ run "openhands_vm_gets_its_own_routes_and_zcode_stays_put" {
       }
       "openhands-vm" = {
         vm_id     = 515200
+        group     = "proxmox"
         node_name = "node-example"
         name      = "openhands"
         vlan      = "ai"

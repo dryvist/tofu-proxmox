@@ -71,6 +71,7 @@ variables {
     youtrack = {
       node_name   = "proxmox-1"
       vm_id       = 604000
+      group       = "proxmox"
       hostname    = "youtrack"
       vlan        = "apps"
       dhcp        = true

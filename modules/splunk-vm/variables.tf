@@ -14,6 +14,11 @@ variable "vm_id" {
   }
 }
 
+variable "group_tag" {
+  description = "Tag of the group the VM belongs to"
+  type        = string
+}
+
 variable "name" {
   description = "Name of the Splunk VM"
   type        = string

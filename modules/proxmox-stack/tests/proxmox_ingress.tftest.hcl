@@ -76,6 +76,7 @@ variables {
   containers = {
     authelia = {
       vm_id     = 998
+      group     = "proxmox"
       node_name = "test"
       vlan      = keys(var.vlan_ids)[0]
       dhcp      = true
@@ -127,6 +128,7 @@ run "homebox_ingress_uses_service_port_and_default_sso" {
     containers = {
       homebox = {
         vm_id     = 999
+        group     = "proxmox"
         node_name = "test"
         vlan      = keys(var.vlan_ids)[0]
         dhcp      = true
@@ -161,6 +163,7 @@ run "immich_ingress_uses_service_port_and_no_sso_gate" {
     containers = {
       immich = {
         vm_id     = 999
+        group     = "proxmox"
         node_name = "test"
         vlan      = keys(var.vlan_ids)[0]
         dhcp      = true
@@ -193,6 +196,7 @@ run "crawl4ai_ingress_uses_api_port_and_default_sso" {
     containers = {
       authelia = {
         vm_id     = 998
+        group     = "proxmox"
         node_name = "test-node"
         vlan      = keys(var.vlan_ids)[0]
         dhcp      = true
@@ -200,6 +204,7 @@ run "crawl4ai_ingress_uses_api_port_and_default_sso" {
       }
       crawl4ai = {
         vm_id     = 505070
+        group     = "proxmox"
         node_name = "test-node"
         vlan      = "ai"
         dhcp      = true
@@ -362,6 +367,7 @@ run "routes_without_a_deployed_backend_are_named_as_dropped" {
     containers = {
       homebox = {
         vm_id     = 999
+        group     = "proxmox"
         node_name = "test"
         vlan      = keys(var.vlan_ids)[0]
         dhcp      = true
@@ -416,8 +422,8 @@ run "only_marked_routes_are_public" {
   variables {
     public_ingress = { domain = "pub.example" }
     containers = {
-      authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
-      homebox  = { vm_id = 999, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["homebox"] }
+      authelia = { vm_id = 998, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+      homebox  = { vm_id = 999, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["homebox"] }
     }
     nodes = { test = { role = "node-1" } }
     external_ingress = {
@@ -456,30 +462,30 @@ run "table_routes_are_private_and_keep_their_flags" {
     # Keep nine fixture voters split three per node so this route test also
     # satisfies the independent one-node-loss spread guard.
     containers = {
-      authelia      = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
-      idrac-kvm     = { vm_id = 997, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["idrac-kvm"] }
-      s3            = { vm_id = 996, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["s3"] }
-      pbs           = { vm_id = 995, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["pbs"] }
-      plex          = { vm_id = 2010, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
-      ntfy          = { vm_id = 2011, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
-      qdrant        = { vm_id = 2012, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
-      homeassistant = { vm_id = 2013, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
-      vikunja       = { vm_id = 2014, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
-      youtrack      = { vm_id = 2015, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
-      leantime      = { vm_id = 2016, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
-      homarr-v2     = { vm_id = 2017, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["terraform", "container", "homarr", "dashboard"] }
-      openbao-1     = { vm_id = 994, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
-      openbao-2     = { vm_id = 2001, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
-      openbao-3     = { vm_id = 2002, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
-      openbao-4     = { vm_id = 2003, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
-      openbao-5     = { vm_id = 2004, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
-      openbao-6     = { vm_id = 2005, node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
-      openbao-7     = { vm_id = 2006, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
-      openbao-8     = { vm_id = 2007, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
-      openbao-9     = { vm_id = 2008, node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      authelia      = { vm_id = 998, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+      idrac-kvm     = { vm_id = 997, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["idrac-kvm"] }
+      s3            = { vm_id = 996, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["s3"] }
+      pbs           = { vm_id = 995, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["pbs"] }
+      plex          = { vm_id = 2010, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      ntfy          = { vm_id = 2011, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      qdrant        = { vm_id = 2012, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      homeassistant = { vm_id = 2013, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      vikunja       = { vm_id = 2014, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      youtrack      = { vm_id = 2015, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      leantime      = { vm_id = 2016, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      homarr-v2     = { vm_id = 2017, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["terraform", "container", "homarr", "dashboard"] }
+      openbao-1     = { vm_id = 994, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-2     = { vm_id = 2001, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-3     = { vm_id = 2002, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-4     = { vm_id = 2003, group = "proxmox", node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-5     = { vm_id = 2004, group = "proxmox", node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-6     = { vm_id = 2005, group = "proxmox", node_name = "test-2", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-7     = { vm_id = 2006, group = "proxmox", node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-8     = { vm_id = 2007, group = "proxmox", node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
+      openbao-9     = { vm_id = 2008, group = "proxmox", node_name = "test-3", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["openbao"] }
     }
     vms = {
-      "iac-platform" = { vm_id = 993, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
+      "iac-platform" = { vm_id = 993, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }
     }
     nodes = {
       test   = { role = "node-1" }
@@ -540,7 +546,7 @@ run "access_off_needs_the_apps_own_login" {
   variables {
     public_ingress = { domain = "pub.example" }
     containers = {
-      authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+      authelia = { vm_id = 998, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
     }
     external_ingress = {
       photos = { address = "photos.example.com", port = 2342, public = true, access = false }
@@ -555,7 +561,7 @@ run "access_off_with_the_apps_own_login_publishes" {
   variables {
     public_ingress = { domain = "pub.example" }
     containers = {
-      authelia = { vm_id = 998, node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
+      authelia = { vm_id = 998, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
     }
     external_ingress = {
       photos = { address = "photos.example.com", port = 2342, public = true, sso = false, access = false }
