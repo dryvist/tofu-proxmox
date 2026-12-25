@@ -14,14 +14,15 @@
 #                                dial this port; agentgateway routes to backend
 #                                MCP servers, llm-router, and llm-fast.
 #   agentgateway_admin (15000)   — Admin UI / xDS config dump. Fronted by
-#                                  Traefik at agentgateway.<domain>.
-#                                  Internal-only.
+#                                  Traefik at agentgateway.<domain>, the only
+#                                  caller.
 #   agentgateway_metrics (15020) — Stats server (Prometheus /metrics);
-#                                  scraped directly by Prometheus.
-#                                  Internal-only.
+#                                  scraped directly by Prometheus. Traefik
+#                                  reads it as the health check of its routes.
 #
 # Firewall profile:
-#   inbound  : internal_access (SSH + ICMP) + agentgateway_svc (8080 + 15000)
+#   inbound  : internal_access (SSH + ICMP) + agentgateway_svc (8080; 15000 + 15020
+#              from the callers named above)
 #   outbound : outbound_internal (local LLM fabric via llm-router, DNS, NTP)
 #            + outbound_https   (external MCP servers, upstream LLM API
 #                                providers, package installs)
@@ -36,41 +37,45 @@
 # _file-size workflow's 12 KB error threshold.
 
 locals {
-  agentgateway_services_rules = [
-    {
-      proto   = "tcp"
-      dport   = tostring(local.svc_ports.agentgateway_proxy)
-      source  = local.internal_src
-      comment = "agentgateway MCP/LLM/A2A proxy (TCP ${local.svc_ports.agentgateway_proxy}) from internal"
-    },
-    {
-      proto   = "tcp"
-      dport   = tostring(local.svc_ports.agentgateway_admin)
-      source  = local.internal_src
-      comment = "agentgateway admin UI + xDS (TCP ${local.svc_ports.agentgateway_admin}) from internal"
-    },
-    {
-      proto   = "tcp"
-      dport   = tostring(local.svc_ports.agentgateway_metrics)
-      source  = local.internal_src
-      comment = "agentgateway stats server Prometheus /metrics (TCP ${local.svc_ports.agentgateway_metrics}) from internal"
-    },
-    {
-      # Explicit, named rule for the Prometheus scraper, alongside the
-      # broader internal rule above. Inert (empty source) when
-      # var.prometheus_scraper_trusted_src is unset.
-      proto   = "tcp"
-      dport   = tostring(local.svc_ports.agentgateway_metrics)
-      source  = var.prometheus_scraper_trusted_src
-      comment = "agentgateway stats server Prometheus /metrics (TCP ${local.svc_ports.agentgateway_metrics}) from the Prometheus scraper"
-    },
-  ]
+  agentgateway_services_rules = concat(
+    [
+      {
+        proto   = "tcp"
+        dport   = tostring(local.svc_ports.agentgateway_proxy)
+        source  = local.internal_src
+        comment = "agentgateway MCP/LLM/A2A proxy (TCP ${local.svc_ports.agentgateway_proxy}) from internal"
+      },
+    ],
+    # Each rule is omitted without a source: a sourceless rule accepts the port from anywhere.
+    var.hermes_webapp_ingress_src == "" ? [] : [
+      {
+        proto   = "tcp"
+        dport   = tostring(local.svc_ports.agentgateway_admin)
+        source  = var.hermes_webapp_ingress_src
+        comment = "agentgateway admin UI (TCP ${local.svc_ports.agentgateway_admin}) from the ingress Traefik instances"
+      },
+      {
+        proto   = "tcp"
+        dport   = tostring(local.svc_ports.agentgateway_metrics)
+        source  = var.hermes_webapp_ingress_src
+        comment = "agentgateway stats server (TCP ${local.svc_ports.agentgateway_metrics}) for the ingress health check"
+      },
+    ],
+    var.prometheus_scraper_trusted_src == "" ? [] : [
+      {
+        proto   = "tcp"
+        dport   = tostring(local.svc_ports.agentgateway_metrics)
+        source  = var.prometheus_scraper_trusted_src
+        comment = "agentgateway stats server Prometheus /metrics (TCP ${local.svc_ports.agentgateway_metrics}) from the Prometheus scraper"
+      },
+    ],
+  )
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "agentgateway_services" {
   count   = var.manage_shared ? 1 : 0
   name    = "agentgateway-svc"
-  comment = "agentgateway proxy (${local.svc_ports.agentgateway_proxy}) + admin (${local.svc_ports.agentgateway_admin}) from internal networks"
+  comment = "agentgateway proxy (${local.svc_ports.agentgateway_proxy}) from internal networks; admin and stats from ingress and scraper"
 
   dynamic "rule" {
     for_each = local.agentgateway_services_rules
@@ -116,7 +121,7 @@ resource "proxmox_virtual_environment_firewall_rules" "agentgateway_container" {
 
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.agentgateway_services[0].name, "agentgateway-svc")
-    comment        = "agentgateway MCP/LLM/A2A proxy + admin UI from internal"
+    comment        = "agentgateway MCP/LLM/A2A proxy, admin UI and stats"
   }
 
   rule {
