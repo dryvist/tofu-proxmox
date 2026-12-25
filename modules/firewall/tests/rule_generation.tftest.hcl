@@ -38,7 +38,8 @@ variables {
       raw_cache           = 8081
       zot_web             = 5000
       # Agent-plane egress forward proxy (referenced by ai_proxied/squid rules)
-      squid_proxy = 3128
+      squid_proxy    = 3128
+      vpn_exit_proxy = 8888
       # Object storage (RustFS) — referenced by s3_services_rules
       object_storage_s3      = 9000
       object_storage_console = 9001
@@ -1592,6 +1593,18 @@ run "ai_proxied_egress_has_no_wan_and_routes_via_squid" {
 
 run "squid_proxy_service_is_ai_vlan_scoped" {
   command = plan
+
+  variables {
+    squid_proxy_container_ids = { proxy = 230 }
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_firewall_rules.squid_proxy_container["proxy"].rule : [rule.type, rule.dport, rule.dest]
+      if rule.dport != null && rule.dport != ""
+    ] == [["out", tostring(var.pipeline_constants.service_ports.vpn_exit_proxy), var.ai_network]]
+    error_message = "The proxy's only direct rule must reach the VPN exit port on the ai VLAN."
+  }
 
   # The proxy must not be reachable from all of internal — only the agent VLAN,
   # or anything on the estate could borrow it as an open relay.

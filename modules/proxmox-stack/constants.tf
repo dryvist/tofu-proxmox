@@ -29,6 +29,7 @@ locals {
       # The Proxmox firewall cannot filter on hostname/SNI, so the L3/L4 layer
       # grants reach to the proxy and the proxy decides destinations.
       squid_proxy            = 3128
+      vpn_exit_proxy         = 8888
       object_storage_s3      = 9000
       object_storage_console = 9001
       openbao_api            = 8200

@@ -89,5 +89,15 @@ resource "proxmox_virtual_environment_firewall_rules" "squid_proxy_container" {
     comment        = "Outbound HTTP (TCP 80) to any — narrowed by the in-guest Squid domain allowlist"
   }
 
+  # DHCP guests publish names and the firewall takes addresses only, so the rule names their VLAN.
+  rule {
+    type    = "out"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = tostring(local.svc_ports.vpn_exit_proxy)
+    dest    = var.ai_network
+    comment = "VPN exit proxy (TCP ${local.svc_ports.vpn_exit_proxy}) on the ai VLAN — the way out for page fetchers"
+  }
+
   depends_on = [proxmox_virtual_environment_firewall_options.squid_proxy_container]
 }
