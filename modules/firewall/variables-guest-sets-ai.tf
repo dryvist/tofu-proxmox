@@ -21,7 +21,7 @@ variable "homarr_container_ids" {
 }
 
 variable "agentgateway_container_ids" {
-  description = "Map of agentgateway MCP/LLM/A2A proxy LXC names to IDs (tag-driven: agentgateway). AI-first data plane — inbound proxy (8080) + admin UI (15000) + metrics (15020) from internal; outbound internal (local LLM fabric) + HTTPS (external MCP servers, upstream LLM APIs)."
+  description = "Map of agentgateway MCP/LLM/A2A proxy LXC names to IDs (tag-driven: agentgateway). AI-first data plane — inbound proxy (8080) from internal, admin UI (15000) from the ingress, metrics (15020) from the ingress and the scraper; outbound internal (local LLM fabric) + HTTPS (external MCP servers, upstream LLM APIs)."
   type        = map(number)
   default     = {}
 }
@@ -78,7 +78,7 @@ variable "agent_ingress_vip" {
 }
 
 variable "hermes_webapp_ingress_src" {
-  description = "Comma-separated Traefik ingress host addresses allowed to reach Hermes Webapp on agent guests."
+  description = "Comma-separated Traefik ingress host addresses allowed to reach Hermes Webapp on agent guests and the admin and stats ports of agentgateway."
   type        = string
   default     = ""
 }

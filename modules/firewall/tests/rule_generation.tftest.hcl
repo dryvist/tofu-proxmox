@@ -1703,28 +1703,37 @@ run "hindsight_metrics_rule_inert_without_scraper" {
   }
 }
 
-run "agentgateway_metrics_rule_tracks_constant_and_scraper_src" {
+run "agentgateway_admin_and_stats_answer_ingress_and_scraper_only" {
   command = plan
 
   variables {
     internal_networks              = ["192.168.10.0/24", "192.168.20.0/24"]
+    hermes_webapp_ingress_src      = "192.0.2.10,192.0.2.11"
     prometheus_scraper_trusted_src = "192.168.20.30"
   }
 
-  # proxy + admin + metrics(internal) + the dedicated metrics-from-scraper rule.
+  # The stats port is also the health check of the ingress routes.
   assert {
-    condition     = length(local.agentgateway_services_rules) == 4
-    error_message = "agentgateway_services_rules must be exactly 4 (proxy, admin, metrics, metrics-from-scraper), got ${length(local.agentgateway_services_rules)}"
+    condition = { for r in local.agentgateway_services_rules : r.dport => r.source... } == {
+      tostring(var.pipeline_constants.service_ports.agentgateway_proxy)   = [local.internal_src]
+      tostring(var.pipeline_constants.service_ports.agentgateway_admin)   = [var.hermes_webapp_ingress_src]
+      tostring(var.pipeline_constants.service_ports.agentgateway_metrics) = [var.hermes_webapp_ingress_src, var.prometheus_scraper_trusted_src]
+    }
+    error_message = "agentgateway: proxy from internal, admin from the ingress, stats from the ingress and the scraper; got ${jsonencode(local.agentgateway_services_rules)}"
+  }
+}
+
+run "agentgateway_admin_and_stats_have_no_rule_without_a_source" {
+  command = plan
+
+  variables {
+    hermes_webapp_ingress_src      = ""
+    prometheus_scraper_trusted_src = ""
   }
 
   assert {
-    condition     = local.agentgateway_services_rules[3].dport == tostring(var.pipeline_constants.service_ports.agentgateway_metrics)
-    error_message = "agentgateway metrics rule must track service_ports.agentgateway_metrics, got '${local.agentgateway_services_rules[3].dport}'"
-  }
-
-  assert {
-    condition     = local.agentgateway_services_rules[3].source == var.prometheus_scraper_trusted_src
-    error_message = "agentgateway metrics rule source must be var.prometheus_scraper_trusted_src, got '${local.agentgateway_services_rules[3].source}'"
+    condition     = [for r in local.agentgateway_services_rules : r.dport] == [tostring(var.pipeline_constants.service_ports.agentgateway_proxy)]
+    error_message = "a rule without a source accepts the port from anywhere, so it must be omitted"
   }
 }
 
