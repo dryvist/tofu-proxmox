@@ -1,12 +1,13 @@
 # Home Assistant guests can have a second interface on the device network. The
 # gateway firewall filters net0. Nothing filters traffic inside the device
 # network, so this guest firewall closes every other interface except for the
-# traffic listed here. Apple Home connects to each paired HomeKit bridge.
+# traffic listed here. Apple Home connects to each paired HomeKit bridge and camera.
 locals {
   homeassistant_device_rules = [
     { proto = "udp", dport = "5353", comment = "mDNS discovery" },
     { proto = "udp", dport = "4002", comment = "Govee LAN replies" },
     { proto = "tcp", dport = "21065:21066", comment = "Paired HomeKit bridges" },
+    { proto = "tcp", dport = "21067:21073", comment = "Ring cameras in Apple Home, one port each" },
   ]
 }
 
