@@ -154,6 +154,30 @@ run "homebox_ingress_uses_service_port_and_default_sso" {
   }
 }
 
+run "guest_route_publishes_its_header_timeout" {
+  command = plan
+
+  variables {
+    containers = {
+      s3 = {
+        vm_id     = 999
+        node_name = "test"
+        vlan      = keys(var.vlan_ids)[0]
+        dhcp      = true
+        tags      = ["object-storage"]
+      }
+    }
+    nodes = {
+      test = { role = "test" }
+    }
+  }
+
+  assert {
+    condition     = one([for r in output.ansible_inventory.ingress : r.response_header_timeout if r.name == "s3"]) == "600s"
+    error_message = "The store's API route must publish its first-header limit"
+  }
+}
+
 run "immich_ingress_uses_service_port_and_no_sso_gate" {
   command = plan
 

@@ -37,7 +37,8 @@ locals {
     "mcp-gateway"      = { backend = "mcp-gateway", port = local.pipeline_constants.service_ports.mcp_gateway_web, sso = false } # every MCP client authenticates natively, not via browser
     "object-storage"   = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_console, public = false }
     # RustFS S3 API fronted by a valid-TLS hostname. Path-style S3 format.
-    s3 = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_s3, sso = false, public = false } # machine S3 clients
+    # A bulk delete sends no header until it is done, so this route allows 600s.
+    s3 = { backend = "s3", port = local.pipeline_constants.service_ports.object_storage_s3, sso = false, public = false, response_header_timeout = "600s" } # machine S3 clients
     # openbao is fronted as a load-balanced pool (openbao_backends below).
     mailpit           = { backend = "mailpit", port = local.pipeline_constants.notification_ports.mailpit_web }
     ntfy              = { backend = "ntfy", port = local.pipeline_constants.notification_ports.ntfy_http, sso = false, ui = true } # publish clients POST here

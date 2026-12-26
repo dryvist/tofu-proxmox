@@ -56,6 +56,7 @@ locals {
         try(svc.title, null) != null ? { title = svc.title } : {},
         try(svc.ui, null) != null ? { ui = svc.ui } : {},
         try(svc.public, null) != null ? { public = svc.public } : {},
+        try(svc.response_header_timeout, null) != null ? { response_header_timeout = svc.response_header_timeout } : {},
       ))
       if contains(keys(var.containers), svc.backend)
     ],
