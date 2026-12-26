@@ -42,12 +42,10 @@ locals {
     mailpit           = { backend = "mailpit", port = local.pipeline_constants.notification_ports.mailpit_web }
     ntfy              = { backend = "ntfy", port = local.pipeline_constants.notification_ports.ntfy_http, sso = false, ui = true } # publish clients POST here
     "honeypot-notify" = { backend = "honeypot-notify", port = local.pipeline_constants.honeypot_ports.apprise_api, sso = false }   # machine notify API
-    # hass is Home Assistant's primary name; homeassistant remains an alias.
-    hass          = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = true } # companion apps auth natively
-    homeassistant = { backend = "homeassistant", port = local.pipeline_constants.service_ports.homeassistant_web, sso = false, ui = false }
-    bambuddy      = { hostname = "3d", backend = "homeassistant", port = local.pipeline_constants.service_ports.bambuddy_web, ui = true }
-    openproject   = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
-    prometheus    = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
+    # The hass and homeassistant routes are external_ingress entries in desired state.
+    bambuddy    = { hostname = "3d", backend = "homeassistant", port = local.pipeline_constants.service_ports.bambuddy_web, ui = true }
+    openproject = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
+    prometheus  = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
     # llm is fronted as a load-balanced router pool (llm_router_backends below).
     chat   = { backend = "open-webui", port = local.pipeline_constants.service_ports.open_webui_web, title = "Open WebUI (all agents)" }
     qdrant = { backend = "qdrant", port = local.pipeline_constants.vector_db_ports.qdrant_http, sso = false, ui = true } # vector API for agents/MCP
