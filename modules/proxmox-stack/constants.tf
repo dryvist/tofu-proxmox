@@ -29,6 +29,7 @@ locals {
       # The Proxmox firewall cannot filter on hostname/SNI, so the L3/L4 layer
       # grants reach to the proxy and the proxy decides destinations.
       squid_proxy            = 3128
+      vpn_exit_proxy         = 8888
       object_storage_s3      = 9000
       object_storage_console = 9001
       openbao_api            = 8200
@@ -84,6 +85,7 @@ locals {
       dify_web     = 80
       langflow_web = 7860
       crawl4ai_api = 11235
+      searxng_api  = 8080
       sim_web      = 3000
       langfuse_web = 3000
       # Arize Phoenix (LLM observability — traces/evals), the Langfuse sibling on
