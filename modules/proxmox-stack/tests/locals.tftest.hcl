@@ -1295,12 +1295,11 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
     error_message = "hermes-donna and hermes-jarvis carry the hermes-agent tag so they are picked up by the existing hermes-agent firewall map, same as any other hermes-agent guest"
   }
 
-  # Every hermes-agent guest gets its full route set generated, so adding an
-  # agent never needs an ingress.tf edit. Three routes each: dashboard,
-  # webhook, and job API.
+  # Every hermes-agent guest gets its route generated, so adding an agent never
+  # needs an ingress.tf edit.
   assert {
-    condition     = length(local.hermes_agent_routes) == 9
-    error_message = "each hermes-agent guest must generate three routes (dashboard, webhooks, api)"
+    condition     = length(local.hermes_agent_routes) == 3
+    error_message = "each hermes-agent guest must generate one route"
   }
 
   # hermes-agent's dashboard keeps the hostname `hermes`, NOT its container key.
@@ -1310,11 +1309,6 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
   assert {
     condition     = local.hermes_agent_routes["hermes-agent"].hostname == "hermes"
     error_message = "hermes-agent's dashboard route must stay on the established `hermes` hostname or OIDC login breaks"
-  }
-
-  assert {
-    condition     = local.hermes_agent_routes["hermes-agent-api"].hostname == "hermes-api"
-    error_message = "hermes-agent's job API must stay on the established `hermes-api` hostname"
   }
 
   # An agent with no override defaults to its container key — what makes a newly
@@ -1331,21 +1325,10 @@ run "hermes_ui_container_ids_are_disjoint_from_the_agent" {
     error_message = "a pattern-derived Hermes identity with no hostname override must default to its container key"
   }
 
-  # Browser surfaces stay gated; the machine endpoints opt out. A webhook or job
-  # API caught by forwardAuth cannot authenticate — it signs or bearers instead.
+  # The browser surface stays gated.
   assert {
-    condition = alltrue([
-      try(local.hermes_agent_routes["hermes-agent"].sso, true),
-    ])
+    condition     = try(local.hermes_agent_routes["hermes-agent"].sso, true)
     error_message = "the default Hermes Dashboard root route must stay SSO-gated"
-  }
-
-  assert {
-    condition = alltrue([
-      local.hermes_agent_routes["hermes-agent-webhooks"].sso == false,
-      local.hermes_agent_routes["hermes-agent-api"].sso == false,
-    ])
-    error_message = "hermes machine endpoints (webhook receiver, job API) must opt out of the SSO gate"
   }
 
   # Every generated hostname is a single label: the wildcard certificate covers
@@ -1428,28 +1411,6 @@ run "physical_roster_guest_is_in_hermes_route_selection" {
   assert {
     condition     = output.ansible_inventory.hermes_agents["roster-guest"].webapp_enabled == false
     error_message = "a physical roster agent must publish the default webapp_enabled=false value"
-  }
-}
-
-run "unused_hermes_route_is_left_out" {
-  command = plan
-
-  variables {
-    containers = {
-      "hermes-private" = {
-        vm_id     = 307
-        node_name = "proxmox-1"
-        hostname  = "hermes-private"
-        vlan      = "ai"
-        dhcp      = true
-        tags      = ["terraform", "container", "hermes-agent", "chromium", "hindsight-client", "firecrawl-client"]
-      }
-    }
-  }
-
-  assert {
-    condition     = keys(local.hermes_agent_routes) == ["hermes-private", "hermes-private-webhooks"]
-    error_message = "an agent without the job API must keep its other routes and get none for the API"
   }
 }
 

@@ -17,9 +17,9 @@
 #                        from internal only — event-driven agent trigger.
 #   - hermes_dashboard : authenticated interactive Dashboard (Traefik-fronted
 #                        hermes.<domain>), from internal only.
-#   - hermes_api       : inbound job-submission API (Traefik-fronted
-#                        hermes-api.<domain>), from internal only — bearer-authed
-#                        `api_server` platform (POST /v1/runs, /api/jobs).
+#   - hermes_api       : inbound job-submission API, from internal only —
+#                        bearer-authed `api_server` platform (POST /v1/runs,
+#                        /api/jobs).
 #   - hermes_webapp    : Hermes Webapp, reached only from the Traefik ingress
 #                        hosts; its native OIDC flow serves web and mobile.
 #
