@@ -1431,6 +1431,28 @@ run "physical_roster_guest_is_in_hermes_route_selection" {
   }
 }
 
+run "unused_hermes_route_is_left_out" {
+  command = plan
+
+  variables {
+    containers = {
+      "hermes-private" = {
+        vm_id     = 307
+        node_name = "proxmox-1"
+        hostname  = "hermes-private"
+        vlan      = "ai"
+        dhcp      = true
+        tags      = ["terraform", "container", "hermes-agent", "chromium", "hindsight-client", "firecrawl-client"]
+      }
+    }
+  }
+
+  assert {
+    condition     = keys(local.hermes_agent_routes) == ["hermes-private", "hermes-private-webhooks"]
+    error_message = "an agent without the job API must keep its other routes and get none for the API"
+  }
+}
+
 run "physical_roster_agent_can_opt_into_hermes_webapp" {
   command = plan
 
