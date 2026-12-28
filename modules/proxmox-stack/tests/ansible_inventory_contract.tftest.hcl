@@ -1222,7 +1222,6 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
       "openbao-31" = {
         vm_id     = 110031
         group     = "proxmox"
-        node_name = "proxmox-1"
         node_name = "proxmox-5"
         hostname  = "openbao-31"
         vlan      = "mgmt"
@@ -1233,7 +1232,6 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
         vm_id     = 110010
         group     = "proxmox"
         node_name = "proxmox-1"
-        node_name = "proxmox-1"
         hostname  = "openbao-10"
         vlan      = "mgmt"
         ip_config = { ipv4_address = "192.168.5.10/24" }
@@ -1242,7 +1240,6 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
       "openbao-21" = {
         vm_id     = 110021
         group     = "proxmox"
-        node_name = "proxmox-1"
         node_name = "proxmox-3"
         hostname  = "openbao-21"
         vlan      = "mgmt"
@@ -1252,7 +1249,6 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
       "openbao-30" = {
         vm_id     = 110030
         group     = "proxmox"
-        node_name = "proxmox-1"
         node_name = "proxmox-4"
         hostname  = "openbao-30"
         vlan      = "mgmt"
@@ -1262,7 +1258,6 @@ run "ansible_inventory_ingress_openbao_ha_pool" {
       "openbao-20" = {
         vm_id     = 110020
         group     = "proxmox"
-        node_name = "proxmox-1"
         node_name = "proxmox-2"
         hostname  = "openbao-20"
         vlan      = "mgmt"

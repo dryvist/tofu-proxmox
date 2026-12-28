@@ -30,7 +30,7 @@ variables {
       agentgateway_admin        = 15000, agentgateway_metrics = 15020, hermes_webhook = 8644
       hermes_api                = 8642, hermes_a2a = 9901, hermes_dashboard = 8080, hermes_ui_workspace = 3000
       hermes_ui_mission_control = 3001, herdr_relay_ws = 8375, orca_server = 6768
-      hermes_webapp             = 9120, n8n_web = 5678, crawl4ai_api = 11235, hatchet_web = 8090, hatchet_grpc = 7072, hatchet_health = 8733
+      hermes_webapp             = 9120, n8n_web = 5678, crawl4ai_api = 11235, searxng_api = 8080, vpn_exit_proxy = 8888, hatchet_web = 8090, hatchet_grpc = 7072, hatchet_health = 8733
       dify_web                  = 80, langflow_web = 7860
       langfuse_web              = 3000, phoenix_web = 6006, phoenix_grpc = 4317, phoenix_metrics = 9090
       phoenix_postgres_exporter = 9187
@@ -163,6 +163,7 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
     package_cache_destinations  = ["cache-guest-primary", "cache-guest-secondary"]
     image_cache_destinations    = ["cache-guest-primary"]
     container_nodes             = { "240" = "node-two" }
+    agent_ingress_vip           = "192.0.2.9"
   }
 
   assert {
@@ -170,9 +171,10 @@ run "pepper_uses_proxied_egress_and_plain_hermes_keeps_its_rules" {
       proxmox_virtual_environment_cluster_firewall_security_group.internal_access[0].name,
       proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name,
       proxmox_virtual_environment_cluster_firewall_security_group.package_cache_egress["active"].name,
+      proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].name,
       proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services[0].name,
     ]
-    error_message = "Pepper must retain Hermes inbound services and attach only proxied and package-cache egress, without outbound_internal or outbound_https."
+    error_message = "Pepper must retain Hermes inbound services and attach only proxied, package-cache and ingress VIP egress, without outbound_internal or outbound_https."
   }
 
   assert {

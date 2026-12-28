@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.108.0](https://github.com/dryvist/tofu-proxmox/compare/v3.107.0...v3.108.0) (2026-12-28)
+
+
+### Features
+
+* **schema:** require every guest to say whether it holds growing data ([#1742](https://github.com/dryvist/tofu-proxmox/issues/1742)) ([568608c](https://github.com/dryvist/tofu-proxmox/commit/568608cf29f035b60083966eedbab8095f40f5e5))
+
+## [3.107.0](https://github.com/dryvist/tofu-proxmox/compare/v3.106.0...v3.107.0) (2026-12-28)
+
+
+### Features
+
+* **ci:** call the shared agent workflows at v4 ([#1728](https://github.com/dryvist/tofu-proxmox/issues/1728)) ([64c453f](https://github.com/dryvist/tofu-proxmox/commit/64c453f203cb13a85827e05b8cc4ae794f6d5b04))
+* **ci:** remove the unused agent jobs ([#1727](https://github.com/dryvist/tofu-proxmox/issues/1727)) ([017c5ce](https://github.com/dryvist/tofu-proxmox/commit/017c5cef3a4f6d953b92d9193517bdfde8360d3f))
+* **firewall:** add the rules for the web search and page reading services ([#1734](https://github.com/dryvist/tofu-proxmox/issues/1734)) ([5209b74](https://github.com/dryvist/tofu-proxmox/commit/5209b74eb2b24d4ad532773b3ca25d0e9270f7f9))
+* **firewall:** allow package cache clients to reach the image cache ([#1704](https://github.com/dryvist/tofu-proxmox/issues/1704)) ([e6c3439](https://github.com/dryvist/tofu-proxmox/commit/e6c3439a3d561e550a4e13dfa367f959b40926e5))
+* **firewall:** let isolated networks send logs ([#1713](https://github.com/dryvist/tofu-proxmox/issues/1713)) ([c803dd7](https://github.com/dryvist/tofu-proxmox/commit/c803dd793bdb277a416083f86009240365e768d2))
+* **firewall:** let the databases reach the offsite backup repository ([#1718](https://github.com/dryvist/tofu-proxmox/issues/1718)) ([10baeb4](https://github.com/dryvist/tofu-proxmox/commit/10baeb4e25ceea2ba952430578fe74175a0d7419))
+* **ingress:** publish only routes marked public ([#1711](https://github.com/dryvist/tofu-proxmox/issues/1711)) ([0c00965](https://github.com/dryvist/tofu-proxmox/commit/0c0096575e623cb73acfd152ad7a3672b17d5e3a))
+
+
+### Bug Fixes
+
+* **docs:** describe the apply that brings merged code live ([#1721](https://github.com/dryvist/tofu-proxmox/issues/1721)) ([32822ac](https://github.com/dryvist/tofu-proxmox/commit/32822ac22a5bb7773dde78c6a3cfb4b10f4de79a))
+* **firewall:** allow the Cribl S2S frontend in the ai-proxied profile ([#1717](https://github.com/dryvist/tofu-proxmox/issues/1717)) ([d3f4af7](https://github.com/dryvist/tofu-proxmox/commit/d3f4af7aac38537abb8cce75c2a0b950900c2498))
+* **firewall:** keep computed security group names within 18 characters ([#1712](https://github.com/dryvist/tofu-proxmox/issues/1712)) ([99168e2](https://github.com/dryvist/tofu-proxmox/commit/99168e27001f0b2e63cc6d09d54254baae92529f))
+* **ingress:** remove one unused route ([#1737](https://github.com/dryvist/tofu-proxmox/issues/1737)) ([e76598f](https://github.com/dryvist/tofu-proxmox/commit/e76598fd2e4140a5a29eff0ebf046204b1e0862d))
+* **ingress:** remove two unused routes ([#1736](https://github.com/dryvist/tofu-proxmox/issues/1736)) ([c279214](https://github.com/dryvist/tofu-proxmox/commit/c279214c7c2247d770591c431c56701d3c500938))
+* **ingress:** take the Home Assistant routes from external_ingress ([#1735](https://github.com/dryvist/tofu-proxmox/issues/1735)) ([ce63934](https://github.com/dryvist/tofu-proxmox/commit/ce63934cdd32391512969b09e7616a6372972dde))
+
 ## [3.106.0](https://github.com/dryvist/tofu-proxmox/compare/v3.105.0...v3.106.0) (2026-12-22)
 
 
