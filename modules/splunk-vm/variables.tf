@@ -15,7 +15,7 @@ variable "vm_id" {
 }
 
 variable "group_tag" {
-  description = "Tag of the group the VM belongs to"
+  description = "Tag of the VM's group, from the tags output of the shared groups module"
   type        = string
 }
 
