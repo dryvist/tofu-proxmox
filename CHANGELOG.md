@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.110.0](https://github.com/dryvist/tofu-proxmox/compare/v3.109.0...v3.110.0) (2026-12-28)
+
+
+### Features
+
+* **homelab:** one module call for every state that owns guests ([#1729](https://github.com/dryvist/tofu-proxmox/issues/1729)) ([8f91c15](https://github.com/dryvist/tofu-proxmox/commit/8f91c150ed8e31676de6fb8087f1699e810545e6))
+
 ## [3.109.0](https://github.com/dryvist/tofu-proxmox/compare/v3.108.0...v3.109.0) (2026-12-28)
 
 

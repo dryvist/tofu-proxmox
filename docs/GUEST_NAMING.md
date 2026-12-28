@@ -30,7 +30,7 @@ its placement item:
 - An object item `{"vm_id": N}` uses `<app>-<vm_id>` (e.g. `openbao-110050`).
   An explicit `"hostname"` on the item replaces that name.
 
-The per-node service generator (root `locals-node-services.tf`,
+The per-node service generator (`modules/homelab/locals-node-services.tf`,
 `node_service_containers`) has no object form and still uses the ordinal
 key.
 

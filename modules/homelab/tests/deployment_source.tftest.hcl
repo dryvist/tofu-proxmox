@@ -1,8 +1,6 @@
-# Covers the desired-state sources (local file, OpenBao KV, object store) plus the
-# guards that gate them. Scoped
-# to plan_options.target in every run, else a plan of the whole root also
-# has to satisfy imports.tf's unconditional `import` blocks and
-# module.homelab's own arguments, unrelated to this file.
+# Covers the desired-state sources (local file, OpenBao KV, object store) plus
+# the guards that gate them. Every run targets only these, because a plan of the
+# whole module also has to satisfy the stack's own arguments.
 
 mock_provider "aws" {}
 
@@ -11,7 +9,9 @@ mock_provider "vault" {}
 # Every run below that overrides the object-store source needs that backend; the
 # KV runs select theirs.
 variables {
-  deployment_backend = "s3"
+  proxmox_ssh_host        = "n1.example.com"
+  proxmox_ssh_private_key = "-----BEGIN TEST SAMPLE-----\ntest\n-----END TEST SAMPLE-----"
+  deployment_backend      = "s3"
 }
 
 run "file_absent_falls_back_to_s3" {

@@ -44,7 +44,7 @@ locals {
 import {
   for_each = toset(local.adopt_containers)
 
-  to = module.homelab.module.containers[0].proxmox_virtual_environment_container.containers[each.value]
+  to = module.homelab.module.stack.module.containers[0].proxmox_virtual_environment_container.containers[each.value]
 
   # Resolved against the MERGED container map, not `deployment.containers`
   # alone: the OpenBao voters are synthesised from `openbao_cluster.placement`
@@ -74,14 +74,14 @@ import {
 # writing). The only correct sequence is therefore imperative, run once,
 # immediately before the apply that includes this change:
 #
-#   tofu state rm 'module.homelab.module.containers[0].proxmox_virtual_environment_container.containers["technitium-dns"]'
+#   tofu state rm 'module.homelab.module.stack.module.containers[0].proxmox_virtual_environment_container.containers["technitium-dns"]'
 #
 # That drops the entry from state without touching the physical container
 # (state rm never calls the provider). Only after that should this PR's
 # plan be run — it should then show zero destroys for either container: an
 # add for technitium-30, nothing for the entry that already left state.
 import {
-  to = module.homelab.module.containers[0].proxmox_virtual_environment_container.containers["technitium-30"]
+  to = module.homelab.module.stack.module.containers[0].proxmox_virtual_environment_container.containers["technitium-30"]
   id = "${local.deployment.containers["technitium-30"].node_name}/${local.deployment.containers["technitium-30"].vm_id}"
 }
 
@@ -92,13 +92,13 @@ import {
 # first-time adopt.
 #
 # Traefik is the first consumer of the per-node "DaemonSet" service pattern
-# (locals-node-services.tf / node_service_containers), documented in
+# (modules/homelab/locals-node-services.tf / node_service_containers), documented in
 # deployment.json.example under node_services.traefik. Zero per_node entries
 # means the generator expands to nothing and this for_each is empty -- a
 # no-op, exactly like adopt_containers/adopt_vms above when their list is
 # empty. Once the private deployment.json's per_node entry lands, the
 # generator produces exactly one "traefik-<NN>" key (the "<prefix><NN>"
-# ordinal form — see locals-node-services.tf for why that scheme is not
+# ordinal form — see modules/homelab/locals-node-services.tf for why that scheme is not
 # re-landed onto <app>-<vm_id>), and this adopts it in place instead of
 # planning a destroy-and-recreate of a running guest.
 #
@@ -108,14 +108,14 @@ import {
 # silently stop matching the moment that suffix changes.
 locals {
   traefik_adopt_keys = [
-    for k in keys(local.node_service_containers) : k if startswith(k, "traefik-")
+    for k in keys(module.homelab.node_service_containers) : k if startswith(k, "traefik-")
   ]
 }
 
 import {
   for_each = toset(local.traefik_adopt_keys)
 
-  to = module.homelab.module.containers[0].proxmox_virtual_environment_container.containers[each.value]
+  to = module.homelab.module.stack.module.containers[0].proxmox_virtual_environment_container.containers[each.value]
   # The id is resolved against local.containers (the merged map), never
   # local.deployment.containers, for the same reason the relocation block
   # above does: this key is synthesised by node_service_containers and does
@@ -131,7 +131,7 @@ import {
 import {
   for_each = toset(local.adopt_vms)
 
-  to = module.homelab.module.vms.proxmox_virtual_environment_vm.vms[each.value]
+  to = module.homelab.module.stack.module.vms.proxmox_virtual_environment_vm.vms[each.value]
   id = "${local.deployment.vms[each.value].node_name}/${local.deployment.vms[each.value].vm_id}"
 }
 
@@ -143,7 +143,7 @@ import {
 import {
   for_each = try(local.deployment.splunk_adopt, false) ? toset(["splunk"]) : toset([])
 
-  to = module.homelab.module.splunk_vm[0].proxmox_virtual_environment_vm.splunk_vm
+  to = module.homelab.module.stack.module.splunk_vm[0].proxmox_virtual_environment_vm.splunk_vm
   id = "${try(local.deployment.splunk_node_name, local.deployment.proxmox_node)}/${try(local.deployment.splunk_vm_id, 99)}"
 }
 
@@ -153,21 +153,21 @@ import {
 # a plan error "already exists" instead of adopting the file. The id format is
 # node_name/datastore_id:content_type/file_name (bpg/proxmox provider).
 import {
-  to = module.homelab.proxmox_download_file.virtio_iso[0]
+  to = module.homelab.module.stack.proxmox_download_file.virtio_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/virtio-win.iso"
 }
 
 import {
-  to = module.homelab.proxmox_download_file.win10_iso[0]
+  to = module.homelab.module.stack.proxmox_download_file.win10_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/Windows10.iso"
 }
 
 import {
-  to = module.homelab.proxmox_download_file.win11_iso[0]
+  to = module.homelab.module.stack.proxmox_download_file.win11_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/Windows11.iso"
 }
 
 import {
-  to = module.homelab.proxmox_download_file.win25_iso[0]
+  to = module.homelab.module.stack.proxmox_download_file.win25_iso[0]
   id = "${local.deployment.proxmox_node}/${try(local.deployment.datastore_iso, "local")}:iso/WindowsServer2025.iso"
 }
