@@ -5,7 +5,7 @@ locals {
       for k, v in var.vms : k => v.vm_id
       if contains(try(v.tags, []), local.firewall_container_tags.splunk)
     },
-    var.manage_shared ? { "splunk-vm" = module.splunk_vm[0].vm_id } : {}
+    local.splunk_vm_in_scope ? { "splunk-vm" = module.splunk_vm[0].vm_id } : {}
   )
 
   splunk_container_ids = {

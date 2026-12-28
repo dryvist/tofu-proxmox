@@ -127,6 +127,7 @@ run "vm_with_invalid_vga_type_rejected" {
     vms = {
       test = {
         vm_id     = 100
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "test-vm"
         vlan      = "apps"
@@ -147,6 +148,7 @@ run "vm_with_disk_image_and_clone_template_rejected" {
     vms = {
       test = {
         vm_id     = 100
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "test-vm"
         vlan      = "apps"
@@ -173,6 +175,7 @@ run "vm_with_disk_image_xz_decompression_rejected" {
     vms = {
       test = {
         vm_id     = 100
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "test-vm"
         vlan      = "apps"
@@ -197,6 +200,7 @@ run "vm_with_id_below_minimum_rejected" {
     vms = {
       test = {
         vm_id     = 1
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "test-vm"
         vlan      = "apps"
@@ -216,6 +220,7 @@ run "container_with_id_below_minimum_rejected" {
     containers = {
       test = {
         vm_id     = 1
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "test"
         vlan      = "apps"
@@ -235,6 +240,7 @@ run "container_with_excessive_cpu_rejected" {
     containers = {
       test = {
         vm_id     = 100
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "test"
         vlan      = "apps"
@@ -255,6 +261,7 @@ run "container_with_memory_below_minimum_rejected" {
     containers = {
       test = {
         vm_id            = 100
+        group            = "proxmox"
         node_name        = "proxmox-1"
         hostname         = "test"
         vlan             = "apps"
@@ -275,6 +282,7 @@ run "llm_router_below_memory_requirement_rejected" {
     containers = {
       test = {
         vm_id            = 100
+        group            = "proxmox"
         node_name        = "proxmox-1"
         hostname         = "test"
         vlan             = "apps"
@@ -297,6 +305,7 @@ run "llm_router_at_memory_requirement_accepted" {
     containers = {
       test = {
         vm_id            = 100
+        group            = "proxmox"
         node_name        = "proxmox-1"
         hostname         = "test"
         vlan             = "apps"
@@ -375,6 +384,7 @@ run "vm_with_excessive_cpu_cores_rejected" {
     vms = {
       test = {
         vm_id     = 100
+        group     = "proxmox"
         node_name = "proxmox-1"
         name      = "test-vm"
         vlan      = "apps"
@@ -395,6 +405,7 @@ run "vm_with_memory_above_maximum_rejected" {
     vms = {
       test = {
         vm_id            = 100
+        group            = "proxmox"
         node_name        = "proxmox-1"
         name             = "test-vm"
         vlan             = "apps"
@@ -609,6 +620,7 @@ run "ai_runner_with_unknown_profile_tag_rejected" {
     containers = {
       agent-1 = {
         vm_id     = 500101
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent-1"
         vlan      = "ai"
@@ -630,6 +642,7 @@ run "ai_runner_with_no_profile_tag_rejected" {
     containers = {
       agent-1 = {
         vm_id     = 500101
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent-1"
         vlan      = "ai"
@@ -651,6 +664,7 @@ run "ai_runner_with_two_profile_tags_rejected" {
     containers = {
       agent-1 = {
         vm_id     = 500101
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent-1"
         vlan      = "ai"
@@ -673,6 +687,7 @@ run "agent_pool_with_squid_accepted" {
     containers = {
       agent-1 = {
         vm_id     = 500101
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent-1"
         vlan      = "ai"
@@ -681,6 +696,7 @@ run "agent_pool_with_squid_accepted" {
       }
       agent-2 = {
         vm_id     = 500102
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent-2"
         vlan      = "ai"
@@ -689,6 +705,7 @@ run "agent_pool_with_squid_accepted" {
       }
       squid = {
         vm_id     = 500110
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "squid"
         vlan      = "ai"
@@ -719,6 +736,7 @@ run "hermes_donna_without_hermes_agent_tag_rejected" {
     containers = {
       donna = {
         vm_id     = 500101
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "donna"
         vlan      = "ai"
@@ -740,6 +758,7 @@ run "hermes_donna_with_hermes_agent_tag_accepted" {
     containers = {
       donna = {
         vm_id     = 500101
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "donna"
         vlan      = "ai"
@@ -765,6 +784,7 @@ run "hermes_jarvis_without_hermes_agent_tag_rejected" {
     containers = {
       jarvis = {
         vm_id     = 500103
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "jarvis"
         vlan      = "ai"
@@ -786,6 +806,7 @@ run "hermes_jarvis_with_hermes_agent_tag_accepted" {
     containers = {
       jarvis = {
         vm_id     = 500103
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "jarvis"
         vlan      = "ai"
@@ -814,6 +835,7 @@ run "hermes_agent_without_dependency_tags_rejected" {
     containers = {
       agent = {
         vm_id     = 517000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent"
         vlan      = "ai"
@@ -838,6 +860,7 @@ run "hermes_agent_with_partial_dependency_tags_rejected" {
     containers = {
       agent = {
         vm_id     = 517000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent"
         vlan      = "ai"
@@ -859,6 +882,7 @@ run "hermes_agent_with_dependency_tags_accepted" {
     containers = {
       agent = {
         vm_id     = 517000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent"
         vlan      = "ai"
@@ -884,6 +908,7 @@ run "agent_dependency_tags_do_not_join_service_maps" {
     containers = {
       agent = {
         vm_id     = 517000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "agent"
         vlan      = "ai"
@@ -892,6 +917,7 @@ run "agent_dependency_tags_do_not_join_service_maps" {
       }
       "firecrawl-30" = {
         vm_id     = 519000
+        group     = "proxmox"
         node_name = "proxmox-1"
         hostname  = "firecrawl-30"
         vlan      = "ai"
@@ -922,6 +948,7 @@ run "two_gpu_serving_containers_on_one_node_rejected" {
     containers = {
       ada = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -930,6 +957,7 @@ run "two_gpu_serving_containers_on_one_node_rejected" {
       }
       blackwell = {
         vm_id     = 503030
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-blackwell-7-96GB-medium"
         vlan      = "ai"
@@ -972,6 +1000,7 @@ run "gpu_passthrough_container_on_non_gpu_node_rejected" {
     containers = {
       ada = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "cpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -995,6 +1024,7 @@ run "untagged_nvidia_kfd_device_rejected" {
     containers = {
       gpu = {
         vm_id              = 503020
+        group              = "proxmox"
         node_name          = "cpu1"
         hostname           = "gpu-invalid"
         vlan               = "ai"
@@ -1018,6 +1048,7 @@ run "untagged_dri_bind_mount_rejected" {
     containers = {
       gpu = {
         vm_id        = 503020
+        group        = "proxmox"
         node_name    = "cpu1"
         hostname     = "gpu-invalid"
         vlan         = "ai"
@@ -1044,6 +1075,7 @@ run "gpu_passthrough_bad_name_without_pattern_rejected" {
     containers = {
       gpu = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-invalid"
         vlan      = "ai"
@@ -1070,6 +1102,7 @@ run "gpu_passthrough_lowercase_x_rejected" {
     containers = {
       gpu = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6x-16GB-embed"
         vlan      = "ai"
@@ -1096,6 +1129,7 @@ run "gpu_passthrough_small_role_name_mismatch_rejected" {
     containers = {
       gpu = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-blackwell-7-96GB-medium"
         vlan      = "ai"
@@ -1122,6 +1156,7 @@ run "two_small_gpu_roles_on_one_node_rejected" {
     containers = {
       ada = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-small"
         vlan      = "ai"
@@ -1130,6 +1165,7 @@ run "two_small_gpu_roles_on_one_node_rejected" {
       }
       blackwell = {
         vm_id     = 503030
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-blackwell-7-96GB-small"
         vlan      = "ai"
@@ -1156,6 +1192,7 @@ run "gpu_serving_and_classify_roles_on_one_node_pass" {
     containers = {
       serving = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -1164,6 +1201,7 @@ run "gpu_serving_and_classify_roles_on_one_node_pass" {
       }
       classify = {
         vm_id     = 503030
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-classify"
         vlan      = "ai"
@@ -1185,6 +1223,7 @@ run "gpu_small_router_embed_guest_passes_without_small_role_count" {
     containers = {
       embed = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -1217,6 +1256,7 @@ run "gpu_small_router_role_requires_gpu_passthrough" {
     containers = {
       serving = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-blackwell-7-96GB-medium"
         vlan      = "ai"
@@ -1225,6 +1265,7 @@ run "gpu_small_router_role_requires_gpu_passthrough" {
       }
       embed = {
         vm_id         = 503030
+        group         = "proxmox"
         node_name     = "gpu1"
         hostname      = "llm-ada-lovelace-6X-16GB-embed"
         vlan          = "ai"
@@ -1253,6 +1294,7 @@ run "gpu_serving_small_and_classify_roles_on_one_node_pass" {
     containers = {
       serving = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -1261,6 +1303,7 @@ run "gpu_serving_small_and_classify_roles_on_one_node_pass" {
       }
       small = {
         vm_id     = 503030
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-small"
         vlan      = "ai"
@@ -1269,6 +1312,7 @@ run "gpu_serving_small_and_classify_roles_on_one_node_pass" {
       }
       classify = {
         vm_id     = 503040
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-classify"
         vlan      = "ai"
@@ -1290,6 +1334,7 @@ run "two_classify_gpu_roles_on_one_node_rejected" {
     containers = {
       classify_a = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-classify"
         vlan      = "ai"
@@ -1298,6 +1343,7 @@ run "two_classify_gpu_roles_on_one_node_rejected" {
       }
       classify_b = {
         vm_id     = 503030
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-blackwell-7-96GB-classify"
         vlan      = "ai"
@@ -1306,6 +1352,7 @@ run "two_classify_gpu_roles_on_one_node_rejected" {
       }
       serving = {
         vm_id     = 503040
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-blackwell-7-96GB-medium"
         vlan      = "ai"
@@ -1328,6 +1375,7 @@ run "classify_gpu_hostname_without_role_tag_rejected" {
     containers = {
       serving = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-blackwell-7-96GB-medium"
         vlan      = "ai"
@@ -1336,6 +1384,7 @@ run "classify_gpu_hostname_without_role_tag_rejected" {
       }
       classify = {
         vm_id     = 503030
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-classify"
         vlan      = "ai"
@@ -1358,6 +1407,7 @@ run "classify_gpu_role_tag_without_hostname_suffix_rejected" {
     containers = {
       serving = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-blackwell-7-96GB-medium"
         vlan      = "ai"
@@ -1366,6 +1416,7 @@ run "classify_gpu_role_tag_without_hostname_suffix_rejected" {
       }
       classify = {
         vm_id     = 503030
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -1388,6 +1439,7 @@ run "classify_gpu_role_without_serving_guest_rejected" {
     containers = {
       classify = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-classify"
         vlan      = "ai"
@@ -1410,6 +1462,7 @@ run "small_gpu_role_without_serving_guest_rejected" {
     containers = {
       small = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-small"
         vlan      = "ai"
@@ -1432,6 +1485,7 @@ run "two_llm_serving_containers_on_one_node_rejected" {
     containers = {
       model_a = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "cpu1"
         hostname  = "llm-model-a"
         vlan      = "ai"
@@ -1439,6 +1493,7 @@ run "two_llm_serving_containers_on_one_node_rejected" {
       }
       model_b = {
         vm_id     = 503030
+        group     = "proxmox"
         node_name = "cpu1"
         hostname  = "llm-model-b"
         vlan      = "ai"
@@ -1468,6 +1523,7 @@ run "llm_router_redis_and_one_gpu_serving_container_on_one_node_pass" {
     containers = {
       "llm-router-1" = {
         vm_id            = 512001
+        group            = "proxmox"
         node_name        = "gpu1"
         hostname         = "llm-router-1"
         vlan             = "ai"
@@ -1477,6 +1533,7 @@ run "llm_router_redis_and_one_gpu_serving_container_on_one_node_pass" {
       }
       "llm-redis-1" = {
         vm_id     = 512002
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-redis-1"
         vlan      = "ai"
@@ -1485,6 +1542,7 @@ run "llm_router_redis_and_one_gpu_serving_container_on_one_node_pass" {
       }
       gpu = {
         vm_id     = 503020
+        group     = "proxmox"
         node_name = "gpu1"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"

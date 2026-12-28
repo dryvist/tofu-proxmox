@@ -74,6 +74,7 @@ run "router_probe_paths_are_published_and_used_by_ingress" {
     containers = {
       "fabric-router-fixture" = {
         vm_id            = 501000
+        group            = "proxmox"
         node_name        = "node-example"
         dhcp             = true
         hostname         = "fabric-router-fixture"

@@ -88,7 +88,7 @@ locals {
     # Docker VMs - filtered subset of VMs with "docker" tag
     docker_vms = local.inventory_docker_vms
     # Splunk VM - dedicated Docker host with SSH connection
-    splunk_vm = var.manage_shared ? {
+    splunk_vm = local.splunk_vm_in_scope ? {
       splunk = {
         vmid               = module.splunk_vm[0].vm_id
         hostname           = module.splunk_vm[0].name
@@ -116,7 +116,7 @@ locals {
     # (fast-splunk hot/warm, bulk-splunk cold). Kept as its own top-level key
     # rather than nested under splunk_vm, which is typed against the shared vm
     # schema. ansible-splunk maps its volume stanzas onto these disks.
-    splunk_storage = !var.manage_shared ? {} : {
+    splunk_storage = !local.splunk_vm_in_scope ? {} : {
       for tier, d in module.splunk_vm[0].tiered_disks : tier => {
         datastore_id   = d.datastore_id
         disk_interface = d.interface
