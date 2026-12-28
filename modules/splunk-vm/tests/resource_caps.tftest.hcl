@@ -13,6 +13,7 @@ mock_provider "proxmox" {
 variables {
   vm_id          = 200
   name           = "splunk-test"
+  group_tag      = "group-observability"
   node_name      = "proxmox-3"
   ip_address     = "198.51.100.99/24"
   gateway        = "198.51.100.1"

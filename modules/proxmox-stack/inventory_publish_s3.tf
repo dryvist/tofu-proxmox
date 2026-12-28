@@ -20,4 +20,8 @@ resource "aws_s3_object" "ansible_inventory" {
   content_type = "application/json"
   # The KV secret's preconditions gate both publishes; depends_on keeps them in scope for a targeted apply of this object.
   depends_on = [vault_kv_secret_v2.ansible_inventory]
+
+  lifecycle {
+    enabled = local.publishes_inventory
+  }
 }

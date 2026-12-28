@@ -59,9 +59,10 @@ module "vms" {
   source = "../proxmox-vm"
 
   vms = {
-    for k, v in local.tier_vms : k => merge(v, {
+    for k, v in local.scoped_vms : k => merge(v, {
       # GENERATED unless declared — see locals-guest-naming.tf.
       name           = local.guest_hostname_vms[k]
+      tags           = concat(v.tags, [module.groups.tags[k]])
       node_name      = v.node_name
       cdrom_file_id  = v.cdrom_file_id
       tpm_state      = v.tpm_state
@@ -114,13 +115,14 @@ module "vms" {
 # Container module - creates and manages containers (optional)
 # DRY: IPs are derived from vm_id unless explicitly specified
 module "containers" {
-  count  = length(local.tier_containers) > 0 ? 1 : 0
+  count  = length(local.scoped_containers) > 0 ? 1 : 0
   source = "../proxmox-container"
 
   containers = {
     for k, v in local.containers_with_engine_runtime : k => merge(v, {
       # GENERATED unless declared — see locals-guest-naming.tf.
       hostname  = local.guest_hostname_containers[k]
+      tags      = concat(v.tags, [module.groups.tags[k]])
       node_name = v.node_name
       # Per-guest override, falling back to the estate's shared Debian template.
       # coalesce() would reject a null second argument, so use the try/default
@@ -155,7 +157,7 @@ module "containers" {
           [trimspace(var.vm_ssh_public_key)]
         )
       }
-    }) if contains(keys(local.tier_containers), k)
+    }) if contains(keys(local.scoped_containers), k)
   }
 
   environment       = var.environment
@@ -170,11 +172,12 @@ module "containers" {
 # DRY: IP is derived from vm_id using local.splunk_derived_ip
 # SECURITY: VM is network-isolated (no internet access, RFC1918 only)
 module "splunk_vm" {
-  count  = var.manage_shared ? 1 : 0
+  count  = local.splunk_vm_in_scope ? 1 : 0
   source = "../splunk-vm"
 
   vm_id          = var.splunk_vm_id
   name           = var.splunk_vm_name
+  group_tag      = module.groups.tags[var.splunk_vm_name]
   ip_address     = local.splunk_derived_ip # DRY: derived from splunk_vm_id
   gateway        = local.splunk_network_gateway
   node_name      = var.splunk_node_name

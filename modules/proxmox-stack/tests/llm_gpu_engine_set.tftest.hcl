@@ -57,6 +57,7 @@ run "strata_engine_guest_is_stopped_by_default" {
       llama = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-a"
         vm_id                   = 610021
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -66,6 +67,7 @@ run "strata_engine_guest_is_stopped_by_default" {
       vllm = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-b"
         vm_id                   = 610022
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -75,6 +77,7 @@ run "strata_engine_guest_is_stopped_by_default" {
       strata = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-c"
         vm_id                   = 610024
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -84,6 +87,7 @@ run "strata_engine_guest_is_stopped_by_default" {
       legacy = {
         hostname      = "llm-ada-lovelace-6-24GB-legacy"
         vm_id         = 610023
+        group         = "proxmox"
         node_name     = "compute-a"
         vlan          = "ai"
         dhcp          = true
@@ -112,6 +116,7 @@ run "strata_selector_requires_only_its_guest_to_be_running" {
       llama = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-a"
         vm_id                   = 610021
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -121,6 +126,7 @@ run "strata_selector_requires_only_its_guest_to_be_running" {
       vllm = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-b"
         vm_id                   = 610022
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -130,6 +136,7 @@ run "strata_selector_requires_only_its_guest_to_be_running" {
       strata = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-c"
         vm_id                   = 610024
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -139,6 +146,7 @@ run "strata_selector_requires_only_its_guest_to_be_running" {
       companion = {
         hostname      = "example-companion"
         vm_id         = 610025
+        group         = "proxmox"
         node_name     = "compute-a"
         vlan          = "ai"
         dhcp          = true
@@ -148,6 +156,7 @@ run "strata_selector_requires_only_its_guest_to_be_running" {
       legacy = {
         hostname      = "llm-ada-lovelace-6-24GB-legacy"
         vm_id         = 610023
+        group         = "proxmox"
         node_name     = "compute-a"
         vlan          = "ai"
         dhcp          = true
@@ -181,6 +190,7 @@ run "gpu_telemetry_selects_gpu_passthrough_not_cpu_pool" {
     containers = {
       gpu = {
         vm_id     = 610031
+        group     = "proxmox"
         node_name = "compute-a"
         hostname  = "llm-ada-lovelace-6X-16GB-embed"
         vlan      = "ai"
@@ -189,6 +199,7 @@ run "gpu_telemetry_selects_gpu_passthrough_not_cpu_pool" {
       }
       "llm-cpu-moe" = {
         vm_id     = 610032
+        group     = "proxmox"
         node_name = "compute-b"
         hostname  = "llm-cpu-moe"
         vlan      = "ai"
@@ -224,6 +235,7 @@ run "strata_selector_rejects_another_running_container" {
       llama = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-a"
         vm_id                   = 610021
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -233,6 +245,7 @@ run "strata_selector_rejects_another_running_container" {
       vllm = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-b"
         vm_id                   = 610022
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -242,6 +255,7 @@ run "strata_selector_rejects_another_running_container" {
       strata = {
         hostname                = "llm-ada-lovelace-6-24GB-engine-c"
         vm_id                   = 610024
+        group                   = "proxmox"
         node_name               = "compute-a"
         vlan                    = "ai"
         dhcp                    = true
@@ -251,6 +265,7 @@ run "strata_selector_rejects_another_running_container" {
       companion = {
         hostname  = "example-companion"
         vm_id     = 610025
+        group     = "proxmox"
         node_name = "compute-a"
         vlan      = "ai"
         dhcp      = true
@@ -259,6 +274,7 @@ run "strata_selector_rejects_another_running_container" {
       legacy = {
         hostname      = "llm-ada-lovelace-6-24GB-legacy"
         vm_id         = 610023
+        group         = "proxmox"
         node_name     = "compute-a"
         vlan          = "ai"
         dhcp          = true

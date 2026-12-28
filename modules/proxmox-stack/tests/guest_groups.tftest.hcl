@@ -1,5 +1,4 @@
-# Tier ownership changes only the guests whose resources this module creates.
-# The fixture covers explicit ownership and legacy guests without a tier.
+# The scope changes only the guests whose resources this module creates.
 
 mock_provider "proxmox" {
   mock_data "proxmox_virtual_environment_datastores" {
@@ -66,37 +65,38 @@ variables {
   containers = {
     "media-a" = {
       vm_id             = 180
+      group             = "media"
       node_name         = "proxmox-1"
       vlan              = "apps"
-      tier              = "media"
       ha                = true
       ha_affinity_group = "media"
     }
     "media-b" = {
       vm_id             = 181
+      group             = "media"
       node_name         = "proxmox-1"
       vlan              = "apps"
-      tier              = "media"
       ha                = true
       ha_affinity_group = "media"
     }
     "logging-a" = {
       vm_id             = 182
+      group             = "observability"
       node_name         = "proxmox-1"
       vlan              = "apps"
-      tier              = "logging"
       ha                = true
       ha_affinity_group = "logging"
     }
     "vikunja" = {
       vm_id     = 183
+      group     = "productivity"
       node_name = "proxmox-1"
       vlan      = "apps"
-      tier      = "apps"
       ha        = true
     }
-    "unclassified" = {
+    "node-tool" = {
       vm_id     = 184
+      group     = "proxmox"
       node_name = "proxmox-1"
       vlan      = "apps"
     }
@@ -104,12 +104,13 @@ variables {
   vms = {
     "apps-vm" = {
       vm_id     = 185
+      group     = "productivity"
       node_name = "proxmox-1"
       vlan      = "apps"
-      tier      = "apps"
     }
     "legacy-vm" = {
       vm_id     = 186
+      group     = "proxmox"
       node_name = "proxmox-1"
       vlan      = "apps"
     }
@@ -121,75 +122,79 @@ run "defaults_keep_all_fixture_guests_and_shared_resources" {
 
   assert {
     condition     = length(output.containers) == 5 && length(output.vms) == 2
-    error_message = "Default scope must keep every guest, including apps and unclassified guests."
+    error_message = "Default scope must keep every guest, of every group."
   }
 
   assert {
-    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,unclassified,vikunja" && join(",", sort(keys(output.ansible_inventory.vms))) == "apps-vm,legacy-vm"
-    error_message = "Default published inventory must retain every fixture container and VM, including unclassified guests."
+    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,node-tool,vikunja" && join(",", sort(keys(output.ansible_inventory.vms))) == "apps-vm,legacy-vm"
+    error_message = "Default published inventory must retain every fixture container and VM."
   }
 
   assert {
     condition     = length(proxmox_download_file.debian_cloudimg) == 1
     error_message = "With manage_shared = true, the shared Debian cloud image download must exist."
   }
+
+  assert {
+    condition     = alltrue([for k, v in merge(var.containers, var.vms) : contains(merge(module.containers[0].container_details, module.vms.vm_details)[k].tags, "group-${v.group}")])
+    error_message = "Every container and VM must carry the tag of its group."
+  }
 }
 
-run "legacy_scope_excludes_only_apps_and_keeps_shared" {
+run "an_excluded_group_leaves_everything_else" {
   command = plan
 
   variables {
-    excluded_guests_tiers = ["apps"]
+    excluded_guest_groups = ["productivity"]
   }
 
   assert {
-    condition     = join(",", sort(keys(output.containers))) == "logging-a,media-a,media-b,unclassified" && join(",", keys(output.vms)) == "legacy-vm"
-    error_message = "The legacy scope must exclude only explicitly apps-owned containers and VMs."
+    condition     = join(",", sort(keys(output.containers))) == "logging-a,media-a,media-b,node-tool" && join(",", keys(output.vms)) == "legacy-vm"
+    error_message = "The exclusion must drop only the containers and VMs of the named group."
   }
 
   assert {
-    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,unclassified" && join(",", keys(output.ansible_inventory.vms)) == "legacy-vm" && join(",", keys(output.ansible_inventory.splunk_vm)) == "splunk"
-    error_message = "Legacy published inventory must exclude only apps-owned guest records while preserving unclassified and shared guests."
+    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,node-tool" && join(",", keys(output.ansible_inventory.vms)) == "legacy-vm" && join(",", keys(output.ansible_inventory.splunk_vm)) == "splunk"
+    error_message = "The published inventory must drop only the guests of the excluded group."
   }
 
   assert {
     condition     = length(proxmox_download_file.debian_cloudimg) == 1 && length(module.splunk_vm) == 1 && length(module.pools) == 1
-    error_message = "Excluding apps must preserve shared infrastructure."
+    error_message = "Excluding a group must preserve shared infrastructure."
   }
 
   assert {
     condition     = !contains(keys(proxmox_haresource.containers), "vikunja") && contains(keys(local.container_ipv4), "vikunja") && contains(keys(local.vm_ipv4), "apps-vm")
-    error_message = "Apps ownership must be excluded from HA resources while full guest addressing remains available for references."
+    error_message = "An excluded group must leave the HA resources while full guest addressing remains available for references."
   }
 
   assert {
     condition     = one([for route in output.ansible_inventory.ingress : route.ip if route.name == "vikunja"]) == local.container_address["vikunja"]
-    error_message = "Shared published ingress must retain the backend address of an apps-owned guest."
+    error_message = "Shared published ingress must retain the backend address of an excluded guest."
   }
 }
 
-run "apps_scope_is_exclusive" {
+run "a_scope_is_exclusive" {
   command = plan
 
   variables {
-    guests_tiers  = ["apps"]
-    inventory_key = "ansible_inventory/apps.json"
+    guest_groups  = ["productivity"]
     manage_shared = false
   }
 
   assert {
     condition     = join(",", keys(output.containers)) == "vikunja" && join(",", keys(output.vms)) == "apps-vm" && keys(proxmox_haresource.containers) == ["vikunja"]
-    error_message = "Apps scope must own only explicitly apps-assigned containers, VMs and HA resources."
+    error_message = "A scope must own only the containers, VMs and HA resources of its group."
   }
 
   assert {
-    condition     = join(",", keys(output.ansible_inventory.containers)) == "vikunja" && join(",", keys(output.ansible_inventory.vms)) == "apps-vm" && length(output.ansible_inventory.splunk_vm) == 0 && aws_s3_object.ansible_inventory.key == "ansible_inventory/apps.json"
-    error_message = "Apps published inventory must contain only apps-owned guest records and use its dedicated object key."
+    condition     = aws_s3_object.ansible_inventory == null && vault_kv_secret_v2.ansible_inventory == null
+    error_message = "A scoped instance must not publish an inventory that holds only its own guests."
   }
 
   assert {
     condition     = length(proxmox_download_file.debian_cloudimg) == 0 && length(module.splunk_vm) == 0 && length(module.pools) == 0
-    error_message = "Apps scope must leave shared infrastructure to its existing owner."
+    error_message = "A scope must leave shared infrastructure to its existing owner."
   }
 }
 
@@ -197,7 +202,7 @@ run "empty_exclusion_keeps_every_guest" {
   command = plan
 
   variables {
-    excluded_guests_tiers = []
+    excluded_guest_groups = []
   }
 
   assert {
@@ -210,13 +215,13 @@ run "excluding_all_guests_keeps_shared_and_reference_maps" {
   command = plan
 
   variables {
-    excluded_guests_tiers = ["apps"]
+    excluded_guest_groups = ["productivity"]
     containers = {
       "apps-only" = {
         vm_id     = 183
+        group     = "productivity"
         node_name = "proxmox-1"
         vlan      = "apps"
-        tier      = "apps"
       }
     }
     vms = {}
@@ -228,32 +233,33 @@ run "excluding_all_guests_keeps_shared_and_reference_maps" {
   }
 }
 
-run "invalid_excluded_tier_fails_validation" {
+run "an_unknown_excluded_group_is_refused" {
   command = plan
 
   variables {
-    excluded_guests_tiers = ["bogus"]
+    excluded_guest_groups = ["bogus"]
   }
 
-  expect_failures = [var.excluded_guests_tiers]
+  expect_failures = [output.guest_groups]
 }
 
 run "exclusion_cannot_split_an_ha_group" {
   command = plan
 
   variables {
-    excluded_guests_tiers = ["apps"]
+    excluded_guest_groups = ["productivity"]
     containers = {
       "apps-member" = {
         vm_id             = 183
+        group             = "productivity"
         node_name         = "proxmox-1"
         vlan              = "apps"
-        tier              = "apps"
         ha                = true
         ha_affinity_group = "shared"
       }
       "legacy-member" = {
         vm_id             = 184
+        group             = "proxmox"
         node_name         = "proxmox-1"
         vlan              = "apps"
         ha                = true
@@ -262,26 +268,25 @@ run "exclusion_cannot_split_an_ha_group" {
     }
   }
 
-  expect_failures = [output.guest_tiers]
+  expect_failures = [output.guest_groups]
 }
 
 run "media_scope_creates_only_media_guests_and_ha" {
   command = plan
 
   variables {
-    guests_tiers  = ["media"]
-    inventory_key = "ansible_inventory/media.json"
+    guest_groups  = ["media"]
     manage_shared = false
   }
 
   assert {
     condition     = join(",", sort(keys(module.containers[0].container_details))) == "media-a,media-b"
-    error_message = "The media tier must create only media-a and media-b."
+    error_message = "The media scope must create only media-a and media-b."
   }
 
   assert {
     condition     = length(proxmox_download_file.debian_cloudimg) == 0
-    error_message = "A tier run with manage_shared = false must not create the shared Debian cloud image download."
+    error_message = "A scoped run with manage_shared = false must not create the shared Debian cloud image download."
   }
 
   assert {
@@ -295,22 +300,21 @@ run "media_scope_creates_only_media_guests_and_ha" {
   }
 }
 
-run "invalid_tier_fails_validation" {
+run "an_unknown_group_is_refused" {
   command = plan
 
   variables {
-    guests_tiers = ["bogus"]
+    guest_groups = ["bogus"]
   }
 
-  expect_failures = [var.guests_tiers]
+  expect_failures = [output.guest_groups]
 }
 
 run "scope_without_guests_plans_cleanly" {
   command = plan
 
   variables {
-    guests_tiers  = ["ai"]
-    inventory_key = "ansible_inventory/ai.json"
+    guest_groups  = ["agents"]
     manage_shared = false
   }
 
@@ -320,42 +324,58 @@ run "scope_without_guests_plans_cleanly" {
   }
 }
 
-run "scoped_instance_needs_its_own_inventory_key" {
-  command = plan
-
-  variables {
-    guests_tiers = ["media"]
-  }
-
-  expect_failures = [output.guest_tiers]
-}
-
 run "split_ha_group_fails" {
   command = plan
 
   variables {
-    guests_tiers  = ["media"]
-    inventory_key = "ansible_inventory/media.json"
+    guest_groups  = ["media"]
     manage_shared = false
     containers = {
       "media-a" = {
         vm_id             = 180
+        group             = "media"
         node_name         = "proxmox-1"
         vlan              = "apps"
-        tier              = "media"
         ha                = true
         ha_affinity_group = "shared"
       }
       "logging-a" = {
         vm_id             = 182
+        group             = "observability"
         node_name         = "proxmox-1"
         vlan              = "apps"
-        tier              = "logging"
         ha                = true
         ha_affinity_group = "shared"
       }
     }
   }
 
-  expect_failures = [output.guest_tiers]
+  expect_failures = [output.guest_groups]
+}
+
+run "the_splunk_vm_follows_its_group" {
+  command = plan
+
+  variables {
+    guest_groups  = ["observability"]
+    manage_shared = false
+  }
+
+  assert {
+    condition     = length(module.splunk_vm) == 1 && join(",", keys(output.containers)) == "logging-a" && length(module.pools) == 0
+    error_message = "The observability scope must own the Splunk VM and its containers, and no shared infrastructure."
+  }
+}
+
+run "excluding_observability_releases_the_splunk_vm" {
+  command = plan
+
+  variables {
+    excluded_guest_groups = ["observability"]
+  }
+
+  assert {
+    condition     = length(module.splunk_vm) == 0 && length(module.pools) == 1 && !contains(keys(output.containers), "logging-a")
+    error_message = "Excluding observability must release the Splunk VM and keep shared infrastructure."
+  }
 }
