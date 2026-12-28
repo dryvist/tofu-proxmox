@@ -14,6 +14,7 @@ mock_provider "tls" {}
 mock_provider "random" {}
 mock_provider "aws" {}
 mock_provider "null" {}
+mock_provider "vault" {}
 
 override_module {
   target = module.storage
@@ -148,14 +149,14 @@ run "an_excluded_group_leaves_everything_else" {
     excluded_guest_groups = ["productivity"]
   }
 
-  assert {
-    condition     = join(",", sort(keys(output.containers))) == "logging-a,media-a,media-b,node-tool" && join(",", keys(output.vms)) == "legacy-vm"
-    error_message = "The exclusion must drop only the containers and VMs of the named group."
+  override_data {
+    target = data.vault_kv_secret_v2.inventory_part["productivity"]
+    values = { data = { json = "{\"containers\":{\"vikunja\":{\"id\":183,\"node_name\":\"proxmox-1\",\"description\":\"\",\"tags\":[],\"pool_id\":null,\"mac_address\":null}},\"vms\":{\"apps-vm\":{\"id\":185,\"name\":\"apps-vm\",\"node_name\":\"proxmox-1\",\"description\":\"\",\"tags\":[],\"pool_id\":null,\"mac_address\":null,\"disks\":[]}},\"splunk_vms\":{}}" } }
   }
 
   assert {
-    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,node-tool" && join(",", keys(output.ansible_inventory.vms)) == "legacy-vm" && join(",", keys(output.ansible_inventory.splunk_vm)) == "splunk"
-    error_message = "The published inventory must drop only the guests of the excluded group."
+    condition     = join(",", sort(keys(output.containers))) == "logging-a,media-a,media-b,node-tool" && join(",", keys(output.vms)) == "legacy-vm"
+    error_message = "The exclusion must drop only the containers and VMs of the named group."
   }
 
   assert {
@@ -227,6 +228,11 @@ run "excluding_all_guests_keeps_shared_and_reference_maps" {
     vms = {}
   }
 
+  override_data {
+    target = data.vault_kv_secret_v2.inventory_part["productivity"]
+    values = { data = { json = "{\"containers\":{\"apps-only\":{\"id\":183,\"node_name\":\"proxmox-1\",\"description\":\"\",\"tags\":[],\"pool_id\":null,\"mac_address\":null}},\"vms\":{},\"splunk_vms\":{}}" } }
+  }
+
   assert {
     condition     = length(module.containers) == 0 && length(output.containers) == 0 && length(output.vms) == 0 && length(module.splunk_vm) == 1 && contains(keys(local.container_ipv4), "apps-only")
     error_message = "Excluding every guest must leave empty guest outputs while preserving shared resources and reference maps."
@@ -266,6 +272,11 @@ run "exclusion_cannot_split_an_ha_group" {
         ha_affinity_group = "shared"
       }
     }
+  }
+
+  override_data {
+    target = data.vault_kv_secret_v2.inventory_part["productivity"]
+    values = { data = { json = "{\"containers\":{\"apps-member\":{\"id\":183,\"node_name\":\"proxmox-1\",\"description\":\"\",\"tags\":[],\"pool_id\":null,\"mac_address\":null}},\"vms\":{\"apps-vm\":{\"id\":185,\"name\":\"apps-vm\",\"node_name\":\"proxmox-1\",\"description\":\"\",\"tags\":[],\"pool_id\":null,\"mac_address\":null,\"disks\":[]}},\"splunk_vms\":{}}" } }
   }
 
   expect_failures = [output.guest_groups]
@@ -372,6 +383,11 @@ run "excluding_observability_releases_the_splunk_vm" {
 
   variables {
     excluded_guest_groups = ["observability"]
+  }
+
+  override_data {
+    target = data.vault_kv_secret_v2.inventory_part["observability"]
+    values = { data = { json = "{\"containers\":{\"logging-a\":{\"id\":182,\"node_name\":\"proxmox-1\",\"description\":\"\",\"tags\":[],\"pool_id\":null,\"mac_address\":null}},\"vms\":{},\"splunk_vms\":{\"splunk\":{\"vm_id\":200,\"name\":\"splunk-vm\",\"ip_address\":\"192.168.40.200\",\"disks\":[]}}}" } }
   }
 
   assert {

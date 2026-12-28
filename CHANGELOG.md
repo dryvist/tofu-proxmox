@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.111.0](https://github.com/dryvist/tofu-proxmox/compare/v3.110.0...v3.111.0) (2026-12-28)
+
+
+### Features
+
+* **inventory:** publish guests that another instance owns ([#1730](https://github.com/dryvist/tofu-proxmox/issues/1730)) ([703437f](https://github.com/dryvist/tofu-proxmox/commit/703437f8a0e8302f442f9d4f3cb787823e33166c))
+
 ## [3.110.0](https://github.com/dryvist/tofu-proxmox/compare/v3.109.0...v3.110.0) (2026-12-28)
 
 

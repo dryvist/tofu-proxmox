@@ -6,8 +6,24 @@ instance owns. Address and ingress calculations continue to use all guests.
 
 A scoped instance sets `manage_shared = false`: pools, storage, templates, ISO
 downloads, guards and the cluster and node firewall stay with the full instance.
-The Splunk VM belongs to `observability` and moves with it. A scoped instance
-publishes no inventory, because consumers expect every guest in one document.
+The Splunk VM belongs to `observability` and moves with it.
+
+## One inventory
+
+The instance without `guest_groups` publishes the inventory with every guest, also
+those that another instance owns:
+
+- A scoped instance stores a part per group next to the inventory secret, under
+  `<inventory_kv_name>/<group>`. A part holds what the provider reports about the
+  live guests: id, node, pool, tags, MAC address and volume names. Every other
+  field comes from the desired state.
+- The publishing instance reads the part of every group in
+  `excluded_guest_groups`. A part that is missing, or that names other guests
+  than the desired state, stops the plan.
+- The output `inventory_parts` shows when each part last changed.
+
+Apply the scoped instance first, then the publishing one. A rebuilt guest of a
+group reaches the inventory with the next apply of the publishing instance.
 
 ## Calling it from another repository
 
