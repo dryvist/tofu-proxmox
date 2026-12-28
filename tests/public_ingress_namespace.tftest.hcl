@@ -24,8 +24,8 @@ run "ingress_namespace_is_required_when_public_ingress_is_enabled" {
     # Match the other root suites: plan the deployment source and guard while
     # evaluating namespace validation before any ingress provider operations.
     target = [
-      data.aws_s3_object.deployment,
-      data.vault_kv_secret_v2.deployment,
+      module.homelab.data.aws_s3_object.deployment,
+      module.homelab.data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }
@@ -43,8 +43,8 @@ run "ingress_namespace_accepts_fixture_value" {
 
   plan_options {
     target = [
-      data.aws_s3_object.deployment,
-      data.vault_kv_secret_v2.deployment,
+      module.homelab.data.aws_s3_object.deployment,
+      module.homelab.data.vault_kv_secret_v2.deployment,
       output.deployment_validated,
     ]
   }

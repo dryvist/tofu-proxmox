@@ -4,7 +4,7 @@
 # ingress row in modules/proxmox-stack/ingress-public.tf.
 
 locals {
-  public_ingress = try(local.deployment.public_ingress, null)
+  public_ingress = module.homelab.public_ingress
 }
 
 # The ingress token (Cloudflare Tunnel and Access permissions) is read in the
