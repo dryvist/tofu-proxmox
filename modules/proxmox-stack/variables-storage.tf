@@ -19,7 +19,8 @@ variable "datastore_iso" {
 variable "iso_base_url" {
   description = "Base URL of the read-only object prefix holding install media (no trailing slash). Supplied from the private desired state; the committed default is a non-functional placeholder."
   type        = string
-  default     = "https://s3.example.com/isos"
+  default     = "https://iso.invalid/isos"
+  nullable    = false
   validation {
     condition     = can(regex("^https?://", var.iso_base_url))
     error_message = "iso_base_url must start with http:// or https:// -- the provider's download-url API rejects anything else."
