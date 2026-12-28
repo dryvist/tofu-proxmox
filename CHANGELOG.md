@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.109.0](https://github.com/dryvist/tofu-proxmox/compare/v3.108.0...v3.109.0) (2026-12-28)
+
+
+### Features
+
+* **guests:** name the group of every guest and select by it ([#1725](https://github.com/dryvist/tofu-proxmox/issues/1725)) ([38e9a5b](https://github.com/dryvist/tofu-proxmox/commit/38e9a5b3da39cdfa834fbff0aaa37c279819a8ee))
+
 ## [3.108.0](https://github.com/dryvist/tofu-proxmox/compare/v3.107.0...v3.108.0) (2026-12-28)
 
 
