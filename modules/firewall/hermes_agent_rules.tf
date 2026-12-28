@@ -137,6 +137,14 @@ resource "proxmox_virtual_environment_firewall_rules" "hermes_agent_container" {
   }
 
   dynamic "rule" {
+    for_each = contains(keys(var.hermes_pepper_container_ids), each.key) ? [true] : []
+    content {
+      security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.agent_ingress_https["agents"].name, "agent-ingress-443")
+      comment        = "HTTPS to ingress VIP only (tool gateway)"
+    }
+  }
+
+  dynamic "rule" {
     for_each = contains(keys(var.hermes_pepper_container_ids), each.key) ? [] : [true]
     content {
       security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
