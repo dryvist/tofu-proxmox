@@ -54,6 +54,13 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "speciali
     source  = local.internal_src
     comment = each.value.group_comment
   }
+
+  lifecycle {
+    precondition {
+      condition     = length(each.value.name) <= 18
+      error_message = "Security group name '${each.value.name}' is longer than the 18 characters Proxmox allows."
+    }
+  }
 }
 
 resource "proxmox_virtual_environment_firewall_options" "specialist_eval_container" {

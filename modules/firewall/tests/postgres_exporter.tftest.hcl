@@ -28,7 +28,7 @@ variables {
       agentgateway_admin        = 15000, agentgateway_metrics = 15020, hermes_webhook = 8644
       hermes_api                = 8642, hermes_a2a = 9901, hermes_dashboard = 8080, hermes_ui_workspace = 3000
       hermes_ui_mission_control = 3001, herdr_relay_ws = 8375, orca_server = 6768
-      hermes_webapp             = 9120, n8n_web = 5678, crawl4ai_api = 11235, hatchet_web = 8090, hatchet_grpc = 7072, hatchet_health = 8733
+      hermes_webapp             = 9120, n8n_web = 5678, crawl4ai_api = 11235, searxng_api = 8080, vpn_exit_proxy = 8888, hatchet_web = 8090, hatchet_grpc = 7072, hatchet_health = 8733
       dify_web                  = 80, langflow_web = 7860, sim_web = 3000
       langfuse_web              = 3000, phoenix_web = 6006, phoenix_grpc = 4317, phoenix_metrics = 9090
       phoenix_postgres_exporter = 9187
@@ -139,6 +139,7 @@ run "empty_database_consumers_preserve_the_existing_postgres_rules" {
         "Internal access (SSH, ICMP)",
         "Postgres (TCP/${local.svc_ports.postgres_default})",
         "Outbound to internal only",
+        "HTTPS to Backblaze (offsite backup repository)",
       ]
     )
     error_message = "An empty database consumer list must keep the existing PostgreSQL allow rules and guest attachments unchanged."
@@ -178,5 +179,21 @@ run "database_consumer_adds_one_area_rule_to_its_cluster_only" {
       length([for rule in proxmox_virtual_environment_firewall_rules.postgres_container["postgres"].rule : rule if startswith(rule.comment, "Postgres consumer access")]) == 0
     )
     error_message = "A database consumer must add exactly one TCP/5432 area rule and attach it only to its named PostgreSQL cluster guest."
+  }
+}
+
+run "postgres_reaches_backblaze_and_no_other_outside_address" {
+  command = plan
+
+  variables {
+    postgres_container_ids = { "postgres-apps" = 602000 }
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_firewall_rules.postgres_container["postgres-apps"].rule : rule.dest
+      if rule.type == "out"
+    ] == [join(",", var.backblaze_cidrs)]
+    error_message = "The only outbound rule on a PostgreSQL guest itself must be limited to Backblaze's ranges."
   }
 }

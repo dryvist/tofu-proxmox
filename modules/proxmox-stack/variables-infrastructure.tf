@@ -14,7 +14,7 @@ variable "external_ingress" {
     # Same keys as every other row: Authelia, then public exposure
     # (ingress-public.tf). access = false needs sso = false.
     sso    = optional(bool, true)
-    public = optional(bool, true)
+    public = optional(bool, false)
     access = optional(bool, true)
   }))
   default = {}

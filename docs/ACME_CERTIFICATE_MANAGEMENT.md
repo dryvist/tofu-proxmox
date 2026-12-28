@@ -32,7 +32,7 @@ Terraform (local) ──► BPG Proxmox Provider ──► Proxmox VE API
 
 **Initial provisioning (Terrakube apply run):**
 
-1. Apply via a Terrakube job (plan remotely, confirm the run in the workspace UI — a CLI `tofu apply` is refused server-side)
+1. Apply as described in [AGENTS.md](../AGENTS.md#where-an-apply-runs)
 2. OpenBao injects `ROUTE53_ACCESS_KEY`, `ROUTE53_SECRET_KEY`, `ROUTE53_ZONE_ID`, `ACME_EMAIL`, `ACME_DOMAIN`
 3. Terraform configures the BPG Proxmox DNS plugin via API
 4. Proxmox stores credentials in `/etc/pve/priv/acme/plugins.cfg` (encrypted cluster filesystem)
@@ -135,9 +135,7 @@ testing to avoid production rate limits.
 
 ### Applying
 
-Plan remotely (`tofu plan` streams from the Terrakube executor), then confirm
-the apply as a Terrakube job in the workspace UI — a CLI `tofu apply` is
-refused server-side (`allowRemoteApply = false`).
+Apply as described in [AGENTS.md](../AGENTS.md#where-an-apply-runs).
 
 ---
 

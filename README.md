@@ -1,7 +1,6 @@
 # OpenTofu Proxmox Infrastructure
 
 [![CI Gate][badge-ci]][workflow-ci]
-[![Post-Merge Tests][badge-pm]][workflow-pm]
 [![Release Please][badge-rp]][workflow-rp]
 [![Release][badge-release]][release-url]
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-2F7E78?style=flat-square)](LICENSE)
@@ -10,8 +9,6 @@
 
 [badge-ci]: https://github.com/dryvist/tofu-proxmox/actions/workflows/ci-gate.yml/badge.svg?branch=main
 [workflow-ci]: https://github.com/dryvist/tofu-proxmox/actions/workflows/ci-gate.yml?query=branch%3Amain
-[badge-pm]: https://github.com/dryvist/tofu-proxmox/actions/workflows/post-merge-tests.yml/badge.svg?branch=main
-[workflow-pm]: https://github.com/dryvist/tofu-proxmox/actions/workflows/post-merge-tests.yml?query=branch%3Amain
 [badge-rp]: https://github.com/dryvist/tofu-proxmox/actions/workflows/release.yml/badge.svg?branch=develop
 [workflow-rp]: https://github.com/dryvist/tofu-proxmox/actions/workflows/release.yml?query=branch%3Adevelop
 [badge-release]: https://img.shields.io/github/v/release/dryvist/tofu-proxmox?sort=semver&style=flat-square&color=2F7E78
@@ -84,12 +81,10 @@ tofu init
 tofu plan
 ```
 
-**Applying is not a CLI step.** Every workspace sets `allowRemoteApply = false`,
-so a CLI-driven apply is refused server-side regardless of who runs it. An apply
-is a **Terrakube job**, started from the Terrakube UI or its API, and executed by
-Terrakube itself — which is what puts every apply in the run audit, under the
-workspace lock, and on the workspace's own OpenBao workload identity instead of
-an operator's ambient shell.
+**An apply runs in Terrakube too.** `tofu apply` from a clean checkout of the merged
+commit starts a **Terrakube job** that waits for an approval. That puts every apply
+in the run audit, under the workspace lock, and on the workspace's own OpenBao
+workload identity instead of an operator's ambient shell. Steps: [AGENTS.md](AGENTS.md#where-an-apply-runs).
 
 On macOS, `tofu` is ad-hoc-signed, so it is denied when the backend sits on a
 subnet the machine is directly attached to. The symptom is a misleading

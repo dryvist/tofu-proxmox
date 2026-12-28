@@ -58,7 +58,7 @@ override_module {
 variables {
   vm_ssh_public_key       = "ssh-ed25519 TEST"
   proxmox_user            = "test-user"
-  proxmox_ssh_private_key = "-----BEGIN OPENSSH PRIVATE KEY-----\ntest\n-----END OPENSSH PRIVATE KEY-----"
+  proxmox_ssh_private_key = "-----BEGIN TEST SAMPLE-----\ntest\n-----END TEST SAMPLE-----"
   network_cidrs           = { for name in keys(var.vlan_ids) : name => "192.0.2.0/24" }
 }
 

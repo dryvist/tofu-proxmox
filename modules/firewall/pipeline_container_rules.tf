@@ -172,5 +172,18 @@ resource "proxmox_virtual_environment_firewall_rules" "pipeline_container" {
     comment = "ZT: Prometheus remote_write from siem"
   }
 
+  # HAProxy only: isolated networks reach its Linux syslog frontend and nothing else.
+  dynamic "rule" {
+    for_each = contains(keys(var.cribl_edge_container_ids), each.key) ? [] : setsubtract(values(var.network_cidrs), var.internal_networks)
+    content {
+      type    = "in"
+      action  = "ACCEPT"
+      proto   = "udp"
+      dport   = tostring(local.syslog_port_map.linux.standard)
+      source  = rule.value
+      comment = "Linux syslog frontend from an isolated network"
+    }
+  }
+
   depends_on = [proxmox_virtual_environment_firewall_options.pipeline_container]
 }

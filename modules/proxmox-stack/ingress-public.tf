@@ -1,13 +1,12 @@
 # Public ingress: one definition for every route.
 #
-# With var.public_ingress set, every ingress row is published at
+# With var.public_ingress set, an ingress row with public = true is published at
 # <hostname>.<public_ingress.domain> (the same simple name it has on the
-# internal domain) behind a Cloudflare Access sign-in. A row changes that with
-# two keys, set on the row like any other key (the ingress.tf table, a route
-# local, or external_ingress):
+# internal domain) behind a Cloudflare Access sign-in. Every other row stays
+# private: no DNS record, no public router. Both keys are set on the row like
+# any other key (the ingress.tf table, a route local, or external_ingress):
 #
-#   public = false  never published (no DNS record, no public router); admin
-#                   routes set this on their source row
+#   public = true   published
 #   access = false  published, but with no Cloudflare sign-in in front; the
 #                   app's own login is the gate, so the row must not rely on
 #                   the Authelia forwardAuth gate (sso = false)
@@ -36,17 +35,9 @@ variable "public_ingress" {
 
 locals {
   # Index-aligned with local.ingress_pre (merged in locals-ingress-backends.tf).
-  # A row's public flag wins; otherwise source-limited and fixed-FQDN rows
-  # stay private because the tunnel would bypass the source check or publish a
-  # name different from the row's FQDN.
   ingress_public_flags = [
     for r in local.ingress_pre : {
-      public = try(r.public, (
-        try(r.source_ranges, null) == null &&
-        try(r.source_class, null) == null &&
-        try(r.fqdn, null) == null &&
-        !try(r.apex, false)
-      ))
+      public = try(r.public, false)
       access = try(r.access, local.ingress_services[r.name].access, var.external_ingress[r.name].access, true)
     }
   ]

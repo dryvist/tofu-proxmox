@@ -6,12 +6,14 @@ locals {
     { proto = "tcp", dport = tostring(local.svc_ports.raw_cache), source = local.internal_src, comment = "Raw HTTP cache from internal" },
   ]
 
-  package_cache_egress_rules = length(var.package_cache_destinations) == 0 ? [] : [
+  package_cache_egress_rules = concat(length(var.package_cache_destinations) == 0 ? [] : [
     { proto = "tcp", dport = tostring(local.svc_ports.apt_cacher_ng), dest = join(",", var.package_cache_destinations), comment = "apt cache guest" },
     { proto = "tcp", dport = tostring(local.svc_ports.pypi_cache), dest = join(",", var.package_cache_destinations), comment = "PyPI cache guest" },
     { proto = "tcp", dport = tostring(local.svc_ports.npm_cache), dest = join(",", var.package_cache_destinations), comment = "npm cache guest" },
     { proto = "tcp", dport = tostring(local.svc_ports.raw_cache), dest = join(",", var.package_cache_destinations), comment = "Raw HTTP cache guest" },
-  ]
+    ], length(var.image_cache_destinations) == 0 ? [] : [
+    { proto = "tcp", dport = tostring(local.svc_ports.zot_web), dest = join(",", var.image_cache_destinations), comment = "Image cache guest" },
+  ])
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "package_cache_egress" {

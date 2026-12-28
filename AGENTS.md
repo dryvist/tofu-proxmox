@@ -33,40 +33,41 @@ Static checks run locally without credentials:
 ```bash
 tofu init -backend=false
 tofu validate
-tofu test                      # ROOT ONLY — see below
-./scripts/tofu-test-modules.sh # every module suite
+tofu -chdir=modules/firewall test -filter=tests/dhcp_first_guests.tftest.hcl
 ```
 
 > **`tofu test` at the root runs none of the module suites.** It doesn't
 > recurse into `modules/*/tests`, so alone it reports `Success! 0 passed, 0
-> failed` and exits 0 — a passing badge over an empty run. The real
-> assertions live in `modules/*/tests`; the script above derives the suite
-> set from the tree, prints the assertion count, and fails if it's zero.
+> failed` and exits 0. The shared hook
+> [`tofu-test`](https://github.com/JacobPEvans/.github/blob/main/precommit/opentofu.yaml)
+> runs each file from its own module: the changed files before a push, all
+> files in CI, in parallel parts.
 
 ### Where an apply runs
 
 Plans, applies, imports, and state ops run in the private Terrakube
 workspace, on OpenBao workload identity (the sole machine-secret path).
-Every workspace sets `allowRemoteApply = false`, so a CLI `tofu apply` is
-refused; an apply is a workspace-locked **Terrakube job**, and the AI agent
-runs it end to end. Agents never run or request a browser `tofu login`: they
+An apply is a workspace-locked **Terrakube job** with an approval step, and
+the AI agent runs it end to end. `allowRemoteApply = false` does not refuse a
+CLI `tofu apply`; the approval step is the gate. Agents never run or request a browser `tofu login`: they
 use the Terrakube team token from the secret store, and every plan, apply and
 state read runs through Terrakube. Procedure: the operator's `secrets` skill,
 section Terrakube (agents).
 
-1. `tofu plan` from a clean worktree at the committed branch: this is the
-   reference plan.
-2. `POST /api/v1/organization/<org-id>/job` with the plan → approval →
-   apply template and **no `overrideSource`**. Terrakube lets only its own
-   services set that field; a user's token is refused. The job therefore
-   plans the workspace's stored configuration version, not the upload
-   from step 1.
-3. Gate the job's own plan log: the same resources and counts as the
-   reference plan, zero unexpected destroys. A mismatch means the stored
-   version is stale: reject the job instead of approving it. Otherwise
-   `PATCH` the job `approved`.
+1. `tofu plan` from a clean worktree at the merged commit: this is the
+   reference plan. Read it. It must destroy nothing.
+2. `tofu apply` from the same worktree, without `-auto-approve`. Terrakube
+   uploads this code, plans it and waits for the approval.
+3. Compare the job's own plan with the reference plan: the same resources,
+   actions and counts. Answer `yes` only then, else `no`.
 4. Verify: every step `completed`, a new workspace history row for the job,
    and the changed values read back from the live system.
+
+Terrakube stores the code of a CLI workspace only when an apply with it
+starts. A job started through the API, such as the targeted template or a
+scheduled check, therefore uses the last applied code; it cannot bring new
+code live. Never send `overrideSource`: it is reserved for Terrakube's own
+services.
 
 GitHub pushes do **not** trigger Terrakube jobs.
 

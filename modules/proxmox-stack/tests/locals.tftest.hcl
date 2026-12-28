@@ -75,7 +75,7 @@ variables {
   network_cidrs           = { for name, id in var.vlan_ids : name => "192.168.${id}.0/24" }
   vm_ssh_public_key       = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyData test@test"
   proxmox_user            = "root"
-  proxmox_ssh_private_key = "-----BEGIN OPENSSH PRIVATE KEY-----\ntest\n-----END OPENSSH PRIVATE KEY-----"
+  proxmox_ssh_private_key = "-----BEGIN TEST SAMPLE-----\ntest\n-----END TEST SAMPLE-----"
 }
 
 # --- per-guest IP derivation tests ---
@@ -808,6 +808,14 @@ run "inventory_publishes_one_address_authority_per_guest" {
         vlan      = "apps"
         tags      = ["apt-cache"]
       }
+      "image-cache" = {
+        vm_id     = 613050
+        node_name = "proxmox-1"
+        dhcp      = true
+        hostname  = "image-cache"
+        vlan      = "compute"
+        tags      = ["registry"]
+      }
     }
   }
 
@@ -866,8 +874,9 @@ run "inventory_publishes_one_address_authority_per_guest" {
         for container in values(var.containers) : var.network_cidrs[container.vlan]
         if contains(coalesce(try(container.tags, null), []), "apt-cache")
       ])
+      && toset(local.image_cache_firewall_destinations) == toset([var.network_cidrs["compute"]])
     )
-    error_message = "Cache URLs must preserve tagged guest FQDNs and service ports, and Pepper destinations must be limited to those guests' VLAN networks; got ${jsonencode(output.ansible_inventory.cache_proxy_urls)}."
+    error_message = "Cache URLs must preserve tagged guest FQDNs and service ports, and firewall destinations must be limited to the package cache and image cache guests' own VLAN networks; got ${jsonencode(output.ansible_inventory.cache_proxy_urls)}."
   }
 
   # The leased guest keeps its lease-stabilizing MAC.
@@ -1419,6 +1428,28 @@ run "physical_roster_guest_is_in_hermes_route_selection" {
   assert {
     condition     = output.ansible_inventory.hermes_agents["roster-guest"].webapp_enabled == false
     error_message = "a physical roster agent must publish the default webapp_enabled=false value"
+  }
+}
+
+run "unused_hermes_route_is_left_out" {
+  command = plan
+
+  variables {
+    containers = {
+      "hermes-private" = {
+        vm_id     = 307
+        node_name = "proxmox-1"
+        hostname  = "hermes-private"
+        vlan      = "ai"
+        dhcp      = true
+        tags      = ["terraform", "container", "hermes-agent", "chromium", "hindsight-client", "firecrawl-client"]
+      }
+    }
+  }
+
+  assert {
+    condition     = keys(local.hermes_agent_routes) == ["hermes-private", "hermes-private-webhooks"]
+    error_message = "an agent without the job API must keep its other routes and get none for the API"
   }
 }
 

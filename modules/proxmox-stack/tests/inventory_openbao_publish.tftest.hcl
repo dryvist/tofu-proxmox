@@ -61,7 +61,7 @@ override_module {
 variables {
   vm_ssh_public_key       = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyData test@example.test"
   proxmox_user            = "root"
-  proxmox_ssh_private_key = "-----BEGIN OPENSSH PRIVATE KEY-----\ntest\n-----END OPENSSH PRIVATE KEY-----"
+  proxmox_ssh_private_key = "-----BEGIN TEST SAMPLE-----\ntest\n-----END TEST SAMPLE-----"
   # Keep every fixture VLAN distinct inside the documentation ranges. Splunk
   # uses host 200, so its siem subnet remains the full /24.
   network_cidrs = {

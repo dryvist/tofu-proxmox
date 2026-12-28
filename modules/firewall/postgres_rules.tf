@@ -7,8 +7,9 @@
 # default-deny per-service allow model (openbao/s3/vectordb). The tighter
 # apps-VLAN-only source restriction (Nautobot is today's only consumer) is the
 # network-layer (tofu-unifi) inter-VLAN rule, which ships staged-disabled — the
-# guest firewall here is the live boundary. A database never calls out, so egress
-# is outbound-internal only (same as openbao/s3, no outbound_https).
+# guest firewall here is the live boundary. Egress is outbound-internal plus HTTPS
+# to Backblaze's published ranges, where pgBackRest keeps the offsite backup; no
+# other outside address is open (no outbound_https).
 
 locals {
   postgres_consumer_clusters = {
@@ -21,7 +22,7 @@ locals {
 
   postgres_consumer_group_names = {
     for cluster in keys(local.postgres_consumer_clusters) :
-    cluster => "pg-cons-${substr(sha256(cluster), 0, 12)}"
+    cluster => "pg-cons-${substr(sha256(cluster), 0, 10)}"
   }
 
   postgres_services_rules = concat([
@@ -41,6 +42,10 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "postgres
     precondition {
       condition     = contains(keys(var.postgres_container_ids), each.key)
       error_message = "database_consumers.cluster '${each.key}' must match a PostgreSQL guest key."
+    }
+    precondition {
+      condition     = length(local.postgres_consumer_group_names[each.key]) <= 18
+      error_message = "Security group name '${local.postgres_consumer_group_names[each.key]}' is longer than the 18 characters Proxmox allows."
     }
   }
 
@@ -124,6 +129,15 @@ resource "proxmox_virtual_environment_firewall_rules" "postgres_container" {
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
     comment        = "Outbound to internal only"
+  }
+
+  rule {
+    type    = "out"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "443"
+    dest    = join(",", var.backblaze_cidrs)
+    comment = "HTTPS to Backblaze (offsite backup repository)"
   }
 
   depends_on = [proxmox_virtual_environment_firewall_options.postgres_container]

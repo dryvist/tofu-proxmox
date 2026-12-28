@@ -65,18 +65,8 @@ module "firewall" {
   container_ids_in_scope = local.firewall_container_ids_in_scope
   vm_ids_in_scope        = local.firewall_vm_ids_in_scope
 
-  splunk_vm_ids = merge(
-    {
-      for k, v in var.vms : k => v.vm_id
-      if contains(try(v.tags, []), local.firewall_container_tags.splunk)
-    },
-    var.manage_shared ? { "splunk-vm" = module.splunk_vm[0].vm_id } : {}
-  )
-
-  splunk_container_ids = {
-    for k, v in var.containers : k => v.vm_id
-    if contains(try(v.tags, []), local.firewall_container_tags.splunk)
-  }
+  splunk_vm_ids        = local.splunk_vm_ids
+  splunk_container_ids = local.splunk_container_ids
 
   # Pipeline containers: HAProxy (haproxy tag) and Cribl Edge (cribl + edge tags)
   # These receive syslog and NetFlow data from network devices
@@ -104,6 +94,7 @@ module "firewall" {
 
   # Pepper can reach the cache guest networks used to publish package URLs.
   package_cache_destinations = local.cache_proxy_firewall_destinations
+  image_cache_destinations   = local.image_cache_firewall_destinations
 
   # Git mirror containers: only ingress proxies reach either listener.
   git_mirror_container_ids = local.git_mirror_container_ids
