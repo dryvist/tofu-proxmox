@@ -23,14 +23,14 @@ module "stack" {
   domain                  = local.deployment.domain
   external_ingress        = try(local.deployment.external_ingress, {})
   proxmox_ingress         = try(local.deployment.proxmox_ingress, null)
-  public_ingress          = try(local.deployment.public_ingress, null)
+  public_ingress          = local.public_ingress
   environment             = try(local.deployment.environment, "homelab")
   llm_gpu_engine          = try(local.deployment.llm_gpu_engine, "llama_cpp")
   # Install-media object prefix. Optional because most applies never touch a
   # template build; when the key is absent the module's placeholder default
   # fails at download time (unresolvable host) rather than fetching the wrong
   # file, and every object is sha256-pinned regardless.
-  iso_base_url = try(local.deployment.iso_base_url, "https://s3.example.com/isos")
+  iso_base_url = try(local.deployment.iso_base_url, null)
   # Heavy-tier LLM serving host: a tofu-unifi reservation rather than a PVE
   # guest, so it has no vm_id to derive an address from and must be described
   # explicitly. Optional (try/"") because most applies have nothing to do with

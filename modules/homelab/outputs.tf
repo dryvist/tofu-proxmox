@@ -74,6 +74,10 @@ output "deployment" {
   description = "The decoded desired state"
   value       = local.deployment
 }
+output "public_ingress" {
+  description = "Public ingress settings of the desired state. Null when public ingress is off."
+  value       = local.public_ingress
+}
 output "containers_desired" {
   description = "Declared and generated containers of the desired state, before the group selection"
   value       = local.containers

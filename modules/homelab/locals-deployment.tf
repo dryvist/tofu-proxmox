@@ -1,5 +1,6 @@
 locals {
-  deployment = jsondecode(local.deployment_body)
+  deployment     = jsondecode(local.deployment_body)
+  public_ingress = try(local.deployment.public_ingress, null)
 
   openbao_cluster         = try(local.deployment.openbao_cluster, {})
   openbao_cluster_enabled = try(local.openbao_cluster.enabled, false)
