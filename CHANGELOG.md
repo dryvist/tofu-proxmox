@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.108.0](https://github.com/dryvist/tofu-proxmox/compare/v3.107.0...v3.108.0) (2026-12-28)
+
+
+### Features
+
+* **schema:** require every guest to say whether it holds growing data ([#1742](https://github.com/dryvist/tofu-proxmox/issues/1742)) ([568608c](https://github.com/dryvist/tofu-proxmox/commit/568608cf29f035b60083966eedbab8095f40f5e5))
+
 ## [3.107.0](https://github.com/dryvist/tofu-proxmox/compare/v3.106.0...v3.107.0) (2026-12-28)
 
 
