@@ -1460,6 +1460,7 @@ run "unused_hermes_route_is_left_out" {
     containers = {
       "hermes-private" = {
         vm_id     = 307
+        group     = "hermes"
         node_name = "proxmox-1"
         hostname  = "hermes-private"
         vlan      = "ai"
