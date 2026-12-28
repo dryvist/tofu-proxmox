@@ -257,7 +257,7 @@ module "firewall" {
   # AI VLAN CIDR — least-privilege source scope for the Cribl Edge OTLP ingest.
   ai_network = local.ai_network
   # Per-VLAN CIDR map for zero-trust rule source scoping (staged disabled).
-  network_cidrs = nonsensitive(var.network_cidrs)
+  network_cidrs = local.firewall_network_cidrs
 
   splunk_subnet_sources     = var.splunk_subnet_sources
   splunk_web_sources        = var.splunk_web_sources

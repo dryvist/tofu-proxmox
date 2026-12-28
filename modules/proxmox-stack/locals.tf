@@ -83,6 +83,12 @@ locals {
   # list must flow into firewall rule attributes; the full map stays sensitive.
   internal_networks = nonsensitive(distinct(values(var.network_cidrs)))
 
+  # Named rule sources. Isolated networks resolve here and stay out of internal_networks.
+  firewall_network_cidrs = merge(
+    nonsensitive(var.network_cidrs),
+    { for name, network in var.isolated_networks : name => network.cidr },
+  )
+
   # Management network for the host firewall module: the compute VLAN CIDR
   # (Proxmox hosts live on compute). Inter-VLAN policy is enforced at UniFi;
   # the Proxmox host firewall keeps host-local protection only.
