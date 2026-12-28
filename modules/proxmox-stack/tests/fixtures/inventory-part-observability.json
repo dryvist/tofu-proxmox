@@ -1,0 +1,29 @@
+{
+  "containers": {
+    "logging-a": {
+      "id": 182,
+      "node_name": "proxmox-1",
+      "description": "",
+      "tags": [
+        "group-observability"
+      ],
+      "pool_id": null,
+      "mac_address": "00:00:5e:00:53:52"
+    }
+  },
+  "vms": {},
+  "splunk_vms": {
+    "splunk": {
+      "vm_id": 200,
+      "name": "splunk-vm",
+      "ip_address": "192.168.40.200",
+      "disks": [
+        {
+          "datastore": "fast-splunk",
+          "path": "vm-200-disk-1",
+          "interface": "virtio2"
+        }
+      ]
+    }
+  }
+}
