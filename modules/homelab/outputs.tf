@@ -53,6 +53,12 @@ output "ansible_inventory" {
   description = "Structured inventory for Ansible consumption"
   value       = module.stack.ansible_inventory
 }
+
+output "inventory_parts" {
+  description = "The inventory parts read for excluded groups, with the time their live facts last changed"
+  value       = module.stack.inventory_parts
+}
+
 output "rack_servers" {
   description = "Rack-server identity and inventory grouping"
   value       = module.stack.rack_servers

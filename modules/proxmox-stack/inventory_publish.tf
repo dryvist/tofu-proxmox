@@ -2,7 +2,8 @@
 #
 # `tofu apply` is the publish boundary: this resource stores the inventory in
 # OpenBao KV alongside the existing RustFS object. An instance that owns only
-# some groups publishes nothing: consumers expect every guest in one document.
+# some groups publishes no inventory, only its part (inventory_parts.tf):
+# consumers expect every guest in one document.
 resource "vault_kv_secret_v2" "ansible_inventory" {
   mount     = var.inventory_kv_mount
   name      = var.inventory_kv_name
@@ -88,7 +89,7 @@ resource "vault_kv_secret_v2" "ansible_inventory" {
       error_message = "One or more docker VMs have an empty ip/node/hostname/vmid in the inventory. Inspect module.vms output and the docker-tag filter."
     }
     precondition {
-      condition = !local.splunk_vm_in_scope || (
+      condition = (
         length(local.ansible_inventory.splunk_vm) > 0 &&
         alltrue([
           for k, v in local.ansible_inventory.splunk_vm :
@@ -102,7 +103,7 @@ resource "vault_kv_secret_v2" "ansible_inventory" {
       error_message = "splunk_vm is empty or malformed — the schema requires at least one entry with ip/node/hostname/vmid set and ansible_connection = \"ssh\". Inspect module.splunk_vm output."
     }
     precondition {
-      condition = !local.splunk_vm_in_scope || alltrue([
+      condition = alltrue([
         for tier in ["fast", "bulk"] :
         can(local.ansible_inventory.splunk_storage[tier]) &&
         try(local.ansible_inventory.splunk_storage[tier].datastore_id, "") != "" &&
