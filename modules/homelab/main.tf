@@ -30,7 +30,7 @@ module "stack" {
   # template build; when the key is absent the module's placeholder default
   # fails at download time (unresolvable host) rather than fetching the wrong
   # file, and every object is sha256-pinned regardless.
-  iso_base_url = try(local.deployment.iso_base_url, "https://s3.example.com/isos")
+  iso_base_url = try(local.deployment.iso_base_url, null)
   # Heavy-tier LLM serving host: a tofu-unifi reservation rather than a PVE
   # guest, so it has no vm_id to derive an address from and must be described
   # explicitly. Optional (try/"") because most applies have nothing to do with
