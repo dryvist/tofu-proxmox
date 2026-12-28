@@ -132,7 +132,7 @@ run "agent_owned_cribl_requires_a_host" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
     }
     agents = {
       "agent-example-1" = {
@@ -149,9 +149,9 @@ run "agent_owned_cribl_rejects_a_dhcp_stream_host" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
       "cribl-dhcp-example" = {
-        vm_id = 241, node_name = "node-example", vlan = "apps", dhcp = true, tags = ["cribl", "stream"]
+        vm_id = 241, group = "proxmox", node_name = "node-example", vlan = "apps", dhcp = true, tags = ["cribl", "stream"]
       }
     }
     agents = {
@@ -169,13 +169,13 @@ run "agent_system_hosts_use_pinned_addresses" {
 
   variables {
     containers = {
-      "agent-example-1" = { vm_id = 240, node_name = "node-example", vlan = "apps" }
+      "agent-example-1" = { vm_id = 240, group = "proxmox", node_name = "node-example", vlan = "apps" }
       "splunk-pinned-example" = {
-        vm_id     = 242, node_name = "node-example", vlan = "siem", tags = ["splunk"]
+        vm_id     = 242, group = "proxmox", node_name = "node-example", vlan = "siem", tags = ["splunk"]
         ip_config = { ipv4_address = "203.0.113.42/24" }
       }
       "cribl-pinned-example" = {
-        vm_id     = 1234567, node_name = "node-example", vlan = "apps", tags = ["cribl", "stream"]
+        vm_id     = 1234567, group = "proxmox", node_name = "node-example", vlan = "apps", tags = ["cribl", "stream"]
         ip_config = { ipv4_address = "203.0.113.43/24" }
       }
     }
