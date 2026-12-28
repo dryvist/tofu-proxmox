@@ -23,7 +23,7 @@ module "stack" {
   domain                  = local.deployment.domain
   external_ingress        = try(local.deployment.external_ingress, {})
   proxmox_ingress         = try(local.deployment.proxmox_ingress, null)
-  public_ingress          = try(local.deployment.public_ingress, null)
+  public_ingress          = local.public_ingress
   environment             = try(local.deployment.environment, "homelab")
   llm_gpu_engine          = try(local.deployment.llm_gpu_engine, "llama_cpp")
   # Install-media object prefix. Optional because most applies never touch a
