@@ -5,9 +5,9 @@ variable "guests_tiers" {
 
   validation {
     condition = var.guests_tiers == null || alltrue([
-      for t in coalesce(var.guests_tiers, []) : contains(["logging", "media", "ai", "apps", "infrastructure", "platform"], t)
+      for t in coalesce(var.guests_tiers, []) : contains(["logging", "media", "ai", "apps", "hermes", "infrastructure", "platform"], t)
     ])
-    error_message = "guests_tiers must be null or a list of logging, media, ai, apps, infrastructure or platform."
+    error_message = "guests_tiers must be null or a list of logging, media, ai, apps, hermes, infrastructure or platform."
   }
 }
 
@@ -19,9 +19,9 @@ variable "excluded_guests_tiers" {
 
   validation {
     condition = alltrue([
-      for t in var.excluded_guests_tiers : contains(["logging", "media", "ai", "apps", "infrastructure", "platform"], t)
+      for t in var.excluded_guests_tiers : contains(["logging", "media", "ai", "apps", "hermes", "infrastructure", "platform"], t)
     ])
-    error_message = "excluded_guests_tiers must be a list of logging, media, ai, apps, infrastructure or platform."
+    error_message = "excluded_guests_tiers must be a list of logging, media, ai, apps, hermes, infrastructure or platform."
   }
 }
 

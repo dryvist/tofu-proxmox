@@ -83,10 +83,10 @@ provider "proxmox" {
 module "homelab" {
   source = "./modules/proxmox-stack"
 
-  # Apps owns new guests; existing guests need reviewed state transfer via
+  # Apps and Hermes own new guests; existing guests need reviewed state transfer via
   # Terrakube (AGENTS.md), with zero unexpected destroys or replacements.
   # Pass the complete guest maps so cross-tier addressing and ingress still resolve.
-  excluded_guests_tiers = ["apps"]
+  excluded_guests_tiers = ["apps", "hermes"]
 
   acme_accounts           = try(local.deployment.acme_accounts, {})
   acme_certificates       = try(local.deployment.acme_certificates, {})

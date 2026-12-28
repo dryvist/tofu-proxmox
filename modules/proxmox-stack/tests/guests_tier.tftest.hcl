@@ -100,6 +100,23 @@ variables {
       node_name = "proxmox-1"
       vlan      = "apps"
     }
+    "hermes-legacy" = {
+      vm_id     = 999998
+      node_name = "example-node"
+      vlan      = "ai"
+      tier      = "ai"
+      dhcp      = true
+      tags      = ["hermes-agent"]
+    }
+    "hermes-hub" = {
+      vm_id        = 999999
+      node_name    = "example-node"
+      vlan         = "ai"
+      tier         = "hermes"
+      dhcp         = true
+      unprivileged = true
+      tags         = ["hermes-agent"]
+    }
   }
   vms = {
     "apps-vm" = {
@@ -120,12 +137,12 @@ run "defaults_keep_all_fixture_guests_and_shared_resources" {
   command = plan
 
   assert {
-    condition     = length(output.containers) == 5 && length(output.vms) == 2
+    condition     = length(output.containers) == 7 && length(output.vms) == 2
     error_message = "Default scope must keep every guest, including apps and unclassified guests."
   }
 
   assert {
-    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,unclassified,vikunja" && join(",", sort(keys(output.ansible_inventory.vms))) == "apps-vm,legacy-vm"
+    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "hermes-hub,hermes-legacy,logging-a,media-a,media-b,unclassified,vikunja" && join(",", sort(keys(output.ansible_inventory.vms))) == "apps-vm,legacy-vm"
     error_message = "Default published inventory must retain every fixture container and VM, including unclassified guests."
   }
 
@@ -135,21 +152,29 @@ run "defaults_keep_all_fixture_guests_and_shared_resources" {
   }
 }
 
-run "legacy_scope_excludes_only_apps_and_keeps_shared" {
+run "default_root_excludes_apps_and_hermes_and_keeps_shared" {
   command = plan
 
   variables {
-    excluded_guests_tiers = ["apps"]
+    excluded_guests_tiers = ["apps", "hermes"]
+    agents = {
+      "hermes-hub" = {
+        name           = "hermes-hub"
+        display        = "Example Hermes"
+        purpose        = "Example web page"
+        webapp_enabled = true
+      }
+    }
   }
 
   assert {
-    condition     = join(",", sort(keys(output.containers))) == "logging-a,media-a,media-b,unclassified" && join(",", keys(output.vms)) == "legacy-vm"
-    error_message = "The legacy scope must exclude only explicitly apps-owned containers and VMs."
+    condition     = join(",", sort(keys(output.containers))) == "hermes-legacy,logging-a,media-a,media-b,unclassified" && join(",", keys(output.vms)) == "legacy-vm" && output.guest_tiers["hermes-legacy"] == "ai"
+    error_message = "The default root must exclude apps and Hermes guests while retaining legacy guests."
   }
 
   assert {
-    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "logging-a,media-a,media-b,unclassified" && join(",", keys(output.ansible_inventory.vms)) == "legacy-vm" && join(",", keys(output.ansible_inventory.splunk_vm)) == "splunk"
-    error_message = "Legacy published inventory must exclude only apps-owned guest records while preserving unclassified and shared guests."
+    condition     = join(",", sort(keys(output.ansible_inventory.containers))) == "hermes-legacy,logging-a,media-a,media-b,unclassified" && join(",", keys(output.ansible_inventory.vms)) == "legacy-vm" && join(",", keys(output.ansible_inventory.splunk_vm)) == "splunk"
+    error_message = "Default published inventory must exclude apps and Hermes guest records while preserving unclassified and shared guests."
   }
 
   assert {
@@ -165,6 +190,15 @@ run "legacy_scope_excludes_only_apps_and_keeps_shared" {
   assert {
     condition     = one([for route in output.ansible_inventory.ingress : route.ip if route.name == "vikunja"]) == local.container_address["vikunja"]
     error_message = "Shared published ingress must retain the backend address of an apps-owned guest."
+  }
+
+  assert {
+    condition = (
+      sort(keys(output.ansible_inventory.hermes_agents)) == ["hermes-hub", "hermes-legacy"] &&
+      one([for route in output.ansible_inventory.ingress : route if route.name == "hermes-hub"]).port == local.pipeline_constants.service_ports.hermes_webapp &&
+      one([for route in output.ansible_inventory.ingress : route if route.name == "hermes-hub"]).sso == false
+    )
+    error_message = "The shared inventory must retain Hermes agent inventory and the Webapp route for an excluded Hermes guest."
   }
 }
 
@@ -193,6 +227,54 @@ run "apps_scope_is_exclusive" {
   }
 }
 
+run "hermes_scope_creates_only_hermes_guests_without_shared_resources" {
+  command = plan
+
+  variables {
+    guests_tiers  = ["hermes"]
+    inventory_key = "ansible_inventory/hermes.json"
+    manage_shared = false
+    agents = {
+      "hermes-hub" = {
+        name           = "hermes-hub"
+        display        = "Example Hermes"
+        purpose        = "Example web page"
+        webapp_enabled = true
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      keys(module.containers[0].container_details) == ["hermes-hub"] &&
+      keys(output.containers) == ["hermes-hub"] &&
+      length(output.vms) == 0 &&
+      output.guest_tiers["hermes-hub"] == "hermes" &&
+      output.guest_tiers["hermes-legacy"] == "ai"
+    )
+    error_message = "Hermes scope must create only the new Hermes guest and preserve the existing agent tier."
+  }
+
+  assert {
+    condition = (
+      keys(output.ansible_inventory.containers) == ["hermes-hub"] &&
+      length(output.ansible_inventory.vms) == 0 &&
+      aws_s3_object.ansible_inventory.key == "ansible_inventory/hermes.json"
+    )
+    error_message = "The Hermes inventory object must publish only its scoped guest records."
+  }
+
+  assert {
+    condition = (
+      length(proxmox_download_file.debian_cloudimg) == 0 &&
+      length(module.splunk_vm) == 0 &&
+      length(module.pools) == 0 &&
+      length(module.storage) == 0
+    )
+    error_message = "The Hermes root must not create shared resources."
+  }
+}
+
 run "empty_exclusion_keeps_every_guest" {
   command = plan
 
@@ -201,7 +283,7 @@ run "empty_exclusion_keeps_every_guest" {
   }
 
   assert {
-    condition     = length(output.containers) == 5 && length(output.vms) == 2
+    condition     = length(output.containers) == 7 && length(output.vms) == 2
     error_message = "An empty exclusion list must not remove any guest."
   }
 }

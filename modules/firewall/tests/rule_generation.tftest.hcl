@@ -2120,6 +2120,36 @@ run "legacy_hermes_denies_owned_systems_first" {
   }
 }
 
+run "scoped_hermes_agent_has_guest_firewall_without_shared_groups" {
+  command = plan
+
+  variables {
+    manage_shared               = false
+    container_ids_in_scope      = ["999999"]
+    hermes_agent_container_ids  = { "hermes-hub" = 999999, "other-agent" = 999998 }
+    hermes_webapp_container_ids = { "hermes-hub" = 999999 }
+  }
+
+  assert {
+    condition = (
+      keys(proxmox_virtual_environment_firewall_options.hermes_agent_container) == ["hermes-hub"] &&
+      keys(proxmox_virtual_environment_firewall_rules.hermes_agent_container) == ["hermes-hub"] &&
+      proxmox_virtual_environment_firewall_options.hermes_agent_container["hermes-hub"].container_id == 999999 &&
+      proxmox_virtual_environment_firewall_options.hermes_agent_container["hermes-hub"].dhcp
+    )
+    error_message = "Only the in-scope Hermes guest must receive its DHCP-enabled guest firewall resources."
+  }
+
+  assert {
+    condition = (
+      length(proxmox_virtual_environment_cluster_firewall.main) == 0 &&
+      length(proxmox_virtual_environment_cluster_firewall_security_group.hermes_webhook_services) == 0 &&
+      length(proxmox_virtual_environment_cluster_firewall_security_group.hermes_webapp_services) == 0
+    )
+    error_message = "The Hermes root must leave cluster firewall and shared Hermes groups to the shared owner."
+  }
+}
+
 run "empty_agent_roster_creates_no_agent_firewall_objects" {
   command = plan
 
