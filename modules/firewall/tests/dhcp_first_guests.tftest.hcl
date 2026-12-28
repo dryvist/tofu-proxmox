@@ -30,7 +30,7 @@ variables {
       agentgateway_admin        = 15000, agentgateway_metrics = 15020, hermes_webhook = 8644
       hermes_api                = 8642, hermes_a2a = 9901, hermes_dashboard = 8080, hermes_ui_workspace = 3000
       hermes_ui_mission_control = 3001, herdr_relay_ws = 8375, orca_server = 6768
-      hermes_webapp             = 9120, n8n_web = 5678, crawl4ai_api = 11235, hatchet_web = 8090, hatchet_grpc = 7072, hatchet_health = 8733
+      hermes_webapp             = 9120, n8n_web = 5678, crawl4ai_api = 11235, searxng_api = 8080, vpn_exit_proxy = 8888, hatchet_web = 8090, hatchet_grpc = 7072, hatchet_health = 8733
       dify_web                  = 80, langflow_web = 7860
       langfuse_web              = 3000, phoenix_web = 6006, phoenix_grpc = 4317, phoenix_metrics = 9090
       phoenix_postgres_exporter = 9187

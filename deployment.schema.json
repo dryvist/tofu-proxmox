@@ -338,7 +338,9 @@
       },
       "additionalProperties": {
         "type": "object",
-        "required": ["group"],
+        "required": ["group", "stateful"],
+        "if": { "required": ["stateful"], "properties": { "stateful": { "const": true } } },
+        "then": { "required": ["additional_disks"], "properties": { "additional_disks": { "minItems": 1 } } },
         "additionalProperties": true,
         "properties": {
           "group": { "$ref": "#/definitions/guest_group" },
@@ -346,7 +348,6 @@
           "hdd_reason": { "type": "string", "minLength": 1, "description": "Why a guest averaging 1 MB/s or more belongs on a hard-disk pool; without it the plan fails (guest-disk-placement.tf)." },
           "stateful": {
             "type": "boolean",
-            "default": false,
             "description": "Whether the VM holds growing data. When true, declare at least one additional disk separate from the OS disk."
           }
         }
@@ -615,15 +616,17 @@
         "hostname",
         "vlan",
         "node_name",
-        "group"
+        "group",
+        "stateful"
       ],
+      "if": { "required": ["stateful"], "properties": { "stateful": { "const": true } } },
+      "then": { "required": ["mount_points"], "properties": { "mount_points": { "minItems": 1 } } },
       "additionalProperties": true,
       "properties": {
         "cpu_vendor": { "type": "string", "enum": ["amd", "intel"] },
         "cpu_profile": { "type": "string", "enum": ["standard", "critical"] },
         "stateful": {
           "type": "boolean",
-          "default": false,
           "description": "Whether the container holds growing data. When true, declare at least one mount point separate from the root disk."
         },
         "group": { "$ref": "#/definitions/guest_group" },

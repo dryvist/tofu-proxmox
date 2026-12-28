@@ -20,6 +20,9 @@ locals {
     "hermes-agent" = "hermes"
   }
 
+  # Generated routes left out because the agent does not run that surface.
+  hermes_routes_unused = ["hermes-private-api"]
+
   # Agent display name for the board. coalesce, not a try chain: an unset
   # optional attribute is null, which try returns rather than falling through.
   hermes_route_agent_name = {
@@ -68,7 +71,7 @@ locals {
   # webhook receiver and the job API opt out: their callers are machines that
   # authenticate natively (HMAC signature / bearer token) and cannot complete a
   # browser login.
-  hermes_agent_routes = merge([
+  hermes_agent_routes = { for name, route in merge([
     for k, _ in local.hermes_agent_route_container_ids : {
       # The host root stays on the dashboard unless the roster opts this agent
       # into Hermes Webapp. Webapp handles OIDC itself; mobile cannot pass
@@ -103,7 +106,7 @@ locals {
         sso      = false # bearer-authenticated job API
       }
     }
-  ]...)
+  ]...) : name => route if !contains(local.hermes_routes_unused, name) }
 
   # Every Hermes agent's OpenAI-compatible endpoint, published to the Ansible
   # inventory. This is what lets ONE Open WebUI be the single pane over every

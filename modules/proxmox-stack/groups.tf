@@ -1,9 +1,8 @@
 # Every guest belongs to one group. The names, the tag format and the refusal of
 # any other name live in the shared module; this file only hands it the guests.
 module "groups" {
-  #checkov:skip=CKV_TF_1:our own modules follow their major version tag
-  #checkov:skip=CKV_TF_2:our own modules follow their major version tag
-  source = "git::https://github.com/jpe-ansible/homelab-contracts.git//tofu/modules/groups?ref=v5"
+  # Pinned to the v5.118.0 commit.
+  source = "git::https://github.com/jpe-ansible/homelab-contracts.git//tofu/modules/groups?ref=7c4d5c2e32334104a4025c04676d99bbe183b726"
 
   guests = merge(
     { for k, v in var.containers : k => v.group },

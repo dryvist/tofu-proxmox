@@ -1,18 +1,20 @@
-# Crawl4AI API firewall. Keep its API port in a dedicated security group so
-# the shared AI-orchestration group does not expose it to all internal sources.
+# Crawl4AI and SearXNG API firewall: both read the web and share one guest. Keep
+# their ports in a dedicated security group so the shared AI-orchestration group
+# does not expose them to all internal sources.
 # Outbound traffic uses the shared ai-proxied profile, so page fetches leave
 # only through the forward proxy.
 
 locals {
   crawl4ai_services_rules = [
     { proto = "tcp", dport = tostring(local.svc_ports.crawl4ai_api), source = local.ai_src, comment = "Crawl4AI API from the AI VLAN ingress source only" },
+    { proto = "tcp", dport = tostring(local.svc_ports.searxng_api), source = local.ai_src, comment = "SearXNG search API from the AI VLAN only" },
   ]
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "crawl4ai_services" {
   count   = var.manage_shared ? 1 : 0
   name    = "crawl4ai-svc"
-  comment = "Crawl4AI API (${local.svc_ports.crawl4ai_api}) from the AI VLAN ingress source only"
+  comment = "Crawl4AI (${local.svc_ports.crawl4ai_api}) and SearXNG (${local.svc_ports.searxng_api}) APIs from the AI VLAN ingress source only"
 
   dynamic "rule" {
     for_each = local.crawl4ai_services_rules

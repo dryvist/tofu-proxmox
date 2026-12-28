@@ -38,7 +38,8 @@ variables {
       raw_cache           = 8081
       zot_web             = 5000
       # Agent-plane egress forward proxy (referenced by ai_proxied/squid rules)
-      squid_proxy = 3128
+      squid_proxy    = 3128
+      vpn_exit_proxy = 8888
       # Object storage (RustFS) — referenced by s3_services_rules
       object_storage_s3      = 9000
       object_storage_console = 9001
@@ -109,6 +110,7 @@ variables {
       # AI orchestration + observability (referenced by ai_orchestration rules)
       n8n_web                   = 5678
       crawl4ai_api              = 11235
+      searxng_api               = 8080
       hatchet_web               = 8090
       hatchet_grpc              = 7072
       hatchet_health            = 8733
@@ -346,6 +348,14 @@ run "crawl4ai_api_rule_uses_ingress_source_and_stays_out_of_shared_group" {
       ] == ["crawl4ai-svc"]
     )
     error_message = "Crawl4AI must use its dedicated group for the shared API port, allow only the AI VLAN ingress source, and stay out of the shared orchestration group."
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_cluster_firewall_security_group.crawl4ai_services[0].rule : rule.source
+      if rule.dport == tostring(var.pipeline_constants.service_ports.searxng_api)
+    ] == [local.ai_src]
+    error_message = "The SearXNG port must be open to the AI VLAN only."
   }
 
   assert {
@@ -1541,6 +1551,7 @@ run "package_cache_security_group_name_respects_proxmox_limit" {
 
   variables {
     hermes_pepper_container_ids = { pepper = 240 }
+    agent_ingress_vip           = "192.0.2.9"
   }
 
   assert {
@@ -1583,6 +1594,18 @@ run "ai_proxied_egress_has_no_wan_and_routes_via_squid" {
 
 run "squid_proxy_service_is_ai_vlan_scoped" {
   command = plan
+
+  variables {
+    squid_proxy_container_ids = { proxy = 230 }
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_firewall_rules.squid_proxy_container["proxy"].rule : [rule.type, rule.dport, rule.dest]
+      if rule.dport != null && rule.dport != ""
+    ] == [["out", tostring(var.pipeline_constants.service_ports.vpn_exit_proxy), var.ai_network]]
+    error_message = "The proxy's only direct rule must reach the VPN exit port on the ai VLAN."
+  }
 
   # The proxy must not be reachable from all of internal — only the agent VLAN,
   # or anything on the estate could borrow it as an open relay.
@@ -1680,28 +1703,37 @@ run "hindsight_metrics_rule_inert_without_scraper" {
   }
 }
 
-run "agentgateway_metrics_rule_tracks_constant_and_scraper_src" {
+run "agentgateway_admin_and_stats_answer_ingress_and_scraper_only" {
   command = plan
 
   variables {
     internal_networks              = ["192.168.10.0/24", "192.168.20.0/24"]
+    hermes_webapp_ingress_src      = "192.0.2.10,192.0.2.11"
     prometheus_scraper_trusted_src = "192.168.20.30"
   }
 
-  # proxy + admin + metrics(internal) + the dedicated metrics-from-scraper rule.
+  # The stats port is also the health check of the ingress routes.
   assert {
-    condition     = length(local.agentgateway_services_rules) == 4
-    error_message = "agentgateway_services_rules must be exactly 4 (proxy, admin, metrics, metrics-from-scraper), got ${length(local.agentgateway_services_rules)}"
+    condition = { for r in local.agentgateway_services_rules : r.dport => r.source... } == {
+      tostring(var.pipeline_constants.service_ports.agentgateway_proxy)   = [local.internal_src]
+      tostring(var.pipeline_constants.service_ports.agentgateway_admin)   = [var.hermes_webapp_ingress_src]
+      tostring(var.pipeline_constants.service_ports.agentgateway_metrics) = [var.hermes_webapp_ingress_src, var.prometheus_scraper_trusted_src]
+    }
+    error_message = "agentgateway: proxy from internal, admin from the ingress, stats from the ingress and the scraper; got ${jsonencode(local.agentgateway_services_rules)}"
+  }
+}
+
+run "agentgateway_admin_and_stats_have_no_rule_without_a_source" {
+  command = plan
+
+  variables {
+    hermes_webapp_ingress_src      = ""
+    prometheus_scraper_trusted_src = ""
   }
 
   assert {
-    condition     = local.agentgateway_services_rules[3].dport == tostring(var.pipeline_constants.service_ports.agentgateway_metrics)
-    error_message = "agentgateway metrics rule must track service_ports.agentgateway_metrics, got '${local.agentgateway_services_rules[3].dport}'"
-  }
-
-  assert {
-    condition     = local.agentgateway_services_rules[3].source == var.prometheus_scraper_trusted_src
-    error_message = "agentgateway metrics rule source must be var.prometheus_scraper_trusted_src, got '${local.agentgateway_services_rules[3].source}'"
+    condition     = [for r in local.agentgateway_services_rules : r.dport] == [tostring(var.pipeline_constants.service_ports.agentgateway_proxy)]
+    error_message = "a rule without a source accepts the port from anywhere, so it must be omitted"
   }
 }
 

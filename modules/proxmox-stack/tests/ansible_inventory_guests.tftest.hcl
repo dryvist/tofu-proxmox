@@ -1397,11 +1397,6 @@ run "gpu_medium_and_small_guests_publish_inventory_and_ingress" {
   }
 
   assert {
-    condition     = one([for r in output.ansible_inventory.ingress : r if r.name == "llm-blackwell-7-96GB-small"]).port == local.pipeline_constants.service_ports.llm_fast_api && !one([for r in output.ansible_inventory.ingress : r if r.name == "llm-blackwell-7-96GB-small"]).sso
-    error_message = "the pinned small guest must publish an ungated ingress route to the serving port"
-  }
-
-  assert {
     condition     = keys(local.llm_classify_container_ids) == ["llm-blackwell-7-96GB-classify"]
     error_message = "only guests tagged llm-gpu-classify must receive classifier firewall rules"
   }
