@@ -37,6 +37,7 @@ locals {
   # internal covers both the admin UI and Cribl's trace push from the pipeline VLAN.
   langfuse_services_rules = [
     { proto = "tcp", dport = tostring(local.svc_ports.langfuse_web), source = local.internal_src, comment = "Langfuse web + OTLP ingest (TCP ${local.svc_ports.langfuse_web}) from internal" },
+    { proto = "tcp", dport = tostring(local.svc_ports.langfuse_redis_exporter), source = var.prometheus_scraper_trusted_src, comment = "Langfuse queue metrics (TCP ${local.svc_ports.langfuse_redis_exporter}) from the Prometheus scraper" },
   ]
 
   # Arize Phoenix — the Langfuse sibling. Web UI + OTLP/HTTP ingest share one

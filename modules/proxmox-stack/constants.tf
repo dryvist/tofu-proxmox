@@ -69,8 +69,8 @@ locals {
       hermes_webapp = 9120
       # hermes_api — the Hermes agent's inbound job-submission API (`hermes
       # gateway` api_server platform: POST /v1/runs, /api/jobs cron CRUD,
-      # bearer-authenticated). Traefik-fronted as https://hermes-api.<sub>;
-      # the sanctioned non-exec path to submit work to the agent.
+      # bearer-authenticated). The sanctioned non-exec path to submit work to the
+      # agent.
       hermes_api = 8642
       # hermes_a2a — the Hermes inbound A2A listener; agentgateway fronts it and
       # holds the bearer token the listener requires.
@@ -98,6 +98,7 @@ locals {
       phoenix_metrics = 9090
 
       phoenix_postgres_exporter = 9187
+      langfuse_redis_exporter   = 9121
       # ClickHouse (clickhouse + observability tags) — dedicated OLAP store for
       # the observability stack. clickhouse_http = HTTP query interface;
       # clickhouse_native = the native TCP client/replication protocol.
