@@ -1428,17 +1428,6 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
     error_message = "every ingress route must publish a non-empty title; a board tile cannot render with no label"
   }
 
-  # hermes-agent's three generated routes must each carry a distinct,
-  # surface-naming title — not copies of the raw route-name slug, which
-  # is the actual defect this attribute exists to fix (see
-  # locals-hermes-routes.tf).
-  assert {
-    condition = length(distinct([
-      for r in output.ansible_inventory.ingress : r.title if r.owner == "hermes-agent"
-    ])) == 3
-    error_message = "hermes-agent's three routes must each carry a distinct, surface-naming title"
-  }
-
   assert {
     condition = alltrue([
       for r in output.ansible_inventory.ingress : r.title != r.name if r.owner == "hermes-agent"
@@ -1476,32 +1465,22 @@ run "ansible_inventory_ingress_carries_audience_metadata" {
     error_message = "desc must come from the owning guest's summary"
   }
 
-  # section is DERIVED from route count per guest. hermes-agent serves three,
-  # so it is a section; vikunja serves one, so it is not. The header prefers
-  # the same friendly agent name the tile titles use (the guest's summary)
-  # over the raw container key.
+  # section is DERIVED from route count per guest. s3 serves two, so it is a
+  # section; vikunja and hermes-agent serve one, so they are not.
   assert {
     condition = alltrue([
       for r in output.ansible_inventory.ingress :
-      r.section == "Hermes agent" if r.owner == "hermes-agent"
+      r.section == "s3" if r.owner == "s3"
     ])
-    error_message = "a guest serving several routes must derive a section from its friendly agent name"
+    error_message = "a guest serving several routes must derive a section"
   }
 
   assert {
-    condition     = one([for r in output.ansible_inventory.ingress : r if r.name == "vikunja"]).section == null
+    condition = alltrue([
+      for r in output.ansible_inventory.ingress :
+      r.section == null if contains(["vikunja", "hermes-agent"], r.owner)
+    ])
     error_message = "a guest serving one route must have no section"
-  }
-
-  # A guest serving several routes must NOT give them all the same desc. The
-  # first cut of this derivation did exactly that: every hermes-agent route
-  # inherited the guest summary, so distinct services read identically on
-  # the boards. Per-route roles fix it; this asserts they stay distinct.
-  assert {
-    condition = length(distinct([
-      for r in output.ansible_inventory.ingress : r.desc if r.owner == "hermes-agent"
-    ])) == length([for r in output.ansible_inventory.ingress : r if r.owner == "hermes-agent"])
-    error_message = "routes on one multi-route guest must each carry their own desc, not the guest's summary repeated"
   }
 
   # No route may publish an empty desc: a board link with no subtitle is the

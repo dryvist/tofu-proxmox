@@ -123,6 +123,7 @@ variables {
       phoenix_grpc              = 4317
       phoenix_metrics           = 9090
       phoenix_postgres_exporter = 9187
+      langfuse_redis_exporter   = 9121
       clickhouse_http           = 8123
       clickhouse_native         = 9000
       clickhouse_metrics        = 9363
@@ -1876,6 +1877,20 @@ run "phoenix_postgres_exporter_rule_tracks_constant_and_internal_scope" {
   assert {
     condition     = local.phoenix_services_rules[3].source == local.internal_src
     error_message = "Phoenix database exporter rule must be scoped to internal networks"
+  }
+}
+
+run "langfuse_redis_exporter_rule_tracks_constant_and_scraper_scope" {
+  command = plan
+
+  assert {
+    condition     = local.langfuse_services_rules[1].proto == "tcp" && local.langfuse_services_rules[1].dport == tostring(var.pipeline_constants.service_ports.langfuse_redis_exporter)
+    error_message = "Langfuse queue metrics rule must be TCP and track service_ports.langfuse_redis_exporter"
+  }
+
+  assert {
+    condition     = local.langfuse_services_rules[1].source == var.prometheus_scraper_trusted_src
+    error_message = "Langfuse queue metrics must be scoped to the Prometheus scraper"
   }
 }
 

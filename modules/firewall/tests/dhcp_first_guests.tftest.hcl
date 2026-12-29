@@ -34,6 +34,7 @@ variables {
       dify_web                  = 80, langflow_web = 7860
       langfuse_web              = 3000, phoenix_web = 6006, phoenix_grpc = 4317, phoenix_metrics = 9090
       phoenix_postgres_exporter = 9187
+      langfuse_redis_exporter   = 9121
       clickhouse_http           = 8123, clickhouse_native = 9000, clickhouse_metrics = 9363, langgraph_api = 8124
       agent_chat_ui_web         = 3000, docling_serve_api = 5001, otel_traces_grpc = 4317
       otel_traces_http          = 4318, otel_metrics_grpc = 4327, otel_metrics_http = 4328

@@ -46,7 +46,7 @@ locals {
     openproject = { backend = "openproject", port = local.pipeline_constants.service_ports.openproject_web }
     prometheus  = { backend = "prometheus", port = local.pipeline_constants.service_ports.prometheus_web }
     # llm is fronted as a load-balanced router pool (llm_router_backends below).
-    chat   = { backend = "open-webui", port = local.pipeline_constants.service_ports.open_webui_web, title = "Open WebUI (all agents)" }
+    chat   = { backend = "open-webui", port = local.pipeline_constants.service_ports.open_webui_web, title = "Open WebUI" }
     qdrant = { backend = "qdrant", port = local.pipeline_constants.vector_db_ports.qdrant_http, sso = false, ui = true } # vector API for agents/MCP
     # llama-server web UI on the fast-tier serving guest (same port the router dials).
     llama = { backend = "llm-ada-lovelace-6X-16GB-embed", port = local.pipeline_constants.service_ports.llm_fast_api }
@@ -103,7 +103,6 @@ locals {
     immich       = { backend = "immich", port = local.pipeline_constants.service_ports.immich_web, sso = false, ui = true } # native OIDC; its mobile apps can't pass forwardAuth
     zot          = { backend = "registry", port = local.pipeline_constants.service_ports.zot_web }
     autobrr      = { backend = "download-vpn", port = local.pipeline_constants.service_ports.autobrr_web }
-    "idrac-kvm"  = { backend = "idrac-kvm", port = local.pipeline_constants.service_ports.idrac_kvm_web, public = false }
     # youtrack and leantime: own OIDC login and token-authenticated APIs, so no Authelia gate (sso = false).
     youtrack = { backend = "youtrack", port = local.pipeline_constants.service_ports.youtrack_web, sso = false, ui = true }
     leantime = { backend = "leantime", port = local.pipeline_constants.service_ports.leantime_web, sso = false, ui = true }
