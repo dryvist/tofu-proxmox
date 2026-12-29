@@ -98,6 +98,7 @@ locals {
       phoenix_metrics = 9090
 
       phoenix_postgres_exporter = 9187
+      langfuse_redis_exporter   = 9121
       # ClickHouse (clickhouse + observability tags) — dedicated OLAP store for
       # the observability stack. clickhouse_http = HTTP query interface;
       # clickhouse_native = the native TCP client/replication protocol.
