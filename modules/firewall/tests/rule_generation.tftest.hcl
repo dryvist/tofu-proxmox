@@ -553,6 +553,33 @@ run "object_storage_rules_track_constants_port" {
   }
 }
 
+run "gpu_serving_egress_logs_every_unnamed_target" {
+  command = plan
+
+  variables {
+    package_cache_destinations = ["192.168.60.0/24"]
+  }
+
+  assert {
+    condition = [
+      for rule in local.llm_fast_egress_rules :
+      "${rule.log} ${rule.proto} ${try(rule.dport, "any")} ${rule.dest == null ? "any" : rule.dest}"
+      ] == [
+      "nolog udp 53,123 192.168.50.0/24",
+      "nolog tcp 53 192.168.50.0/24",
+      "nolog tcp 3142 192.168.60.0/24",
+      "nolog tcp 3141 192.168.60.0/24",
+      "nolog tcp 4873 192.168.60.0/24",
+      "nolog tcp 8081 192.168.60.0/24",
+      "info tcp any 192.168.0.0/16",
+      "info udp any 192.168.0.0/16",
+      "info icmp any 192.168.0.0/16",
+      "info tcp 443 any",
+    ]
+    error_message = "Named targets come first; every internal target and HTTPS stay allowed with a log line."
+  }
+}
+
 run "llm_fast_trial_rule_tracks_service_port" {
   command = plan
 
