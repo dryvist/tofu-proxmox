@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.112.0](https://github.com/dryvist/tofu-proxmox/compare/v3.111.0...v3.112.0) (2026-12-29)
+
+
+### Features
+
+* **firewall:** let the metrics scraper read the Langfuse queue exporter ([#1752](https://github.com/dryvist/tofu-proxmox/issues/1752)) ([0a4c785](https://github.com/dryvist/tofu-proxmox/commit/0a4c78581565db1e6bcba712f53264304c3b35d5))
+
+
+### Bug Fixes
+
+* **ingress:** remove the unused console route ([#1753](https://github.com/dryvist/tofu-proxmox/issues/1753)) ([ea4d5e9](https://github.com/dryvist/tofu-proxmox/commit/ea4d5e95895cb5642be490632ce86b815f866c78))
+* remove the unused agent job and webhook routes ([#1738](https://github.com/dryvist/tofu-proxmox/issues/1738)) ([5c54f3d](https://github.com/dryvist/tofu-proxmox/commit/5c54f3df50f8db5caccb663b2f2cb6522422af6d))
+
 ## [3.111.0](https://github.com/dryvist/tofu-proxmox/compare/v3.110.0...v3.111.0) (2026-12-28)
 
 
