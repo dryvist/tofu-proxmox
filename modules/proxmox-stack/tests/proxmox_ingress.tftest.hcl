@@ -463,7 +463,6 @@ run "table_routes_are_private_and_keep_their_flags" {
     # satisfies the independent one-node-loss spread guard.
     containers = {
       authelia      = { vm_id = 998, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["authelia"] }
-      idrac-kvm     = { vm_id = 997, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["idrac-kvm"] }
       s3            = { vm_id = 996, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["s3"] }
       pbs           = { vm_id = 995, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true, tags = ["pbs"] }
       plex          = { vm_id = 2010, group = "proxmox", node_name = "test", vlan = keys(var.vlan_ids)[0], dhcp = true }

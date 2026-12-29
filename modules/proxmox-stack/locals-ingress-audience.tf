@@ -30,7 +30,6 @@ locals {
     immich          = "Immich photo and video backup"
     zot             = "Zot OCI container registry"
     autobrr         = "Autobrr download automation"
-    "idrac-kvm"     = "iDRAC HTML5 remote KVM viewer"
     zammad          = "Incident and ticket tracking"
     gatus           = "Gatus catalog synthetics (front-door + OIDC client checks)"
     "uptime-kuma"   = "Uptime Kuma keystone status page"

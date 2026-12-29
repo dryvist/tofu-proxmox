@@ -30,7 +30,6 @@ locals {
     pbs                  = "mgmt"
     healthchecks         = "mgmt"
     zot                  = "mgmt"
-    "idrac-kvm"          = "mgmt"
     proxmox              = "mgmt"
     openbao              = "mgmt"
     gatus                = "mgmt"
