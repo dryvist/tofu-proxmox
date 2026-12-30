@@ -266,6 +266,22 @@ run "hatchet_health_inbound_rule_is_ingress_only" {
   }
 }
 
+run "langgraph_ports_are_ingress_only" {
+  command = plan
+
+  variables {
+    hatchet_health_ingress_src = "192.0.2.10,192.0.2.11"
+  }
+
+  assert {
+    condition = alltrue([
+      for port in [var.pipeline_constants.service_ports.langgraph_api, var.pipeline_constants.service_ports.agent_chat_ui_web] :
+      [for rule in local.ai_orchestration_services_rules : rule.source if rule.dport == tostring(port)] == [var.hatchet_health_ingress_src]
+    ])
+    error_message = "Both LangGraph ports must accept only the ingress addresses."
+  }
+}
+
 run "hatchet_health_rule_omitted_without_ingress_src" {
   command = plan
 
