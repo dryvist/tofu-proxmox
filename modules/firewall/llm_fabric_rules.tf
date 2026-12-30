@@ -22,6 +22,18 @@ locals {
   ]
 }
 
+# GPU serving egress: named targets, then every other internal target and HTTPS
+# with one log line per new connection.
+locals {
+  llm_fast_egress_rules = concat(
+    [for rule in concat([
+      { proto = "udp", dport = "53,123", dest = var.ai_network, comment = "DNS and NTP" },
+      { proto = "tcp", dport = "53", dest = var.ai_network, comment = "DNS over TCP" },
+    ], local.package_cache_egress_rules) : merge(rule, { log = "nolog" })],
+    [for rule in concat(local.outbound_internal_rules, local.outbound_https_rules) : merge(rule, { log = "info" })],
+  )
+}
+
 # Security groups (kept here, not security_groups.tf, to stay under its size gate)
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "llm_router_services" {
@@ -168,14 +180,17 @@ resource "proxmox_virtual_environment_firewall_rules" "llm_fast_container" {
     }
   }
 
-  rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_internal[0].name, "outbound-internal")
-    comment        = "Outbound to internal (DNS, model/weight fetch via internal mirror)"
-  }
-
-  rule {
-    security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.outbound_https[0].name, "outbound-https")
-    comment        = "Outbound HTTPS (model/weight downloads, package installs)"
+  dynamic "rule" {
+    for_each = local.llm_fast_egress_rules
+    content {
+      type    = "out"
+      action  = "ACCEPT"
+      proto   = rule.value.proto
+      dport   = try(rule.value.dport, null)
+      dest    = rule.value.dest
+      log     = rule.value.log
+      comment = rule.value.comment
+    }
   }
 
   dynamic "rule" {

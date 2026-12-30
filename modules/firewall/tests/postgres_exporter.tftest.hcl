@@ -110,6 +110,38 @@ run "postgres_pgbackrest_exporter_rule_omitted_without_scraper" {
   }
 }
 
+run "node_storage_exporters_accept_only_the_scraper" {
+  command = plan
+
+  variables {
+    manage_shared = true
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_firewall_rules.node[0].rule :
+      "${rule.action} ${rule.proto} from ${coalesce(rule.source, "anywhere")}" if rule.dport == "9256,9633"
+    ] == ["ACCEPT tcp from 192.0.2.30", "DROP tcp from anywhere"]
+    error_message = "The node must accept the storage exporter ports from the Prometheus scraper, then drop them for everyone else."
+  }
+}
+
+run "node_storage_exporters_stay_closed_without_scraper" {
+  command = plan
+
+  variables {
+    manage_shared                  = true
+    prometheus_scraper_trusted_src = ""
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_firewall_rules.node[0].rule : rule.action if rule.dport == "9256,9633"
+    ] == ["DROP"]
+    error_message = "Without a scraper source the storage exporter ports must stay closed."
+  }
+}
+
 run "empty_database_consumers_preserve_the_existing_postgres_rules" {
   command = plan
 
