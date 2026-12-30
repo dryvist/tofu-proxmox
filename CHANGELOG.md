@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.113.0](https://github.com/dryvist/tofu-proxmox/compare/v3.112.0...v3.113.0) (2026-12-30)
+
+
+### Features
+
+* **firewall:** let only the metrics scraper read the storage exporters on the node ([#1757](https://github.com/dryvist/tofu-proxmox/issues/1757)) ([dabbb19](https://github.com/dryvist/tofu-proxmox/commit/dabbb192b8986ec764012763050dbbbba144f743))
+* **firewall:** log outbound connections of the GPU serving guests ([#1754](https://github.com/dryvist/tofu-proxmox/issues/1754)) ([207d571](https://github.com/dryvist/tofu-proxmox/commit/207d57169fb96fc06adad9542ae212128da8792e))
+
 ## [3.112.0](https://github.com/dryvist/tofu-proxmox/compare/v3.111.0...v3.112.0) (2026-12-29)
 
 
