@@ -282,15 +282,15 @@ run "langgraph_ports_are_ingress_only" {
   }
 }
 
-run "hatchet_health_rule_omitted_without_ingress_src" {
+run "ingress_only_rules_omitted_without_ingress_src" {
   command = plan
 
   assert {
     condition = length([
       for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
-      if rule.dport == tostring(var.pipeline_constants.service_ports.hatchet_health)
+      if contains([for name in ["hatchet_health", "langgraph_api", "agent_chat_ui_web"] : tostring(var.pipeline_constants.service_ports[name])], rule.dport)
     ]) == 0
-    error_message = "Without an ingress address the Hatchet health rule must be omitted, never opened to a wider source."
+    error_message = "Without an ingress address the Hatchet health and LangGraph rules must be omitted, never opened to a wider source."
   }
 }
 
