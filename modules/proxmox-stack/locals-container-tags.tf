@@ -33,6 +33,7 @@ locals {
     homebox          = "homebox"
     homepage         = "homepage"
     honeypot         = "honeypot"
+    icons            = "icons"
     idrac            = "idrac"
     immich           = "immich"
     immich_ml        = "immich-ml"

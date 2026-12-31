@@ -18,6 +18,18 @@ variable "glance_container_ids" {
   default     = {}
 }
 
+variable "icons_container_ids" {
+  description = "Container IDs tagged icons."
+  type        = map(number)
+  default     = {}
+}
+
+variable "icons_ingress_src" {
+  description = "Comma-separated ingress addresses allowed to reach the Iconify API."
+  type        = string
+  default     = ""
+}
+
 variable "wall_container_ids" {
   description = "Map of wall container names to their IDs (wall tag). Server-room wall display — static pages plus a read-only data gateway, inbound wall_web (8080) from internal; egress internal (data sources) plus HTTPS/HTTP for the pinned release download and apt."
   type        = map(number)
