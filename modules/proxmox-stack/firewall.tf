@@ -134,6 +134,9 @@ module "firewall" {
   status_container_ids      = local.status_container_ids
   grafana_container_ids     = local.grafana_container_ids
 
+  icons_container_ids = local.icons_container_ids
+  icons_ingress_src   = local.git_mirror_ingress_src
+
   # YouTrack + Leantime containers — 8080 / 80 from internal
   youtrack_container_ids = local.youtrack_container_ids
   leantime_container_ids = local.leantime_container_ids
