@@ -69,7 +69,7 @@ locals {
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_proxied_egress" {
   count   = var.manage_shared ? 1 : 0
   name    = "ai-proxied-egress"
-  comment = "AI agent pool ai-proxied profile: internal DNS/NTP/OpenBao + Squid proxy + Cribl log ingest only — no direct WAN"
+  comment = "AI agent pool ai-proxied profile: internal DNS/NTP/OpenBao/syslog + Squid proxy + Cribl log ingest only — no direct WAN"
 
   dynamic "rule" {
     for_each = local.ai_proxied_egress_rules
@@ -116,7 +116,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_proxied_container" {
 
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
-    comment        = "Internal DNS/NTP/OpenBao + Squid proxy + Cribl log ingest — no direct WAN"
+    comment        = "Internal DNS/NTP/OpenBao/syslog + Squid proxy + Cribl log ingest — no direct WAN"
   }
 
   rule {

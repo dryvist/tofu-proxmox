@@ -1611,7 +1611,7 @@ run "ai_proxied_egress_has_no_wan_and_routes_via_squid" {
     internal_networks = ["192.168.0.0/16"]
   }
 
-  # 4 internal-infra rules + Squid + Cribl S2S + one per ai_log_ports entry. The count is
+  # 4 internal-infra rules + Squid + Cribl S2S + Linux syslog + one per ai_log_ports entry. The count is
   # derived, not literal, so adding a log source cannot silently break it.
   assert {
     condition     = length(local.ai_proxied_egress_rules) == 7 + length(var.pipeline_constants.ai_log_ports)
@@ -1633,6 +1633,22 @@ run "ai_proxied_egress_has_no_wan_and_routes_via_squid" {
   assert {
     condition     = length([for r in local.ai_proxied_egress_rules : r if r.dport == "443"]) == 0
     error_message = "ai_proxied egress must NOT contain a 443 rule; WAN goes through Squid"
+  }
+}
+
+run "ai_github_egress_reaches_the_syslog_port_internally" {
+  command = plan
+
+  variables {
+    internal_networks = ["192.168.0.0/16"]
+  }
+
+  assert {
+    condition = length([
+      for r in local.ai_github_egress_rules : r
+      if r.proto == "tcp" && r.dport == tostring(var.pipeline_constants.syslog_port_map.linux.high)
+    ]) == 1 && alltrue([for r in local.ai_github_egress_rules : r.dest == local.internal_src])
+    error_message = "ai_github egress must hold the Linux syslog port once, and only internal destinations"
   }
 }
 

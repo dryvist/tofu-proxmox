@@ -53,7 +53,7 @@ locals {
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_github_egress" {
   count   = var.manage_shared ? 1 : 0
   name    = "ai-github-egress"
-  comment = "AI runner ai-github profile: outbound to internal DNS/NTP/OpenBao only (github + model APIs go via outbound-https)"
+  comment = "AI runner ai-github profile: outbound to internal DNS/NTP/OpenBao/syslog only (github + model APIs go via outbound-https)"
 
   dynamic "rule" {
     for_each = local.ai_github_egress_rules
@@ -100,7 +100,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_github_container" {
 
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_github_egress[0].name, "ai-github-egress")
-    comment        = "Outbound to internal DNS/NTP/OpenBao only"
+    comment        = "Outbound to internal DNS/NTP/OpenBao/syslog only"
   }
 
   rule {

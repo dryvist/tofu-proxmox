@@ -16,7 +16,7 @@ locals {
 
   # AI orchestration UIs and APIs (n8n, Hatchet, Dify, LangFlow, LangGraph) — inbound from internal
   # so admins and internal clients reach the services; egress (model endpoints, external APIs) via
-  # outbound internal/HTTPS groups on the container. LangGraph opens two ports: its
+  # outbound internal/HTTPS groups on the container. LangGraph opens two ports, to the ingress only: its
   # in-memory `langgraph dev` API and the self-hosted Agent Chat UI that fronts it.
   # Ports DRY from pipeline_constants.
   ai_orchestration_services_rules = concat([

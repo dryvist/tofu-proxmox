@@ -71,7 +71,7 @@ resource "proxmox_virtual_environment_firewall_rules" "squid_proxy_container" {
 
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
-    comment        = "Internal DNS/NTP/OpenBao — same internal infra set as its clients"
+    comment        = "Internal DNS/NTP/OpenBao/syslog — same internal infra set as its clients"
   }
 
   rule {
