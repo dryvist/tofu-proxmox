@@ -85,6 +85,8 @@ locals {
 
     "hermes-ui"       = { backend = "hermes-ui", port = local.pipeline_constants.service_ports.hermes_ui_workspace, title = "Hermes Workspace" }
     "mission-control" = { backend = "hermes-ui", port = local.pipeline_constants.service_ports.hermes_ui_mission_control, title = "Mission Control" } # unrelated co-located product, not a Hermes surface
+    icons             = { backend = "icons", port = local.pipeline_constants.service_ports.iconify_api, sso = false, ui = false, dashboard = false, public = false }
+
     # Estate dashboards. All three are populated from local.ingress itself, so
     # every fronted service appears on every board without a second list.
     # Browser-only surfaces: each takes the default gate (sso omitted => true).

@@ -40,7 +40,7 @@ repos:
     hooks:
       - id: terraform-validate
         name: Terraform validate
-        entry: direnv exec . bash -c 'tofu init -backend=false -no-color && tofu validate -no-color'
+        entry: env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE direnv exec . bash -c 'tofu init -backend=false -no-color && tofu validate -no-color'
         language: system
         files: '\.(tf|hcl)$'
         pass_filenames: false
