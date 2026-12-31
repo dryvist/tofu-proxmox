@@ -16,6 +16,7 @@ locals {
     # own guest, so the upstream defaults never collide.
     homepage_web = 3000
     glance_web   = 8080
+    iconify_api  = 3000
     # Server-room wall (homelab-wall): static pages + read-only data gateway.
     wall_web = 8080
 

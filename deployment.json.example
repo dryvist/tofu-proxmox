@@ -999,6 +999,27 @@
         "size": 8
       }
     },
+    "icons": {
+      "group": "productivity",
+      "vm_id": 605100,
+      "dhcp": true,
+      "vlan": "apps",
+      "hostname": "icons",
+      "description": "Iconify API server",
+      "cpu_cores": 1,
+      "memory_dedicated": 2048,
+      "tags": [
+        "terraform",
+        "container",
+        "icons"
+      ],
+      "pool_id": "infrastructure",
+      "node_name": "proxmox-1",
+      "unprivileged": true,
+      "root_disk": {
+        "size": 8
+      }
+    },
     "git-mirror": {
       "group": "cicd",
       "vm_id": 605070,
