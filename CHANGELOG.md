@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.114.0](https://github.com/dryvist/tofu-proxmox/compare/v3.113.0...v3.114.0) (2026-12-31)
+
+
+### Features
+
+* **proxmox-stack:** add the icon server guest and its route ([#1761](https://github.com/dryvist/tofu-proxmox/issues/1761)) ([40265c4](https://github.com/dryvist/tofu-proxmox/commit/40265c4d66af3d7bc4504e22f5b7576a6b8cae34))
+
 ## [3.113.0](https://github.com/dryvist/tofu-proxmox/compare/v3.112.0...v3.113.0) (2026-12-30)
 
 
