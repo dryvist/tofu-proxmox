@@ -14,7 +14,7 @@ locals {
   # enforced at UniFi; this scopes the Proxmox guest firewall to match.
   ai_src = var.ai_network
 
-  # AI orchestration UIs and APIs. n8n, Hatchet, Dify and LangFlow: inbound from internal, so admins
+  # AI orchestration UIs and APIs. n8n, Hatchet, Dify, LangFlow and Docling: inbound from internal, so admins
   # and internal clients reach them. LangGraph and Hatchet health: inbound from the ingress only. Egress (model endpoints, external APIs) via
   # outbound internal/HTTPS groups on the container. LangGraph opens two ports: its
   # in-memory `langgraph dev` API and the self-hosted Agent Chat UI that fronts it.
