@@ -1614,8 +1614,8 @@ run "ai_proxied_egress_has_no_wan_and_routes_via_squid" {
   # 4 internal-infra rules + Squid + Cribl S2S + one per ai_log_ports entry. The count is
   # derived, not literal, so adding a log source cannot silently break it.
   assert {
-    condition     = length(local.ai_proxied_egress_rules) == 6 + length(var.pipeline_constants.ai_log_ports)
-    error_message = "ai_proxied_egress_rules must be 6 + one per ai_log_ports entry, got ${length(local.ai_proxied_egress_rules)}"
+    condition     = length(local.ai_proxied_egress_rules) == 7 + length(var.pipeline_constants.ai_log_ports)
+    error_message = "ai_proxied_egress_rules must be 7 + one per ai_log_ports entry, got ${length(local.ai_proxied_egress_rules)}"
   }
 
   assert {
