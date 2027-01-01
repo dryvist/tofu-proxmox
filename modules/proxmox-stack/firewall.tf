@@ -141,8 +141,7 @@ module "firewall" {
   youtrack_container_ids = local.youtrack_container_ids
   leantime_container_ids = local.leantime_container_ids
 
-  # Ingress (Traefik HA) containers (ingress tag) — define-disabled guest firewall
-  # that pre-allows keepalived VRRP + 80/443 so a later enforcement flip is safe.
+  # Ingress (Traefik HA) containers (ingress tag), enforced per guest.
   ingress_container_ids = local.ingress_container_ids
 
   # iDRAC KVM LXC: tagged "idrac" (domistyle/idrac6-based viewers, Docker-in-LXC)
