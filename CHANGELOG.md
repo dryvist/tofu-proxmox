@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.115.1](https://github.com/dryvist/tofu-proxmox/compare/v3.115.0...v3.115.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **ssh:** give new VMs of a split state the SSH CA trust ([#1768](https://github.com/dryvist/tofu-proxmox/issues/1768)) ([8887389](https://github.com/dryvist/tofu-proxmox/commit/8887389c9cfa4e42d14965dacb0178853ac69789))
+
 ## [3.115.0](https://github.com/dryvist/tofu-proxmox/compare/v3.114.0...v3.115.0) (2027-01-01)
 
 

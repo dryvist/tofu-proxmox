@@ -1,17 +1,10 @@
-# Bakes OpenBao SSH-CA trust into every new guest's cloud-init vendor-data.
-# vendor_data_file_id is in modules/proxmox-vm's ignore_changes, so this
-# never diffs or rebuilds an existing guest's cloud-init drive.
-#
-# Reads the CA public key via the workspace's own authenticated OpenBao
-# identity (vault_generic_secret against ssh-client-ca/config/ca).
-#
-# At the default (rollout disabled) this file is a no-op — no data source
-# evaluated, nothing rendered, nothing to plan.
+# Gives every new VM the OpenBao SSH CA through cloud-init vendor data. Existing VMs ignore the change.
 locals {
-  ssh_ca_trust_enabled = var.manage_shared && var.ssh_ca_trust_rollout_enabled
+  ssh_ca_trust_enabled   = var.manage_shared && var.ssh_ca_trust_rollout_enabled
+  ssh_ca_trust_file_name = "ssh-ca-trust-vendor-data.yml"
 
-  # One snippet per node — bpg's file resource is node-scoped storage.
-  ssh_ca_trust_nodes = local.ssh_ca_trust_enabled ? toset([
+  # One snippet per node, because snippets are node storage.
+  ssh_ca_trust_nodes = var.ssh_ca_trust_rollout_enabled ? toset([
     for v in var.vms : v.node_name
   ]) : []
 
@@ -25,8 +18,11 @@ locals {
   }) : null
 
   ssh_ca_vendor_data_file_ids = {
-    for node in local.ssh_ca_trust_nodes :
-    node => proxmox_virtual_environment_file.ssh_ca_trust_vendor_data[node].id
+    for node in local.ssh_ca_trust_nodes : node => (
+      var.manage_shared
+      ? proxmox_virtual_environment_file.ssh_ca_trust_vendor_data[node].id
+      : "${var.ssh_ca_trust_snippets_datastore_id}:snippets/${local.ssh_ca_trust_file_name}"
+    )
   }
 }
 
@@ -36,7 +32,7 @@ data "vault_generic_secret" "ssh_ca_config" {
 }
 
 resource "proxmox_virtual_environment_file" "ssh_ca_trust_vendor_data" {
-  for_each = local.ssh_ca_trust_nodes
+  for_each = var.manage_shared ? local.ssh_ca_trust_nodes : []
 
   content_type = "snippets"
   datastore_id = var.ssh_ca_trust_snippets_datastore_id
@@ -44,6 +40,6 @@ resource "proxmox_virtual_environment_file" "ssh_ca_trust_vendor_data" {
 
   source_raw {
     data      = local.ssh_ca_trust_vendor_data
-    file_name = "ssh-ca-trust-vendor-data.yml"
+    file_name = local.ssh_ca_trust_file_name
   }
 }

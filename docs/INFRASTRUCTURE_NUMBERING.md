@@ -28,7 +28,32 @@ Per-node names, and the mapping from each node's previous incremental name, live
 private docs — a table of live host identifiers is topology, not documentation.
 
 The cluster identifier `node_name` changes too, not just DNS — and it is `ForceNew` on both
-guest resource types, so adoption follows the ordering in `imports.tf`.
+guest resource types, so a guest that moved needs the steps below.
+
+### Adopt a guest that moved
+
+The provider looks a guest up on the node recorded in the state. When a guest runs on another
+node, the plan creates it again, and that fails because its VMID is in use.
+
+Do not apply before step 4: a changed `node_name` alone replaces the guest.
+
+1. Set `node_name`, or `splunk_node_name` for the Splunk VM, to the node the guest runs on.
+2. Remove the guest's address from the state. An import of an address that is still in the state
+   does nothing.
+3. Set `adopt = true` on a container of the `containers` map, or `splunk_adopt = true` for the
+   Splunk VM. For a VM, a generated container or a GPU engine container, add a block instead. Take
+   `to` from the address of step 2:
+
+   ```hcl
+   import {
+     to = module.homelab.module.stack.module.vms.proxmox_virtual_environment_vm.vms["<key>"]
+     id = "<node>/<vmid>"
+   }
+   ```
+
+4. Check that the guest is still on that node. Apply only when the plan imports the guest and
+   destroys nothing.
+5. Remove the flag or the block.
 
 ## The VMID positional scheme (current)
 

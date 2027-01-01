@@ -76,8 +76,3 @@ module "public_ingress" {
     name  = var.openbao_cloudflare_connector_path
   }
 }
-
-output "public_ingress_hostnames" {
-  description = "Names published on the public domain through the tunnel. Empty when public ingress is off."
-  value       = try(module.public_ingress[0].hostnames, [])
-}
