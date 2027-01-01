@@ -2343,3 +2343,27 @@ run "splunk_source_lists_reject_invalid_cidr" {
 
   expect_failures = [var.splunk_hec_sources]
 }
+
+run "ingress_guest_sends_and_receives_vrrp_and_answers_the_scraper" {
+  command = plan
+
+  variables {
+    internal_networks              = ["192.168.0.0/16"]
+    prometheus_scraper_trusted_src = "192.0.2.30"
+    ingress_container_ids          = { traefik = 130 }
+  }
+
+  assert {
+    condition = toset([
+      for rule in proxmox_virtual_environment_firewall_rules.ingress_container["traefik"].rule : rule.type if rule.proto == "vrrp"
+    ]) == toset(["in", "out"])
+    error_message = "VRRP must be allowed in both directions, or two instances can hold the virtual IP."
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_firewall_rules.ingress_container["traefik"].rule : rule.source if rule.dport == "8082"
+    ] == [var.prometheus_scraper_trusted_src]
+    error_message = "Traefik metrics must be open to the Prometheus scraper only."
+  }
+}
