@@ -14,6 +14,7 @@ locals {
     cribl            = "cribl"
     crawl4ai         = "crawl4ai"
     dify_eval        = "dify-eval"
+    dns              = "dns"
     docker_ai        = "docker-ai"
     edge             = "edge"
     firecrawl        = "firecrawl"
