@@ -323,10 +323,11 @@ run "a_scope_uses_the_shared_ssh_trust_file" {
   assert {
     condition = (
       length(proxmox_virtual_environment_file.ssh_ca_trust_vendor_data) == 0 &&
+      length(data.vault_generic_secret.ssh_ca_config) == 0 &&
       length(local.ssh_ca_vendor_data_file_ids) > 0 &&
       alltrue([for id in values(local.ssh_ca_vendor_data_file_ids) : id == "local:snippets/ssh-ca-trust-vendor-data.yml"])
     )
-    error_message = "A scope must name the SSH trust file of the shared instance and not own one."
+    error_message = "A scope must name the SSH trust file of the shared instance, and neither own one nor read the CA."
   }
 }
 
