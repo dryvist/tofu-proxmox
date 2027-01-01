@@ -83,6 +83,7 @@ variables {
       atlas_exporter     = 9400
       dcgm_exporter      = 9400
       irtt               = 2112
+      prometheus_web     = 9090
       node_exporter      = 9100
       zfs_exporter       = 9134
       # LLM fabric + agentgateway (referenced by llm_fabric/agentgateway rules)
@@ -750,10 +751,10 @@ run "monitoring_rules_track_constants_ports" {
     internal_networks = ["192.168.0.0/16"]
   }
 
-  # SmokePing UI + 4 Prometheus exporters (speedtest, prober, blackbox, atlas) + irtt UDP
+  # SmokePing UI + 4 Prometheus exporters (speedtest, prober, blackbox, atlas) + irtt UDP + Prometheus
   assert {
-    condition     = length(local.monitoring_services_rules) == 6
-    error_message = "monitoring_services_rules must be exactly 6 (UI + speedtest/prober/blackbox/atlas exporters + irtt), got ${length(local.monitoring_services_rules)}"
+    condition     = length(local.monitoring_services_rules) == 7
+    error_message = "monitoring_services_rules must be exactly 7 (UI + speedtest/prober/blackbox/atlas exporters + irtt + Prometheus), got ${length(local.monitoring_services_rules)}"
   }
 
   assert {
@@ -775,6 +776,11 @@ run "monitoring_rules_track_constants_ports" {
   assert {
     condition     = local.monitoring_services_rules[5].proto == "udp" && local.monitoring_services_rules[5].dport == tostring(var.pipeline_constants.service_ports.irtt)
     error_message = "monitoring_services_rules[5] must be UDP irtt, got proto='${local.monitoring_services_rules[5].proto}' dport='${local.monitoring_services_rules[5].dport}'"
+  }
+
+  assert {
+    condition     = local.monitoring_services_rules[6].dport == tostring(var.pipeline_constants.service_ports.prometheus_web)
+    error_message = "monitoring_services_rules[6].dport must track service_ports.prometheus_web, got '${local.monitoring_services_rules[6].dport}'"
   }
 }
 
