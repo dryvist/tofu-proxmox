@@ -35,13 +35,24 @@ guest resource types, so a guest that moved needs the steps below.
 The provider looks a guest up on the node recorded in the state. When a guest runs on another
 node, the plan creates it again, and that fails because its VMID is in use.
 
-1. Set `node_name`, or `splunk_node_name` for the Splunk VM, to the node the guest runs on. With
-   any other node the import replaces the guest.
+Do not apply before step 4: a changed `node_name` alone replaces the guest.
+
+1. Set `node_name`, or `splunk_node_name` for the Splunk VM, to the node the guest runs on.
 2. Remove the guest's address from the state. An import of an address that is still in the state
    does nothing.
-3. Set `adopt = true` on the container, or `splunk_adopt = true` for the Splunk VM. For any other
-   VM, add an `import` block with the id `<node>/<vmid>`.
-4. Check that the guest is still on that node, read the plan, and apply.
+3. Set `adopt = true` on a container of the `containers` map, or `splunk_adopt = true` for the
+   Splunk VM. For a VM, a generated container or a GPU engine container, add a block instead. Take
+   `to` from the address of step 2:
+
+   ```hcl
+   import {
+     to = module.homelab.module.stack.module.vms.proxmox_virtual_environment_vm.vms["<key>"]
+     id = "<node>/<vmid>"
+   }
+   ```
+
+4. Check that the guest is still on that node. Apply only when the plan imports the guest and
+   destroys nothing.
 5. Remove the flag or the block.
 
 ## The VMID positional scheme (current)

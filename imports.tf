@@ -11,7 +11,7 @@ import {
 
   to = module.homelab.module.stack.module.containers[0].proxmox_virtual_environment_container.containers[each.value]
 
-  # The merged map also holds the generated containers; an unset node means the primary node.
+  # An unset node means the primary node.
   id = "${coalesce(try(local.containers[each.value].node_name, null), local.deployment.proxmox_node)}/${local.containers[each.value].vm_id}"
 }
 
