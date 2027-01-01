@@ -2355,7 +2355,7 @@ run "ingress_guest_sends_and_receives_vrrp_and_answers_the_scraper" {
 
   assert {
     condition = toset([
-      for rule in proxmox_virtual_environment_firewall_rules.ingress_container["traefik"].rule : rule.type if rule.proto == "vrrp"
+      for rule in proxmox_virtual_environment_firewall_rules.ingress_container["traefik"].rule : rule.type if rule.proto == "vrrp" && rule.action == "ACCEPT"
     ]) == toset(["in", "out"])
     error_message = "VRRP must be allowed in both directions, or two instances can hold the virtual IP."
   }
