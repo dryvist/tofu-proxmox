@@ -6,6 +6,7 @@ module "stack" {
   guest_groups          = var.guest_groups
   excluded_guest_groups = var.excluded_guest_groups
   manage_shared         = var.manage_shared
+  manage_firewall       = var.manage_firewall
 
   acme_accounts           = try(local.deployment.acme_accounts, {})
   acme_certificates       = try(local.deployment.acme_certificates, {})
