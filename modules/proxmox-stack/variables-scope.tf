@@ -17,6 +17,12 @@ variable "manage_shared" {
   default     = true
 }
 
+variable "manage_firewall" {
+  description = "Whether this instance owns the security groups and the cluster and node firewall. Null means the same as manage_shared. The rules of a guest stay with the guest."
+  type        = bool
+  default     = null
+}
+
 locals {
   splunk_vm_group = "observability"
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.115.0](https://github.com/dryvist/tofu-proxmox/compare/v3.114.0...v3.115.0) (2027-01-01)
+
+
+### Features
+
+* **scope:** let one instance own the shared firewall ([#1764](https://github.com/dryvist/tofu-proxmox/issues/1764)) ([a3e8ca4](https://github.com/dryvist/tofu-proxmox/commit/a3e8ca441f68bf173038070e57f033057c443f77))
+
 ## [3.114.0](https://github.com/dryvist/tofu-proxmox/compare/v3.113.0...v3.114.0) (2026-12-31)
 
 

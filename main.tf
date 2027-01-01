@@ -85,6 +85,11 @@ module "homelab" {
   proxmox_ssh_host        = ephemeral.vault_kv_secret_v2.proxmox.data.PROXMOX_VE_HOSTNAME
   proxmox_ssh_private_key = ephemeral.vault_kv_secret_v2.proxmox.data.PROXMOX_SSH_PRIVATE_KEY
 
+  guest_groups          = var.guest_groups
+  excluded_guest_groups = var.excluded_guest_groups
+  manage_shared         = var.manage_shared
+  manage_firewall       = var.manage_firewall
+
   database_consumers                         = var.database_consumers
   deployment_bucket                          = var.deployment_bucket
   deployment_key                             = var.deployment_key

@@ -6,6 +6,8 @@ instance owns. Address and ingress calculations continue to use all guests.
 
 A scoped instance sets `manage_shared = false`: pools, storage, templates, ISO
 downloads, guards and the cluster and node firewall stay with the full instance.
+`manage_firewall` gives the security groups and the cluster and node firewall an
+instance of their own; unset, it follows `manage_shared`.
 The Splunk VM belongs to `observability` and moves with it.
 
 ## One inventory

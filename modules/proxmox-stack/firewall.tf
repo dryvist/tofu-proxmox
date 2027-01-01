@@ -53,7 +53,7 @@ module "firewall" {
   source = "../firewall"
 
   node_name     = var.proxmox_node
-  manage_shared = var.manage_shared
+  manage_shared = coalesce(var.manage_firewall, var.manage_shared)
 
   # The adopted Splunk VM can live away from the default Proxmox node;
   # tagged Splunk VMs retain the node declared in their own VM input.
