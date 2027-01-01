@@ -21,6 +21,7 @@ locals {
     #   blackbox_exporter  — DNS / HTTP(S) / TLS / TCP probes + reachability SLO
     #   atlas_exporter     — RIPE Atlas outside-in results (external vantage)
     #   irtt               — isochronous UDP RTT/jitter server (real RFC-3393 jitter / MOS)
+    #   prometheus_web     — Prometheus UI and query API, a Grafana datasource
     smokeping_web       = 80
     speedtest_exporter  = 9798
     smokeping_prober    = 9374
@@ -28,6 +29,7 @@ locals {
     atlas_exporter      = 9400
     dcgm_exporter       = 9400
     irtt                = 2112
+    prometheus_web      = 9090
     media_json_exporter = 7979
     # node_exporter on the Proxmox hosts (host metrics -> siem Cribl Edge scrape)
     node_exporter = 9100
