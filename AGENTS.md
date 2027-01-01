@@ -100,7 +100,7 @@ modules/proxmox-stack/locals*.tf — management_network, splunk_network_ips
   `description` field. The standard (node roles, rules, per-node overcommit
   ceiling) is topology, kept in private docs. **`node_name` is `ForceNew`**:
   changing it plans a destroy-and-recreate of a running guest — see
-  `imports.tf`.
+  [Adopt a guest that moved](docs/INFRASTRUCTURE_NUMBERING.md#adopt-a-guest-that-moved).
 - OpenBao native KV paths supply credentials through ephemeral resources —
   never copy them into Terrakube variables or desired-state objects.
 - `management_network` and `splunk_network` are derived in
