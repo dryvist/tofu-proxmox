@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.116.0](https://github.com/dryvist/tofu-proxmox/compare/v3.115.1...v3.116.0) (2027-01-01)
+
+
+### Features
+
+* **firewall:** enforce the ingress firewall per guest ([#1771](https://github.com/dryvist/tofu-proxmox/issues/1771)) ([4a8b9b0](https://github.com/dryvist/tofu-proxmox/commit/4a8b9b00701cb7cac90cbf3850bc0038e6ef6831))
+
 ## [3.115.1](https://github.com/dryvist/tofu-proxmox/compare/v3.115.0...v3.115.1) (2027-01-01)
 
 
