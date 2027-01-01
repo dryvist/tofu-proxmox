@@ -1,25 +1,20 @@
 # Ingress (Traefik HA) containers — the reverse-proxy instances behind the
 # keepalived VRRP virtual IP (see ingress.tf `ingress_vip` / the keepalived role).
 #
-# DEFINE-DISABLED, exactly like the zero-trust rules: options.enabled is driven
-# by local.ingress_fw_enabled (false today), so this whole firewall is inert and
-# the ingress containers keep running un-firewalled — which is why keepalived
-# VRRP already flows between them with no change. The value of declaring it now
-# is that the eventual DROP-policy flip (its own observed PR) already PRE-ALLOWS
-# VRRP + 80/443, so turning enforcement on can never black-hole the floating VIP
-# or the HTTPS entrypoint. Mirrors the openbao/pipeline per-domain rule files.
+# Enforcement is switched on per guest in local.ingress_fw_enabled_guests. The
+# rules below are always declared, so they can be read in a plan before a guest
+# is added to that list.
 #
-# ponytail: 80/443 are the universal reverse-proxy entrypoints — inlined rather
-# than promoted to pipeline_constants; add a constant only if a second consumer
+# ponytail: 80/443 (entrypoints) and 8082 (metrics) are inlined rather than
+# promoted to pipeline_constants; add a constant only if a second consumer
 # needs them.
 
 resource "proxmox_virtual_environment_firewall_options" "ingress_container" {
   for_each = local.scoped_ingress_container_ids
 
-  node_name    = lookup(var.container_nodes, tostring(each.value), var.node_name)
-  container_id = each.value
-  # DEFINE-DISABLED: inert until local.ingress_fw_enabled flips to true.
-  enabled       = local.ingress_fw_enabled
+  node_name     = lookup(var.container_nodes, tostring(each.value), var.node_name)
+  container_id  = each.value
+  enabled       = contains(local.ingress_fw_enabled_guests, each.key)
   input_policy  = local.firewall_defaults.input_policy
   output_policy = local.firewall_defaults.output_policy
   log_level_in  = local.firewall_defaults.log_level_in
@@ -59,16 +54,37 @@ resource "proxmox_virtual_environment_firewall_rules" "ingress_container" {
     comment = "Ingress HTTP->HTTPS redirect (Traefik) from internal"
   }
 
-  # keepalived VRRP (IP protocol 112) between the ingress instances. Unicast VRRP
-  # rides between the peer host IPs (all within internal_src); allowing it here is
-  # the whole reason this define-disabled firewall exists — a future enforcement
-  # flip must not drop the master-election traffic that owns the VIP.
+  # Traefik's own metrics, read by the Prometheus scraper only.
+  dynamic "rule" {
+    for_each = var.prometheus_scraper_trusted_src == "" ? [] : [var.prometheus_scraper_trusted_src]
+    content {
+      type    = "in"
+      action  = "ACCEPT"
+      proto   = "tcp"
+      dport   = "8082"
+      source  = rule.value
+      comment = "Traefik metrics from the Prometheus scraper"
+    }
+  }
+
+  # keepalived unicast VRRP (IP protocol 112) between the ingress instances.
+  # Every instance sends and receives adverts, so both directions are needed: an
+  # instance that hears no adverts claims the virtual IP as well. outbound-internal
+  # covers TCP, UDP and ICMP only.
   rule {
     type    = "in"
     action  = "ACCEPT"
     proto   = "vrrp"
     source  = local.internal_src
-    comment = "keepalived VRRP (proto 112) between ingress instances"
+    comment = "keepalived VRRP (proto 112) from the other ingress instances"
+  }
+
+  rule {
+    type    = "out"
+    action  = "ACCEPT"
+    proto   = "vrrp"
+    dest    = local.internal_src
+    comment = "keepalived VRRP (proto 112) to the other ingress instances"
   }
 
   rule {
