@@ -29,4 +29,7 @@ locals {
   # Ingress (Traefik HA) guests whose firewall is enforced, by container name. A
   # guest that is not listed keeps its rules declared and unenforced.
   ingress_fw_enabled_guests = []
+
+  # DNS guests whose firewall is enforced, by container name.
+  dns_fw_enabled_guests = []
 }

@@ -83,6 +83,7 @@ variables {
       atlas_exporter     = 9400
       dcgm_exporter      = 9400
       irtt               = 2112
+      technitium_web     = 5380
       prometheus_web     = 9090
       node_exporter      = 9100
       zfs_exporter       = 9134
@@ -2371,5 +2372,26 @@ run "ingress_guest_sends_and_receives_vrrp_and_answers_the_scraper" {
       for rule in proxmox_virtual_environment_firewall_rules.ingress_container["traefik"].rule : rule.source if rule.dport == "8082"
     ] == [var.prometheus_scraper_trusted_src]
     error_message = "Traefik metrics must be open to the Prometheus scraper only."
+  }
+}
+
+run "dns_guest_answers_dns_on_both_protocols_and_the_console" {
+  command = plan
+
+  variables {
+    internal_networks = ["192.168.0.0/16"]
+    dns_container_ids = { resolver = 131 }
+  }
+
+  assert {
+    condition = toset([
+      for rule in proxmox_virtual_environment_firewall_rules.dns_container["resolver"].rule : "${rule.proto}/${rule.dport} ${rule.source}"
+      if rule.type == "in" && rule.action == "ACCEPT"
+      ]) == toset([
+      "tcp/53 192.168.0.0/16",
+      "udp/53 192.168.0.0/16",
+      "tcp/${var.pipeline_constants.service_ports.technitium_web} 192.168.0.0/16",
+    ])
+    error_message = "A DNS guest must accept DNS over TCP and UDP and the web console, from internal only."
   }
 }

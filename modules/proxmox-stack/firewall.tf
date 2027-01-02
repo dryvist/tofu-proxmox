@@ -143,6 +143,7 @@ module "firewall" {
 
   # Ingress (Traefik HA) containers (ingress tag), enforced per guest.
   ingress_container_ids = local.ingress_container_ids
+  dns_container_ids     = local.dns_container_ids
 
   # iDRAC KVM LXC: tagged "idrac" (domistyle/idrac6-based viewers, Docker-in-LXC)
   idrac_kvm_container_ids = local.idrac_kvm_container_ids
