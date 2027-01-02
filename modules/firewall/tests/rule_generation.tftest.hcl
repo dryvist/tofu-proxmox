@@ -2410,4 +2410,9 @@ run "prometheus_web_is_open_to_mgmt_on_the_prometheus_guest_only" {
     }
     error_message = "Only the prometheus guest accepts the Prometheus web port, and only from the mgmt network."
   }
+
+  assert {
+    condition     = !contains(local.monitoring_services_rules[*].dport, tostring(var.pipeline_constants.service_ports.prometheus_web))
+    error_message = "The shared monitoring group must not open the Prometheus web port."
+  }
 }
