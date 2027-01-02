@@ -771,10 +771,10 @@ run "monitoring_rules_track_constants_ports" {
     internal_networks = ["192.168.0.0/16"]
   }
 
-  # SmokePing UI + 4 Prometheus exporters (speedtest, prober, blackbox, atlas) + irtt UDP + Prometheus
+  # SmokePing UI + 4 Prometheus exporters (speedtest, prober, blackbox, atlas) + irtt UDP
   assert {
-    condition     = length(local.monitoring_services_rules) == 7
-    error_message = "monitoring_services_rules must be exactly 7 (UI + speedtest/prober/blackbox/atlas exporters + irtt + Prometheus), got ${length(local.monitoring_services_rules)}"
+    condition     = length(local.monitoring_services_rules) == 6
+    error_message = "monitoring_services_rules must be exactly 6 (UI + speedtest/prober/blackbox/atlas exporters + irtt), got ${length(local.monitoring_services_rules)}"
   }
 
   assert {
@@ -796,11 +796,6 @@ run "monitoring_rules_track_constants_ports" {
   assert {
     condition     = local.monitoring_services_rules[5].proto == "udp" && local.monitoring_services_rules[5].dport == tostring(var.pipeline_constants.service_ports.irtt)
     error_message = "monitoring_services_rules[5] must be UDP irtt, got proto='${local.monitoring_services_rules[5].proto}' dport='${local.monitoring_services_rules[5].dport}'"
-  }
-
-  assert {
-    condition     = local.monitoring_services_rules[6].dport == tostring(var.pipeline_constants.service_ports.prometheus_web)
-    error_message = "monitoring_services_rules[6].dport must track service_ports.prometheus_web, got '${local.monitoring_services_rules[6].dport}'"
   }
 }
 
@@ -2436,5 +2431,31 @@ run "dns_guest_answers_dns_on_both_protocols_and_the_console" {
       "tcp/${var.pipeline_constants.service_ports.technitium_web} 192.168.0.0/16",
     ])
     error_message = "A DNS guest must accept DNS over TCP and UDP and the web console, from internal only."
+  }
+}
+
+run "prometheus_web_is_open_to_mgmt_on_the_prometheus_guest_only" {
+  command = plan
+
+  variables {
+    monitoring_container_ids = { "prometheus" = 301, "other-monitor" = 302 }
+    network_cidrs            = { mgmt = "192.0.2.0/24" }
+  }
+
+  assert {
+    condition = {
+      for guest, rules in proxmox_virtual_environment_firewall_rules.monitoring_container : guest => [
+        for rule in rules.rule : "${rule.type} ${rule.action} ${rule.proto} ${rule.dport} ${rule.source}" if rule.dport != null
+      ]
+      } == {
+      "prometheus"    = ["in ACCEPT tcp ${var.pipeline_constants.service_ports.prometheus_web} 192.0.2.0/24"]
+      "other-monitor" = []
+    }
+    error_message = "Only the prometheus guest accepts the Prometheus web port, and only from the mgmt network."
+  }
+
+  assert {
+    condition     = !contains(local.monitoring_services_rules[*].dport, tostring(var.pipeline_constants.service_ports.prometheus_web))
+    error_message = "The shared monitoring group must not open the Prometheus web port."
   }
 }
