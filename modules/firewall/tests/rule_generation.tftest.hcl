@@ -242,33 +242,7 @@ run "single_network_no_comma_in_src" {
   }
 }
 
-run "hatchet_health_inbound_rule_is_ingress_only" {
-  command = plan
-
-  variables {
-    ai_orchestration_ingress_src = "192.0.2.10,192.0.2.11"
-  }
-
-  assert {
-    condition = (
-      length([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
-        if rule.dport == tostring(var.pipeline_constants.service_ports.hatchet_health)
-      ]) == 1 &&
-      one([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
-        if rule.dport == tostring(var.pipeline_constants.service_ports.hatchet_health)
-      ]).proto == "tcp" &&
-      one([
-        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule : rule
-        if rule.dport == tostring(var.pipeline_constants.service_ports.hatchet_health)
-      ]).source == "192.0.2.10,192.0.2.11"
-    )
-    error_message = "The ai-orch-svc group must allow Hatchet health on hatchet_health from the ingress addresses only."
-  }
-}
-
-run "langgraph_ports_take_the_ingress_and_only_the_api_the_ai_network" {
+run "orchestration_ports_take_the_ingress_and_only_the_langgraph_api_the_ai_network" {
   command = plan
 
   variables {
@@ -278,12 +252,16 @@ run "langgraph_ports_take_the_ingress_and_only_the_api_the_ai_network" {
   assert {
     condition = alltrue([
       for name, source in {
+        hatchet_health    = var.ai_orchestration_ingress_src
         langgraph_api     = "${var.ai_orchestration_ingress_src},${var.ai_network}"
         agent_chat_ui_web = var.ai_orchestration_ingress_src
       } :
-      [for rule in local.ai_orchestration_services_rules : rule.source if rule.dport == tostring(var.pipeline_constants.service_ports[name])] == [source]
+      [
+        for rule in proxmox_virtual_environment_cluster_firewall_security_group.ai_orchestration_services[0].rule :
+        "${rule.type} ${rule.action} ${rule.proto} ${rule.source}" if rule.dport == tostring(var.pipeline_constants.service_ports[name])
+      ] == ["in ACCEPT tcp ${source}"]
     ])
-    error_message = "The LangGraph API must accept only the ingress and the AI network, the chat port only the ingress."
+    error_message = "Hatchet health and the chat port must accept only the ingress, the LangGraph API also the AI network."
   }
 }
 
@@ -1639,17 +1617,9 @@ run "ai_proxied_egress_has_no_wan_and_routes_via_squid" {
     condition     = length([for r in local.ai_proxied_egress_rules : r if r.dport == "443"]) == 0
     error_message = "ai_proxied egress must NOT contain a 443 rule; WAN goes through Squid"
   }
-
-  assert {
-    condition = length([
-      for r in local.ai_proxied_egress_rules : r
-      if r.proto == "tcp" && r.dport == tostring(var.pipeline_constants.syslog_port_map.linux.high)
-    ]) == 1
-    error_message = "ai_proxied egress must hold the Linux syslog port once"
-  }
 }
 
-run "ai_github_egress_reaches_the_syslog_port_internally" {
+run "ai_egress_profiles_reach_the_syslog_port_internally" {
   command = plan
 
   variables {
@@ -1657,11 +1627,22 @@ run "ai_github_egress_reaches_the_syslog_port_internally" {
   }
 
   assert {
-    condition = length([
-      for r in local.ai_github_egress_rules : r
-      if r.proto == "tcp" && r.dport == tostring(var.pipeline_constants.syslog_port_map.linux.high)
-    ]) == 1 && alltrue([for r in local.ai_github_egress_rules : r.dest == local.internal_src])
-    error_message = "ai_github egress must hold the Linux syslog port once, and only internal destinations"
+    condition = alltrue([
+      for group in [
+        proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0],
+        proxmox_virtual_environment_cluster_firewall_security_group.ai_github_egress[0],
+      ] :
+      [
+        for rule in group.rule : "${rule.type} ${rule.action} ${rule.proto} ${rule.dest}"
+        if rule.dport == tostring(var.pipeline_constants.syslog_port_map.linux.high)
+      ] == ["out ACCEPT tcp ${local.internal_src}"]
+    ])
+    error_message = "Both profiles must hold the Linux syslog port once, and only to internal destinations."
+  }
+
+  assert {
+    condition     = alltrue([for r in local.ai_github_egress_rules : r.dest == local.internal_src])
+    error_message = "ai_github egress must have only internal destinations."
   }
 }
 
