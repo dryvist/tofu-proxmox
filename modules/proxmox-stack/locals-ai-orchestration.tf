@@ -75,7 +75,7 @@ locals {
 
   # AI runner LXCs (ai-github tag): headless coding-agent guests in the
   # `ai-github` egress profile. See modules/firewall/ai_runner_rules.tf — tight
-  # egress (internal DNS/NTP/OpenBao + outbound HTTPS only), no blanket internal.
+  # egress (internal DNS/NTP/OpenBao/syslog + outbound HTTPS only), no blanket internal.
   # Other profiles (ai-terrakube, ai-full-net) are follow-ups: each is a new tag
   # + rules file, this map stays scoped to ai-github.
   ai_github_container_ids = {
@@ -100,7 +100,7 @@ locals {
   }
 
   # AI agent-pool LXCs (ai-proxied tag): the long-lived pooled agent guests.
-  # See modules/firewall/ai_proxied_rules.tf — internal DNS/NTP/OpenBao + the
+  # See modules/firewall/ai_proxied_rules.tf — internal DNS/NTP/OpenBao/syslog + the
   # Squid proxy + Cribl log ingest, and NO direct 443-to-any. The per-CLI
   # distinction (claude/codex/agy) is a Squid ACL group, not a separate tag:
   # at L3/L4 those profiles are identical.

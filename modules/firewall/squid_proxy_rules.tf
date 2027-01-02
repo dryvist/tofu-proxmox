@@ -12,7 +12,7 @@
 #                            use the proxy; nothing else on the estate can
 #                            borrow it as an open relay.
 #   - internal_access       : SSH + ICMP in from internal — Ansible converge.
-#   - ai_proxied_egress     : internal DNS/NTP/OpenBao (its own resolution,
+#   - ai_proxied_egress     : internal DNS/NTP/OpenBao/syslog (its own resolution,
 #                             clock, and credentials) — reused rather than
 #                             duplicated; the proxy legitimately needs the same
 #                             internal infra set as its clients.
