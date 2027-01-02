@@ -85,6 +85,7 @@ module "firewall" {
   # scraper reads directly (Hindsight /metrics on the API port, agentgateway's
   # stats server) — same derivation llm_router_trusted_src uses above.
   prometheus_scraper_trusted_src = local.prometheus_scraper_src
+  prometheus_web_trusted_src     = local.prometheus_web_trusted_src
 
   # RAG engine containers: LlamaIndex (rag tag)
   rag_container_ids = local.rag_container_ids

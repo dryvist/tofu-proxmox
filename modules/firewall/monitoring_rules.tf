@@ -47,5 +47,17 @@ resource "proxmox_virtual_environment_firewall_rules" "monitoring_container" {
     comment        = "Monitoring services (SmokePing web 80, speedtest-exporter 9798)"
   }
 
+  dynamic "rule" {
+    for_each = each.key == "prometheus" && var.prometheus_web_trusted_src != "" ? [var.prometheus_web_trusted_src] : []
+    content {
+      type    = "in"
+      action  = "ACCEPT"
+      proto   = "tcp"
+      dport   = tostring(local.svc_ports.prometheus_web)
+      source  = rule.value
+      comment = "Prometheus UI and query API (TCP ${local.svc_ports.prometheus_web}) from its readers"
+    }
+  }
+
   depends_on = [proxmox_virtual_environment_firewall_options.monitoring_container]
 }
