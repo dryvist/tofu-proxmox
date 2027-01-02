@@ -14,7 +14,8 @@
 #                         controller converges the guest over SSH.
 #   - ai_github_egress  : outbound to internal INFRASTRUCTURE services only —
 #                         DNS (53), NTP (123, TLS clock validity), OpenBao API
-#                         (8200, AppRole login + credential mint). NOT blanket
+#                         (8200, AppRole login + credential mint), Linux
+#                         syslog for the host's own log. NOT blanket
 #                         RFC1918: unlike hermes_agent this guest cannot reach
 #                         arbitrary internal hosts.
 #   - outbound_https    : TCP 443 to anywhere — github.com/api.github.com and the
@@ -45,13 +46,14 @@ locals {
     { proto = "tcp", dport = "53", dest = local.internal_src, comment = "DNS (TCP 53) to internal resolvers" },
     { proto = "udp", dport = tostring(local.svc_ports.ntp), dest = local.internal_src, comment = "NTP (UDP ${local.svc_ports.ntp}) to internal — TLS clock validity" },
     { proto = "tcp", dport = tostring(local.svc_ports.openbao_api), dest = local.internal_src, comment = "OpenBao API (TCP ${local.svc_ports.openbao_api}) to internal — AppRole login + credential mint" },
+    { proto = "tcp", dport = tostring(local.syslog_port_map.linux.high), dest = local.internal_src, comment = "Linux syslog (TCP ${local.syslog_port_map.linux.high}) to the internal pipeline" },
   ]
 }
 
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_github_egress" {
   count   = var.manage_shared ? 1 : 0
   name    = "ai-github-egress"
-  comment = "AI runner ai-github profile: outbound to internal DNS/NTP/OpenBao only (github + model APIs go via outbound-https)"
+  comment = "AI runner ai-github profile: outbound to internal DNS/NTP/OpenBao/syslog only (github + model APIs go via outbound-https)"
 
   dynamic "rule" {
     for_each = local.ai_github_egress_rules
@@ -98,7 +100,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_github_container" {
 
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_github_egress[0].name, "ai-github-egress")
-    comment        = "Outbound to internal DNS/NTP/OpenBao only"
+    comment        = "Outbound to internal DNS/NTP/OpenBao/syslog only"
   }
 
   rule {

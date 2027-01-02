@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.119.0](https://github.com/dryvist/tofu-proxmox/compare/v3.118.1...v3.119.0) (2027-01-02)
+
+
+### Features
+
+* **firewall:** give the LangGraph ports named sources ([#1760](https://github.com/dryvist/tofu-proxmox/issues/1760)) ([9bce6f5](https://github.com/dryvist/tofu-proxmox/commit/9bce6f5f3c5e788cd58df5809ae1bf309a28074c))
+
 ## [3.118.1](https://github.com/dryvist/tofu-proxmox/compare/v3.118.0...v3.118.1) (2027-01-02)
 
 
