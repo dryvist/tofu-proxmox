@@ -1,6 +1,10 @@
 # Per-guest maps limited to the guests this instance owns; a null scope keeps
 # every guest. Peer-address sets keep using the full maps.
 locals {
+  scoped_dns_container_ids = var.container_ids_in_scope == null ? var.dns_container_ids : {
+    for key, guest in var.dns_container_ids : key => guest
+    if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
+  }
   scoped_icons_container_ids = var.container_ids_in_scope == null ? var.icons_container_ids : {
     for key, guest in var.icons_container_ids : key => guest
     if contains(var.container_ids_in_scope, tostring(try(guest.vm_id, guest)))
