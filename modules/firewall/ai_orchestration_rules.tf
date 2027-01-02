@@ -15,7 +15,8 @@ locals {
   ai_src = var.ai_network
 
   # AI orchestration UIs and APIs. n8n, Hatchet, Dify, LangFlow and Docling: inbound from internal, so admins
-  # and internal clients reach them. LangGraph and Hatchet health: inbound from the ingress, the LangGraph API also from the AI network. Egress (model endpoints, external APIs) via
+  # and internal clients reach them. LangGraph and Hatchet health: inbound from the ingress, the
+  # LangGraph API also from the AI network. Egress (model endpoints, external APIs) via
   # outbound internal/HTTPS groups on the container. LangGraph opens two ports: its
   # in-memory `langgraph dev` API and the self-hosted Agent Chat UI that fronts it.
   # Ports DRY from pipeline_constants.

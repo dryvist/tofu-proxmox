@@ -1644,6 +1644,14 @@ run "ai_proxied_egress_has_no_wan_and_routes_via_squid" {
     condition     = length([for r in local.ai_proxied_egress_rules : r if r.dport == "443"]) == 0
     error_message = "ai_proxied egress must NOT contain a 443 rule; WAN goes through Squid"
   }
+
+  assert {
+    condition = length([
+      for r in local.ai_proxied_egress_rules : r
+      if r.proto == "tcp" && r.dport == tostring(var.pipeline_constants.syslog_port_map.linux.high)
+    ]) == 1
+    error_message = "ai_proxied egress must hold the Linux syslog port once"
+  }
 }
 
 run "ai_github_egress_reaches_the_syslog_port_internally" {

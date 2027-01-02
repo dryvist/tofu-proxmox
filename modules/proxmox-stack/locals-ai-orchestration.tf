@@ -8,8 +8,9 @@ locals {
   ai_network = nonsensitive(var.network_cidrs["ai"])
 
   # AI orchestration LXCs (ai-orchestration tag): n8n, Hatchet, Dify,
-  # LangFlow, LangGraph, agent-exec. Inbound service ports from internal or
-  # from the ingress only + outbound internal/HTTPS (model endpoints, external APIs). Crawl4AI and specialist-eval
+  # LangFlow, LangGraph, agent-exec. Inbound service ports from internal,
+  # or from the ingress only, with the AI network added for the LangGraph API.
+  # Outbound internal/HTTPS (model endpoints, external APIs). Crawl4AI and specialist-eval
   # guests use their dedicated profiles even if they also carry ai-orchestration.
   # agent-exec is egress-only (no UI rule fires).
   ai_orchestration_container_ids = {
