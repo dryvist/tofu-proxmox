@@ -15,7 +15,7 @@ locals {
   ai_src = var.ai_network
 
   # AI orchestration UIs and APIs. n8n, Hatchet, Dify, LangFlow and Docling: inbound from internal, so admins
-  # and internal clients reach them. LangGraph and Hatchet health: inbound from the ingress only. Egress (model endpoints, external APIs) via
+  # and internal clients reach them. LangGraph and Hatchet health: inbound from the ingress, the LangGraph API also from the AI network. Egress (model endpoints, external APIs) via
   # outbound internal/HTTPS groups on the container. LangGraph opens two ports: its
   # in-memory `langgraph dev` API and the self-hosted Agent Chat UI that fronts it.
   # Ports DRY from pipeline_constants.
@@ -26,11 +26,11 @@ locals {
     { proto = "tcp", dport = tostring(local.svc_ports.langflow_web), source = local.internal_src, comment = "LangFlow web UI (TCP ${local.svc_ports.langflow_web}) from internal" },
     { proto = "tcp", dport = tostring(local.svc_ports.dify_web), source = local.internal_src, comment = "Dify web UI (TCP ${local.svc_ports.dify_web}) from internal" },
     { proto = "tcp", dport = tostring(local.svc_ports.docling_serve_api), source = local.internal_src, comment = "docling-serve convert API (TCP ${local.svc_ports.docling_serve_api}) from internal" },
-    # Only the ingress reaches the Hatchet health listener and both LangGraph ports; omitted without an ingress address.
-    ], var.hatchet_health_ingress_src == "" ? [] : [
-    { proto = "tcp", dport = tostring(local.svc_ports.hatchet_health), source = var.hatchet_health_ingress_src, comment = "Hatchet engine health (TCP ${local.svc_ports.hatchet_health}) from ingress" },
-    { proto = "tcp", dport = tostring(local.svc_ports.langgraph_api), source = var.hatchet_health_ingress_src, comment = "LangGraph server API (TCP ${local.svc_ports.langgraph_api}) from ingress" },
-    { proto = "tcp", dport = tostring(local.svc_ports.agent_chat_ui_web), source = var.hatchet_health_ingress_src, comment = "LangGraph Agent Chat UI (TCP ${local.svc_ports.agent_chat_ui_web}) from ingress" },
+    # Omitted without an ingress address. The LangGraph API also takes the AI network: the agent gateways call it directly, and DHCP gives them no fixed address.
+    ], var.ai_orchestration_ingress_src == "" ? [] : [
+    { proto = "tcp", dport = tostring(local.svc_ports.hatchet_health), source = var.ai_orchestration_ingress_src, comment = "Hatchet engine health (TCP ${local.svc_ports.hatchet_health}) from ingress" },
+    { proto = "tcp", dport = tostring(local.svc_ports.langgraph_api), source = "${var.ai_orchestration_ingress_src},${local.ai_src}", comment = "LangGraph server API (TCP ${local.svc_ports.langgraph_api}) from ingress and the AI network" },
+    { proto = "tcp", dport = tostring(local.svc_ports.agent_chat_ui_web), source = var.ai_orchestration_ingress_src, comment = "LangGraph Agent Chat UI (TCP ${local.svc_ports.agent_chat_ui_web}) from ingress" },
   ])
 
   # Langfuse — web UI + OTLP-receive on the same port (path-based). Inbound from

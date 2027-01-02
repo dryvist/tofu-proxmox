@@ -244,7 +244,7 @@ run "hatchet_health_inbound_rule_is_ingress_only" {
   command = plan
 
   variables {
-    hatchet_health_ingress_src = "192.0.2.10,192.0.2.11"
+    ai_orchestration_ingress_src = "192.0.2.10,192.0.2.11"
   }
 
   assert {
@@ -266,19 +266,22 @@ run "hatchet_health_inbound_rule_is_ingress_only" {
   }
 }
 
-run "langgraph_ports_are_ingress_only" {
+run "langgraph_ports_take_the_ingress_and_only_the_api_the_ai_network" {
   command = plan
 
   variables {
-    hatchet_health_ingress_src = "192.0.2.10,192.0.2.11"
+    ai_orchestration_ingress_src = "192.0.2.10,192.0.2.11"
   }
 
   assert {
     condition = alltrue([
-      for port in [var.pipeline_constants.service_ports.langgraph_api, var.pipeline_constants.service_ports.agent_chat_ui_web] :
-      [for rule in local.ai_orchestration_services_rules : rule.source if rule.dport == tostring(port)] == [var.hatchet_health_ingress_src]
+      for name, source in {
+        langgraph_api     = "${var.ai_orchestration_ingress_src},${var.ai_network}"
+        agent_chat_ui_web = var.ai_orchestration_ingress_src
+      } :
+      [for rule in local.ai_orchestration_services_rules : rule.source if rule.dport == tostring(var.pipeline_constants.service_ports[name])] == [source]
     ])
-    error_message = "Both LangGraph ports must accept only the ingress addresses."
+    error_message = "The LangGraph API must accept only the ingress and the AI network, the chat port only the ingress."
   }
 }
 
