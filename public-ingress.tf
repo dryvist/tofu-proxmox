@@ -4,7 +4,7 @@
 # ingress row in modules/proxmox-stack/ingress-public.tf.
 
 locals {
-  public_ingress = module.homelab.public_ingress
+  public_ingress = var.manage_shared ? module.homelab.public_ingress : null
 }
 
 # The ingress token (Cloudflare Tunnel and Access permissions) is read in the
@@ -75,9 +75,4 @@ module "public_ingress" {
     mount = var.openbao_cloudflare_ingress_mount
     name  = var.openbao_cloudflare_connector_path
   }
-}
-
-output "public_ingress_hostnames" {
-  description = "Names published on the public domain through the tunnel. Empty when public ingress is off."
-  value       = try(module.public_ingress[0].hostnames, [])
 }

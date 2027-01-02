@@ -53,7 +53,7 @@ module "firewall" {
   source = "../firewall"
 
   node_name     = var.proxmox_node
-  manage_shared = var.manage_shared
+  manage_shared = coalesce(var.manage_firewall, var.manage_shared)
 
   # The adopted Splunk VM can live away from the default Proxmox node;
   # tagged Splunk VMs retain the node declared in their own VM input.
@@ -141,9 +141,9 @@ module "firewall" {
   youtrack_container_ids = local.youtrack_container_ids
   leantime_container_ids = local.leantime_container_ids
 
-  # Ingress (Traefik HA) containers (ingress tag) — define-disabled guest firewall
-  # that pre-allows keepalived VRRP + 80/443 so a later enforcement flip is safe.
+  # Ingress (Traefik HA) containers (ingress tag), enforced per guest.
   ingress_container_ids = local.ingress_container_ids
+  dns_container_ids     = local.dns_container_ids
 
   # iDRAC KVM LXC: tagged "idrac" (domistyle/idrac6-based viewers, Docker-in-LXC)
   idrac_kvm_container_ids = local.idrac_kvm_container_ids

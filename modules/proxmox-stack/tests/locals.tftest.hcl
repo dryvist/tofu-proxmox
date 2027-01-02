@@ -624,6 +624,11 @@ run "container_static_ip_with_positional_vmid_skips_cidrhost" {
   }
 
   assert {
+    condition     = local.dns_container_ids == { "technitium-dns-2" = 9900001 }
+    error_message = "the dns tag must select the container for the DNS rules"
+  }
+
+  assert {
     condition     = local.container_ipv4["technitium-dns-2"] == "192.168.2.3/24"
     error_message = "static ip_config must win without evaluating cidrhost for the 7-digit vm_id, got ${local.container_ipv4["technitium-dns-2"]}"
   }

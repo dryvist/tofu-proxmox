@@ -4,51 +4,63 @@ output "vm_ssh_public_key" {
   description = "SSH public key used for VMs and containers"
   value       = module.stack.vm_ssh_public_key
 }
+
 output "vm_ssh_key_file" {
   description = "Deprecated: remote Terrakube execution uses key content, not a workstation path"
   value       = module.stack.vm_ssh_key_file
 }
+
 output "pools" {
   description = "Created resource pools"
   value       = module.stack.pools
 }
+
 output "cloud_init_file_id" {
   description = "Cloud-init configuration file ID"
   value       = module.stack.cloud_init_file_id
 }
+
 output "storage_validated" {
   description = "Confirms storage data sources are loaded"
   value       = module.stack.storage_validated
 }
+
 output "vms" {
   description = "Created VMs information"
   value       = module.stack.vms
 }
+
 output "containers" {
   description = "Created containers information"
   value       = module.stack.containers
 }
+
 output "container_network_info" {
   description = "Container network interface information"
   value       = module.stack.container_network_info
 }
+
 output "oci_template_volids" {
   description = "Stable and versioned OCI template volume IDs for app upgrades"
   value       = module.stack.oci_template_volids
 }
+
 output "acme_certificates" {
   description = "ACME certificates information"
   value       = module.stack.acme_certificates
 }
+
 output "acme_accounts" {
   description = "ACME accounts information"
   value       = module.stack.acme_accounts
 }
+
 output "acme_dns_plugins" {
   description = "DNS plugins for ACME validation"
   value       = module.stack.acme_dns_plugins
   sensitive   = true
 }
+
 output "ansible_inventory" {
   description = "Structured inventory for Ansible consumption"
   value       = module.stack.ansible_inventory
@@ -64,6 +76,7 @@ output "rack_servers" {
   value       = module.stack.rack_servers
   sensitive   = true
 }
+
 output "public_routes" {
   description = "Ingress rows that public ingress publishes"
   value       = module.stack.public_routes
@@ -74,14 +87,22 @@ output "deployment" {
   description = "The decoded desired state"
   value       = local.deployment
 }
+
 output "public_ingress" {
   description = "Public ingress settings of the desired state. Null when public ingress is off."
   value       = local.public_ingress
 }
+
+output "guest_groups" {
+  description = "Groups whose guests this instance owns"
+  value       = module.stack.guest_groups
+}
+
 output "containers_desired" {
   description = "Declared and generated containers of the desired state, before the group selection"
   value       = local.containers
 }
+
 output "node_service_containers" {
   description = "Containers generated from node_services"
   value       = local.node_service_containers

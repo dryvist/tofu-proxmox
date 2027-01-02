@@ -1,27 +1,5 @@
-# Proxmox HA, declared here rather than in Ansible.
-#
-# WHY HERE. The estate's HA has lived in ansible-proxmox's `pve_ha` role since
-# before the provider supported it. That is an accident of timing, not an
-# ownership boundary: AGENTS.md already calls this repo "the single source of
-# truth for infrastructure: VMs, containers, IPs, ports, and firewall rules",
-# and which node a guest survives on is infrastructure. bpg/proxmox ~> 0.111 —
-# already pinned — ships proxmox_haresource and proxmox_harule (PVE 9 HA rules,
-# which replaced legacy HA groups), so nothing new is needed to say it here,
-# next to the guest it applies to.
-#
-# Migrating the existing tier-0 keystones (traefik, the technitium pair, the
-# OpenBao voters) off `pve_ha` onto these resources is a follow-up. Until then
-# the two coexist: this file only touches guests that opt in with `ha = true`,
-# and nothing in the estate does by default.
-#
-# THE HAZARD, restated because opting a guest in accepts it. imports.tf
-# documents the loop in full: HA relocates a guest, refresh looks it up on the
-# node recorded in STATE, 404s, drops the resource and plans a CREATE that can
-# never succeed against a cluster-unique VMID. The apply then fails and takes
-# aws_s3_object.ansible_inventory with it, freezing the published inventory all
-# three consumer repos read. Enrol a guest whose state cannot be rebuilt from
-# code; do not enrol one that can.
-
+# Proxmox HA for the guests that set ha = true. HA can move a guest to another node than the state
+# records, see docs/INFRASTRUCTURE_NUMBERING.md.
 locals {
   # Guests that opted in. Keyed by container key so the HA resource address is
   # stable across a VMID change.

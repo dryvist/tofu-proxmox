@@ -83,6 +83,8 @@ variables {
       atlas_exporter     = 9400
       dcgm_exporter      = 9400
       irtt               = 2112
+      technitium_web     = 5380
+      prometheus_web     = 9090
       node_exporter      = 9100
       zfs_exporter       = 9134
       # LLM fabric + agentgateway (referenced by llm_fabric/agentgateway rules)
@@ -769,10 +771,10 @@ run "monitoring_rules_track_constants_ports" {
     internal_networks = ["192.168.0.0/16"]
   }
 
-  # SmokePing UI + 4 Prometheus exporters (speedtest, prober, blackbox, atlas) + irtt UDP
+  # SmokePing UI + 4 Prometheus exporters (speedtest, prober, blackbox, atlas) + irtt UDP + Prometheus
   assert {
-    condition     = length(local.monitoring_services_rules) == 6
-    error_message = "monitoring_services_rules must be exactly 6 (UI + speedtest/prober/blackbox/atlas exporters + irtt), got ${length(local.monitoring_services_rules)}"
+    condition     = length(local.monitoring_services_rules) == 7
+    error_message = "monitoring_services_rules must be exactly 7 (UI + speedtest/prober/blackbox/atlas exporters + irtt + Prometheus), got ${length(local.monitoring_services_rules)}"
   }
 
   assert {
@@ -794,6 +796,11 @@ run "monitoring_rules_track_constants_ports" {
   assert {
     condition     = local.monitoring_services_rules[5].proto == "udp" && local.monitoring_services_rules[5].dport == tostring(var.pipeline_constants.service_ports.irtt)
     error_message = "monitoring_services_rules[5] must be UDP irtt, got proto='${local.monitoring_services_rules[5].proto}' dport='${local.monitoring_services_rules[5].dport}'"
+  }
+
+  assert {
+    condition     = local.monitoring_services_rules[6].dport == tostring(var.pipeline_constants.service_ports.prometheus_web)
+    error_message = "monitoring_services_rules[6].dport must track service_ports.prometheus_web, got '${local.monitoring_services_rules[6].dport}'"
   }
 }
 
@@ -2377,4 +2384,49 @@ run "splunk_source_lists_reject_invalid_cidr" {
   }
 
   expect_failures = [var.splunk_hec_sources]
+}
+
+run "ingress_guest_sends_and_receives_vrrp_and_answers_the_scraper" {
+  command = plan
+
+  variables {
+    internal_networks              = ["192.168.0.0/16"]
+    prometheus_scraper_trusted_src = "192.0.2.30"
+    ingress_container_ids          = { traefik = 130 }
+  }
+
+  assert {
+    condition = toset([
+      for rule in proxmox_virtual_environment_firewall_rules.ingress_container["traefik"].rule : rule.type if rule.proto == "vrrp" && rule.action == "ACCEPT"
+    ]) == toset(["in", "out"])
+    error_message = "VRRP must be allowed in both directions, or two instances can hold the virtual IP."
+  }
+
+  assert {
+    condition = [
+      for rule in proxmox_virtual_environment_firewall_rules.ingress_container["traefik"].rule : rule.source if rule.dport == "8082"
+    ] == [var.prometheus_scraper_trusted_src]
+    error_message = "Traefik metrics must be open to the Prometheus scraper only."
+  }
+}
+
+run "dns_guest_answers_dns_on_both_protocols_and_the_console" {
+  command = plan
+
+  variables {
+    internal_networks = ["192.168.0.0/16"]
+    dns_container_ids = { resolver = 131 }
+  }
+
+  assert {
+    condition = toset([
+      for rule in proxmox_virtual_environment_firewall_rules.dns_container["resolver"].rule : "${rule.proto}/${rule.dport} ${rule.source}"
+      if rule.type == "in" && rule.action == "ACCEPT"
+      ]) == toset([
+      "tcp/53 192.168.0.0/16",
+      "udp/53 192.168.0.0/16",
+      "tcp/${var.pipeline_constants.service_ports.technitium_web} 192.168.0.0/16",
+    ])
+    error_message = "A DNS guest must accept DNS over TCP and UDP and the web console, from internal only."
+  }
 }

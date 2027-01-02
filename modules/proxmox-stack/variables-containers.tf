@@ -121,9 +121,7 @@ variable "containers" {
     environment_variables = optional(map(string))
     entrypoint            = optional(string)
 
-    # HA opt-in; enrolling also accepts the relocation hazard imports.tf
-    # documents. ha_affinity_group keeps members on separate nodes via a
-    # proxmox_harule and is meaningful only with ha = true. See ha.tf.
+    # ha_affinity_group keeps its members on separate nodes and needs ha = true. See ha.tf.
     ha                = optional(bool, false)
     ha_affinity_group = optional(string)
 

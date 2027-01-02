@@ -120,8 +120,14 @@ variable "zammad_container_ids" {
   default     = {}
 }
 
+variable "dns_container_ids" {
+  description = "Map of DNS (Technitium) container names to their IDs (dns tag). Inbound DNS and the web console from internal; enforcement is switched on per guest (see dns_rules.tf)."
+  type        = map(number)
+  default     = {}
+}
+
 variable "ingress_container_ids" {
-  description = "Map of ingress (Traefik HA) container names to their IDs (ingress tag). Firewall is DEFINE-DISABLED (see ingress_rules.tf): it pre-allows keepalived VRRP + 80/443 so enabling enforcement later never breaks the floating VIP."
+  description = "Map of ingress (Traefik HA) container names to their IDs (ingress tag). Inbound 80/443 and keepalived VRRP from internal, Traefik metrics from the Prometheus scraper; enforcement is switched on per guest (see ingress_rules.tf)."
   type        = map(number)
   default     = {}
 }
