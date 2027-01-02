@@ -2391,23 +2391,23 @@ run "dns_guest_answers_dns_on_both_protocols_and_the_console" {
   }
 }
 
-run "prometheus_web_is_open_to_its_readers_on_the_prometheus_guest_only" {
+run "prometheus_web_is_open_to_mgmt_on_the_prometheus_guest_only" {
   command = plan
 
   variables {
-    monitoring_container_ids   = { "prometheus" = 301, "other-monitor" = 302 }
-    prometheus_web_trusted_src = "192.0.2.40,192.0.2.50"
+    monitoring_container_ids = { "prometheus" = 301, "other-monitor" = 302 }
+    network_cidrs            = { mgmt = "192.0.2.0/24" }
   }
 
   assert {
     condition = {
       for guest, rules in proxmox_virtual_environment_firewall_rules.monitoring_container : guest => [
-        for rule in rules.rule : "${rule.action} ${rule.proto} ${rule.dport} ${rule.source}" if rule.dport != null
+        for rule in rules.rule : "${rule.type} ${rule.action} ${rule.proto} ${rule.dport} ${rule.source}" if rule.dport != null
       ]
       } == {
-      "prometheus"    = ["ACCEPT tcp ${var.pipeline_constants.service_ports.prometheus_web} 192.0.2.40,192.0.2.50"]
+      "prometheus"    = ["in ACCEPT tcp ${var.pipeline_constants.service_ports.prometheus_web} 192.0.2.0/24"]
       "other-monitor" = []
     }
-    error_message = "Only the prometheus guest accepts the Prometheus web port, and only from its readers."
+    error_message = "Only the prometheus guest accepts the Prometheus web port, and only from the mgmt network."
   }
 }

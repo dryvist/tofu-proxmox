@@ -47,9 +47,3 @@ variable "grafana_container_ids" {
   type        = map(number)
   default     = {}
 }
-
-variable "prometheus_web_trusted_src" {
-  description = "Comma-separated addresses that may reach the Prometheus UI and query API: Grafana, the converge host and the ingress proxies. Empty renders no rule."
-  type        = string
-  default     = ""
-}

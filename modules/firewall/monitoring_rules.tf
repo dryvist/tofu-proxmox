@@ -48,14 +48,15 @@ resource "proxmox_virtual_environment_firewall_rules" "monitoring_container" {
   }
 
   dynamic "rule" {
-    for_each = each.key == "prometheus" && var.prometheus_web_trusted_src != "" ? [var.prometheus_web_trusted_src] : []
+    # An empty source would accept every address, so no network means no rule.
+    for_each = each.key == "prometheus" ? compact([local.zt_src["mgmt"]]) : []
     content {
       type    = "in"
       action  = "ACCEPT"
       proto   = "tcp"
       dport   = tostring(local.svc_ports.prometheus_web)
       source  = rule.value
-      comment = "Prometheus UI and query API (TCP ${local.svc_ports.prometheus_web}) from its readers"
+      comment = "Prometheus UI and query API (TCP ${local.svc_ports.prometheus_web}) from mgmt"
     }
   }
 
