@@ -73,7 +73,7 @@ pick them up) and `docker` (Docker-in-LXC: `nesting`+`keyctl`).
 | `irtt` :2112/udp | `…service_ports.irtt` | `constants.service_ports.irtt` |
 | speedtest-exporter :9798 | `…service_ports.speedtest_exporter` | `constants.service_ports.speedtest_exporter` |
 | SmokePing CGI :80 (optional) | `…service_ports.smokeping_web` + `ingress_services.smokeping` | `ingress[] name == "smokeping"` |
-| Prometheus UI and query API :9090 | `…service_ports.prometheus_web` + `ingress_services.prometheus` | `constants.service_ports.prometheus_web` |
+| Prometheus UI and query API :9090 | `…service_ports.prometheus_web` + `ingress_services.prometheus`; open to the mgmt network | `constants.service_ports.prometheus_web` |
 | Firewall (scrape-inbound + irtt UDP; open egress) | `modules/firewall/` `monitoring_services` SG + `monitoring_rules.tf` | enforced on host |
 
 Egress stays open (`output_policy = ACCEPT`) so probes reach across VLANs and the
