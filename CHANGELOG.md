@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.118.1](https://github.com/dryvist/tofu-proxmox/compare/v3.118.0...v3.118.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **firewall:** move the Prometheus web port to the guest that serves it ([#1780](https://github.com/dryvist/tofu-proxmox/issues/1780)) ([de9bc43](https://github.com/dryvist/tofu-proxmox/commit/de9bc43c0a12cc323c5371825d147eeb800158b2))
+
 ## [3.118.0](https://github.com/dryvist/tofu-proxmox/compare/v3.117.0...v3.118.0) (2027-01-02)
 
 
