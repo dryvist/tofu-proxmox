@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.118.0](https://github.com/dryvist/tofu-proxmox/compare/v3.117.0...v3.118.0) (2027-01-02)
+
+
+### Features
+
+* **firewall:** declare the rules of the DNS guests ([#1776](https://github.com/dryvist/tofu-proxmox/issues/1776)) ([43f6158](https://github.com/dryvist/tofu-proxmox/commit/43f61584dc3bafcb65927dcb3a5779bb66b67d5c))
+
 ## [3.117.0](https://github.com/dryvist/tofu-proxmox/compare/v3.116.0...v3.117.0) (2027-01-01)
 
 
