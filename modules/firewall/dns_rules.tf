@@ -3,10 +3,6 @@
 # Enforcement is switched on per guest in local.dns_fw_enabled_guests. The rules
 # are always declared, so they can be read in a plan before a guest is added to
 # that list.
-#
-# Zone transfers between the servers use TCP 53. Outbound needs internal
-# networks (the gateway resolver, the other server, syslog) and HTTPS, because
-# the public forwarders are DNS over HTTPS.
 
 resource "proxmox_virtual_environment_firewall_options" "dns_container" {
   for_each = local.scoped_dns_container_ids
