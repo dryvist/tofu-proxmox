@@ -10,7 +10,7 @@
 #
 #   - internal_access   : SSH + ICMP in from internal — Ansible converge and
 #                         operator login.
-#   - ai_proxied_egress : internal DNS/NTP/OpenBao + Cribl AI log ingest
+#   - ai_proxied_egress : internal DNS/NTP/OpenBao/syslog + Cribl AI log ingest
 #                         (reused, as the squid LXC does).
 #   - outbound_https/http: 443 and 80 to any — the on-host proxy and the
 #                         image pulls.
@@ -93,7 +93,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_sandbox_vm" {
 
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
-    comment        = "Internal DNS/NTP/OpenBao + Cribl log ingest"
+    comment        = "Internal DNS/NTP/OpenBao/syslog + Cribl log ingest"
   }
 
   rule {

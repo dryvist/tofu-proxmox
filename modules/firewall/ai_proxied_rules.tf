@@ -13,7 +13,8 @@
 #   - ai_proxied_egress: outbound to internal services ONLY —
 #                        DNS (53), NTP (123, TLS clock validity), OpenBao API
 #                        (8200, AppRole login + credential mint), the Squid
-#                        forward proxy (squid_proxy), and the Cribl ingest
+#                        forward proxy (squid_proxy), the Linux syslog port
+#                        for the host's own log, and the Cribl ingest
 #                        frontends (cribl_s2s and ai_log_ports) so the agent's
 #                        own transcript/telemetry reaches Cribl -> Splunk.
 #   - NO outbound_https: deliberately absent. `ai-github` and `ai-full-net`
@@ -51,6 +52,7 @@ locals {
     { proto = "tcp", dport = tostring(local.svc_ports.openbao_api), dest = local.internal_src, comment = "OpenBao API (TCP ${local.svc_ports.openbao_api}) to internal — AppRole login + credential mint" },
     { proto = "tcp", dport = tostring(local.svc_ports.squid_proxy), dest = local.internal_src, comment = "Squid forward proxy (TCP ${local.svc_ports.squid_proxy}) — the ONLY WAN path; domain allowlist enforced there" },
     { proto = "tcp", dport = tostring(local.svc_ports.cribl_s2s), dest = local.internal_src, comment = "Cribl S2S (TCP ${local.svc_ports.cribl_s2s}) to internal — job launch records and logs from the host's Cribl Edge" },
+    { proto = "tcp", dport = tostring(local.syslog_port_map.linux.high), dest = local.internal_src, comment = "Linux syslog (TCP ${local.syslog_port_map.linux.high}) to the internal pipeline" },
     ],
     # Agent transcript/telemetry to the HAProxy-fronted Cribl TCP-JSON
     # receivers. Derived from ai_log_ports so a new source family expands this
@@ -67,7 +69,7 @@ locals {
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "ai_proxied_egress" {
   count   = var.manage_shared ? 1 : 0
   name    = "ai-proxied-egress"
-  comment = "AI agent pool ai-proxied profile: internal DNS/NTP/OpenBao + Squid proxy + Cribl log ingest only — no direct WAN"
+  comment = "AI agent pool ai-proxied profile: internal DNS/NTP/OpenBao/syslog + Squid proxy + Cribl log ingest only — no direct WAN"
 
   dynamic "rule" {
     for_each = local.ai_proxied_egress_rules
@@ -114,7 +116,7 @@ resource "proxmox_virtual_environment_firewall_rules" "ai_proxied_container" {
 
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
-    comment        = "Internal DNS/NTP/OpenBao + Squid proxy + Cribl log ingest — no direct WAN"
+    comment        = "Internal DNS/NTP/OpenBao/syslog + Squid proxy + Cribl log ingest — no direct WAN"
   }
 
   rule {

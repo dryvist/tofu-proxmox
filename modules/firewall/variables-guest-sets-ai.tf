@@ -27,7 +27,7 @@ variable "agentgateway_container_ids" {
 }
 
 variable "ai_github_container_ids" {
-  description = "Map of AI runner LXC names to IDs (tag-driven: ai-github). Headless coding-agent guest in the tightest AI-plane egress profile — inbound SSH/ICMP from internal (Ansible converge); egress to internal DNS/NTP/OpenBao only + outbound HTTPS (github.com + Anthropic/OpenAI, CDN-fronted). No blanket internal reach."
+  description = "Map of AI runner LXC names to IDs (tag-driven: ai-github). Headless coding-agent guest in the tightest AI-plane egress profile — inbound SSH/ICMP from internal (Ansible converge); egress to internal DNS/NTP/OpenBao/syslog only + outbound HTTPS (github.com + Anthropic/OpenAI, CDN-fronted). No blanket internal reach."
   type        = map(number)
   default     = {}
 }
@@ -45,7 +45,7 @@ variable "ai_full_net_container_ids" {
 }
 
 variable "ai_proxied_container_ids" {
-  description = "Map of AI agent-pool LXC names to IDs (tag-driven: ai-proxied). Long-lived pooled agent guest — inbound SSH/ICMP from internal (Ansible converge); egress to internal DNS/NTP/OpenBao, the Squid forward proxy, and the Cribl AI log-ingest frontends only. NO direct WAN: every outbound web request goes through Squid, where the domain allowlist is enforced."
+  description = "Map of AI agent-pool LXC names to IDs (tag-driven: ai-proxied). Long-lived pooled agent guest — inbound SSH/ICMP from internal (Ansible converge); egress to internal DNS/NTP/OpenBao/syslog, the Squid forward proxy, and the Cribl AI log-ingest frontends only. NO direct WAN: every outbound web request goes through Squid, where the domain allowlist is enforced."
   type        = map(number)
   default     = {}
 }

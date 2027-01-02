@@ -12,7 +12,7 @@
 #                            use the proxy; nothing else on the estate can
 #                            borrow it as an open relay.
 #   - internal_access       : SSH + ICMP in from internal — Ansible converge.
-#   - ai_proxied_egress     : internal DNS/NTP/OpenBao (its own resolution,
+#   - ai_proxied_egress     : internal DNS/NTP/OpenBao/syslog (its own resolution,
 #                             clock, and credentials) — reused rather than
 #                             duplicated; the proxy legitimately needs the same
 #                             internal infra set as its clients.
@@ -71,7 +71,7 @@ resource "proxmox_virtual_environment_firewall_rules" "squid_proxy_container" {
 
   rule {
     security_group = try(proxmox_virtual_environment_cluster_firewall_security_group.ai_proxied_egress[0].name, "ai-proxied-egress")
-    comment        = "Internal DNS/NTP/OpenBao — same internal infra set as its clients"
+    comment        = "Internal DNS/NTP/OpenBao/syslog — same internal infra set as its clients"
   }
 
   rule {
