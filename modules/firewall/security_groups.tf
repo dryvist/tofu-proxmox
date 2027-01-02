@@ -393,7 +393,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "idrac_kv
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "monitoring_services" {
   count   = var.manage_shared ? 1 : 0
   name    = "monitoring-svc"
-  comment = "Network-quality monitoring: SmokePing UI + Prometheus exporters (speedtest, smokeping_prober, blackbox, atlas) + irtt UDP + Prometheus UI and query API, from internal networks"
+  comment = "Network-quality monitoring: SmokePing UI + Prometheus exporters (speedtest, smokeping_prober, blackbox, atlas) + irtt UDP, from internal networks"
 
   dynamic "rule" {
     for_each = local.monitoring_services_rules
